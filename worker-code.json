@@ -1,0 +1,20 @@
+{
+  "blender": [
+    "blender_command_queue",
+    "blender_local_bridge",
+    "blender_model_script",
+    "blender_native_actions",
+    "blender_pipeline_script",
+    "blender_recovery",
+    "blender_scene_runtime",
+    "model_reference_script",
+    "qijimu_blender_export",
+    "qijimu_blender_script",
+    "qijimu_blender_ui",
+    "blender_texture_worker",
+    "texture_projection"
+  ],
+  "host": [
+    "triposr_worker"
+  ]
+}

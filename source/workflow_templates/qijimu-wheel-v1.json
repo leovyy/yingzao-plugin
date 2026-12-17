@@ -1,0 +1,26 @@
+{
+  "id": "qijimu-wheel-v1",
+  "version": 2,
+  "label": "霹雳回旋斩原生组合特效候选",
+  "kind": "vfx",
+  "execution": "agent_native_adapter",
+  "adapter": "qijimu_skill_vfx.package",
+  "automatic_dag_adapter": false,
+  "delivery_scope": "standalone_offline_candidate",
+  "adapter_status": "not_inspected",
+  "adapter_probe": "qijimu_skill_vfx.runtime_evidence",
+  "ready_for_game": false,
+  "game_write_allowed": false,
+  "runtime_design": "native_weapon_mesh_particles_lights_plus_optional_single_texture",
+  "preview": {"kind": "optional_multiframe_visualization", "runtime_consumed": false, "proves_game_effect": false},
+  "stages": ["inspect_game_consumer_readonly", "record_adapter_status", "freeze_native_contract", "author_single_additive_texture", "agent_texture_review", "offline_ozt_bmd_candidate_package", "unified_agent_review"],
+  "future_game_integration_gates": ["user_accepts_candidate", "user_explicitly_requests_game_integration", "implement_consumer_if_adapter_unavailable", "native_load_and_game_capture", "other_skill_regression"],
+  "delivery": ["Effect/*.ozt", "Local/skillvisual.bmd", "source.png", "manifest.json"],
+  "preserve": ["five real weapon meshes", "native particles and lights", "release timing", "damage", "targeting"],
+  "reject": ["sprite atlas as runtime effect", "offline preview as GameScene acceptance", "automatic installation", "unverified engine replacement", "game-ready claim while adapter unavailable", "writing into game workspace before explicit authorization"],
+  "references": [
+    {"url": "https://github.com/effekseer/Effekseer", "license": "MIT runtime; tool third-party licenses separate", "use": "authoring and runtime separation; design reference only"},
+    {"url": "https://github.com/prime31/Nez", "license": "MIT", "use": "typed native particles and trails; design reference only"},
+    {"url": "https://github.com/KDE/krita", "license": "GPL-3.0", "use": "external texture authoring tool; no source embedded"}
+  ]
+}

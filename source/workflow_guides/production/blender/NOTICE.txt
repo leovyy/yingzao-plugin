@@ -1,0 +1,5 @@
+Selected production-method guidance adapted from arjun988/blender-skills, commit 904f095d8f36a6e72adaebb08d07f884a074743d.
+Copyright (c) 2026 blender-skills contributors. MIT license: see UPSTREAM-LICENSE.txt.
+Yingzao adaptations include target-specific constraints, corrected texel density, evidence-bound review and host-managed execution. No upstream MCP config or install scripts are executed.
+
+The 0.7.8 camera/UV projection worker is an independent implementation. StableGen (sakalond/StableGen, GPL-3.0) and stents-dev/ComfyUI-TextureProjection (MIT, commit 48222869c4f344d5ee7449aac5fd5d57e243b9f7) were consulted for method comparison only. No source from these projects is bundled or required.

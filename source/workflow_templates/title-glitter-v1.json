@@ -1,0 +1,11 @@
+{
+  "id": "title-glitter-v1",
+  "version": 3,
+  "label": "闪亮称号精灵图集",
+  "kind": "animation",
+  "settings": {"title_animation": {"frames": 16, "fps": 8, "seed": 17, "padding": 24, "trim": true, "flames": true, "motion": "surface_flow"}},
+  "units": ["brief", "generate", "inspect", "title_animation", "package"],
+  "delivery": ["RGBA PNG frames", "atlas.png", "atlas.json", "preview.webp", "preview.png", "preview.html", "ZIP"],
+  "protection": ["fixed glyph coverage with moving face texture", "native scale 1", "no color-key removal", "preserve provider original", "no replay of unknown requests", "lossless compression and exact RGBA validation", "periodic advection of source flame material", "explicit sized Unity derivative with matched PPU when requested"],
+  "references": ["https://aseprite.org/docs/sprite-sheet/", "https://github.com/piskelapp/piskel", "https://github.com/odrick/free-tex-packer"]
+}

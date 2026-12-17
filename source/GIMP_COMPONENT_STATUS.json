@@ -1,0 +1,21 @@
+{
+  "component": "GIMP native image editing core",
+  "version": "3.2.8",
+  "transport": "isolated Python/PDB process; no desktop input",
+  "capabilities_tested": [
+    "native layers",
+    "XCF projects",
+    "native-size PNG export",
+    "pixel selections and masks",
+    "protected candidate import"
+  ],
+  "gimp_worker_license": "GPL-3.0-or-later",
+  "worker_source": "gimp_pdb_worker.py",
+  "local_runtime_validated": true,
+  "redistribution_ready": true,
+  "corresponding_sources": 80,
+  "source_bundle": "Xiaoying-2026.11.6.8-Team-Windows-x64.zip",
+  "source_directory": "OpenSource/GIMP",
+  "upstream": "https://www.gimp.org/",
+  "redistribution_guidance": "https://www.gimp.org/about/selling.html"
+}

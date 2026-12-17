@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "backend": "yingzao_configured_internal_api",
+  "generated_images": 1,
+  "image_sha256": "d192ee99b17a5e75a176e21bb4ada4479b81c5929e936df81734012dad014cb0",
+  "original_sha256": "5c98c01a3613b8a970b2236ad23f2458d323582ab3a5c9ee742ae4b92b70cf8e",
+  "native_transparency": true,
+  "composition": "64px transparent padding only; original RGBA retained exactly",
+  "aesthetic_library_matches": 0
+}

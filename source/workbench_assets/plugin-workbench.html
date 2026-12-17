@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>映造 · 制作工作台</title><link rel="stylesheet" href="plugin-workbench.css"><link rel="stylesheet" href="workbench-shell.css"><link rel="stylesheet" href="genesis-gallery.css"></head>
+<body><header class="app-header"><div class="brand"><strong>映造</strong><span>制作工作台</span></div><span class="header-note">需求在 Agent，制作在这里</span><div id="workflow-top-tools" hidden><button id="workflow-task-picker" aria-expanded="false">任务</button><button id="workflow-extra-picker" aria-expanded="false">视图</button></div><span id="connection" role="status" aria-live="polite">正在读取本机任务</span></header>
+<div class="layout"><aside class="sidebar"><div class="section-title"><h2>任务空间</h2><span id="task-count">0</span></div><label class="search-box"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8" cy="8" r="5"/><path d="m12 12 5 5"/></svg><span class="sr-only">筛选任务</span><input id="search" type="search" placeholder="查找任务"></label><div id="tasks" class="task-list"></div><div class="sidebar-bottom"><div class="section-title"><span>全局生图</span><strong id="capacity">—</strong></div><p id="queue">正在读取执行状态</p><small>各任务独立记录，已保存的产物始终保留。</small></div></aside>
+<main><div class="task-header"><div><p class="breadcrumb">任务空间 / 制作现场</p><h1 id="title">等待制作任务</h1><p id="stage" class="muted">在 Agent 中描述需求，制作过程会显示在这里。</p></div><button id="focus-canvas" aria-pressed="false" class="quiet-button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 3H3v4 M13 3h4v4 M3 13v4h4 M17 13v4h-4"/></svg><span>聚焦画布</span></button></div>
+<nav class="tabs" aria-label="任务视图"><button data-tab="process" aria-pressed="true">制作现场</button><button data-tab="artifacts" aria-pressed="false">产物版本 <span id="artifact-count">0</span></button><button data-tab="checks" aria-pressed="false">检查证据</button><button data-tab="brief" aria-pressed="false">需求与参考</button></nav>
+<button id="gs-launch" hidden>打开画廊</button>
+<details id="genesis" hidden>
+<summary>创世纪　<span>作品对照与局部修改</span></summary>
+<div class="gs-tools"><label>项目原图 <select id="gs-source"></select></label><button id="gs-import">保存为新底稿</button><span id="gs-status" role="status"></span></div>
+ <div id="gs-gallery" hidden>
+  <div class="gs-heading"><strong>候选作品</strong><span id="gs-count"></span><button id="gs-series" type="button" hidden>系列对照</button><button id="gs-keep" type="button">加入系列</button><button id="gs-all" type="button">放大对照</button></div>
+  <div id="gs-shelf" aria-label="候选作品列表"></div>
+  <div id="gs-observation" hidden></div>
+ </div>
+<div class="gs-body" id="gs-body" hidden>
+<div class="gs-preview"><canvas width="1" height="1" id="gs-canvas" aria-label="在图上框选要修改的区域，也可以输入边界坐标"></canvas></div>
+<div class="gs-side">
+<label>当前分支 <select id="gs-history"></select></label>
+<div class="gs-tools"><button id="gs-undo">回到上版</button><button id="gs-compare">看上版</button><button id="gs-diff">看差异</button></div>
+<fieldset><legend>局部换色</legend><p>在图上框选，或填写原图坐标。右、下边界不含端点。</p>
+<div class="gs-box"><label>左<input type="number" id="gs-x" min="0"></label><label>上<input type="number" id="gs-y" min="0"></label><label>右<input type="number" id="gs-r" min="1"></label><label>下<input type="number" id="gs-b" min="1"></label></div>
+<div class="gs-tools"><input type="color" id="gs-color" value="#29c4cf" aria-label="填充颜色"><button id="gs-apply">填色并另存版本</button></div><p>选区内替换为纯色，保留透明度。不会调用模型。</p></fieldset>
+<fieldset><legend>单行字层</legend>
+<p id="gs-text-hint">在干净底稿上框选排字区域，使用上方坐标。</p>
+<input id="gs-text" placeholder="例如 12 月 21 日" aria-label="字层内容" maxlength="120">
+<div class="gs-tools" id="gs-type-settings"><select id="gs-font" aria-label="字体"><option value="msyh">微软雅黑</option><option value="msyh-bold">微软雅黑粗体</option><option value="simsun">宋体</option></select>
+<label>字号 <input type="number" min="6" max="512" value="32" id="gs-px"></label>
+<input type="color" id="gs-ink" value="#fff1c9" aria-label="字色"></div>
+<button id="gs-letter">创建字层</button></fieldset>
+<fieldset><legend>只借这个特征</legend><input id="gs-attr" placeholder="特征，例如光向" aria-label="借用特征"><input id="gs-value" placeholder="具体描述，例如从右向左" aria-label="具体描述"><input id="gs-exclude" placeholder="不要带入什么" aria-label="排除内容"><div class="gs-tools"><button id="gs-remember">仅存描述</button><button id="gs-pin">保存选区参考</button></div><p>保存选区不会自动发送，创作时可单独指定用途。</p><div id="gs-pins"></div><div id="gs-choices"></div></fieldset>
+<fieldset><legend>另存 · <span id="gs-size"></span></legend>
+<div class="gs-tools"><input type="number" id="gs-width" min="1" aria-label="导出宽度" placeholder="宽">×<input type="number" id="gs-height" min="1" aria-label="导出高度" placeholder="高"><button id="gs-export">另存 PNG</button></div>
+<p>留空使用原尺寸。填入宽高将缩放到指定尺寸。</p></fieldset>
+</div></div></details>
+<p id="error" class="notice error" role="alert" hidden></p><div id="job-notice" class="notice" hidden></div>
+<section id="process" class="pane"><div id="workflow-overview" class="workflow-overview" aria-label="本次制作步骤概览"></div><section id="work-swarm" class="work-swarm" hidden aria-label="任务指针可视化"><header><strong>制作协作</strong><span id="work-swarm-status"></span></header><div id="work-agents" class="work-agents"></div></section><div class="production-space">
+<section id="layout-studio" class="layout-studio" hidden><div class="studio-toolbar"><div class="view-switch" role="group" aria-label="画布显示方式"><button data-canvas-view="blueprint" aria-pressed="false">布局尺寸</button><button data-canvas-view="assembly" aria-pressed="true">素材拼装</button><button data-canvas-view="compare" aria-pressed="false">布局对照</button></div><div class="studio-controls"><button id="replay-layout" aria-pressed="false" title="用多指针回放已有布局的绘制过程；不生成图片，不改变真实任务状态">绘制回放</button><span id="canvas-spec"></span><label><span class="sr-only">控件状态</span><select id="layout-state" aria-label="控件状态"><option value="normal">默认状态</option><option value="hover">悬停状态</option><option value="pressed">按下状态</option><option value="disabled">禁用状态</option></select></label></div></div><p id="swarm-replay-note" class="swarm-replay-note">实时指针跟随制作记录；绘制回放仅演示已有布局。</p><div class="studio-surface"><div class="canvas-ruler" aria-hidden="true"></div><aside id="blueprint-mini" class="blueprint-mini" hidden><header><strong>布局蓝图</strong><span>同一坐标</span></header><div id="mini-viewport"><div id="mini-canvas"></div></div></aside><div id="canvas-viewport"><div id="work-cursors" class="work-cursors" aria-hidden="true"></div><div id="layout-canvas" role="group" aria-label="按原始坐标拼装的制作画布"></div></div><p id="layout-empty" hidden>等待带尺寸和素材槽位的布局。</p><span class="canvas-caption">按布局原坐标拼装 · 预览适合窗口</span></div><div class="studio-footer"><p id="assembly-status"></p><a id="layout-download" class="download-button">下载布局与素材 ↓</a></div><div class="materials-heading"><h2>独立素材</h2><span>点选查看对应位置</span></div><div id="slot-strip" class="slot-strip" aria-label="逐件素材制作状态"></div></section>
+<section class="output-stage"><button id="workflow-close-output" hidden>返回工作流</button><div class="studio-toolbar"><h2>制作画布</h2><span>显示已保存的真实产物</span></div><section id="animation-studio" class="animation-studio" hidden aria-label="序列帧制作与动画预览">
+<div class="animation-heading"><strong id="animation-progress" role="status"></strong><select id="animation-version" aria-label="动画版本"></select></div><div id="animation-steps" class="animation-steps"></div>
+<div class="animation-tools"><label>视图 <select id="animation-mode"><option value="playback">动画与逐帧</option><option value="atlas">精灵图集</option></select></label><label>背景 <select id="animation-background"><option value="dark">深色</option><option value="checker">透明棋盘</option><option value="light">浅色</option></select></label><span id="animation-spec"></span></div>
+<div id="animation-screen" class="animation-screen" data-background="dark"><canvas id="animation-canvas" aria-label="真实序列帧播放画布"></canvas><img id="animation-atlas" alt="真实精灵图集" hidden></div>
+<div class="animation-controls"><button id="animation-prev" aria-label="上一帧">上一帧</button><button id="animation-play" aria-pressed="false">播放动画</button><button id="animation-next" aria-label="下一帧">下一帧</button><input id="animation-seek" type="range" min="0" value="0" aria-label="逐帧定位"><output id="animation-frame"></output></div>
+<div id="animation-frames" class="animation-frames" aria-label="已保存序列帧"></div><p id="animation-error" role="alert"></p><div id="animation-downloads" class="animation-downloads"></div></section><div id="live-preview" class="gallery"></div><div class="output-footer">原始产物与历史版本保存在「产物版本」中</div></section>
+<section id="workflow-panel" class="workflow-panel" hidden aria-label="当前拼接工作流">
+<div class="workflow-dock-body"><header><div class="workflow-graph-header"><button id="workflow-back" hidden>‹ 任务总图</button><strong id="workflow-breadcrumb"></strong><span id="workflow-dock-status"></span><span id="workflow-graph-status" role="status" aria-live="polite"></span></div><div class="workflow-graph-controls"><button id="workflow-nav-toggle" type="button" aria-expanded="false" aria-controls="workflow-navigator">节点与队列</button><button id="workflow-focus-step" type="button">定位当前步骤</button><button id="workflow-show-preview" type="button">产物预览</button><label><input id="workflow-show-history" type="checkbox">显示返工历史</label><label>视图<select id="workflow-zoom"><option value="fit">全图总览</option><option value="1" selected>100%</option><option value="0.85">85%</option><option value="0.7">70%</option><option value="0.5">50%</option><option value="1.2">120%</option></select></label></div></header>
+<div class="workflow-legend"><span data-status="completed">已完成</span><span data-status="running">执行 / 待审</span><span data-status="queued">等待上游</span><span data-status="needs_evidence">需要处理</span><span>点击节点查看产物与证据</span></div>
+<div class="workflow-graph-space">
+<aside id="workflow-navigator" aria-label="节点与队列" hidden>
+<label for="workflow-search">查找节点</label><input id="workflow-search" type="search" placeholder="节点、作品或状态">
+<div id="workflow-nav-results"></div></aside>
+<div class="workflow-graph-surface"><div id="workflow-graph-viewport" tabindex="0" aria-label="工作流画布，可拖动平移，按 Ctrl 转动滚轮缩放"><div id="workflow-graph-sizing"><div id="workflow-graph-canvas"></div></div></div>
+<button id="workflow-minimap" type="button" aria-label="工作流缩略地图，按方向键平移" hidden><canvas aria-hidden="true"></canvas></button></div>
+<aside id="workflow-node-detail" class="workflow-node-detail" aria-label="节点详情" hidden></aside></div></div></section><aside class="production-rail"><div class="rail-heading"><h2>制作进程</h2><span class="live-dot" aria-hidden="true"></span></div><div id="current-step" class="current-step" role="status" aria-live="polite"></div><ol id="step-flow" class="step-flow" aria-label="已记录制作步骤"></ol><div id="node-inspector" class="node-inspector"><strong>制作信息</strong><span>选中画布中的素材，查看尺寸、坐标与检查证据。</span></div><section class="folder-rail"><h2>文件保存位置</h2><div id="current-folder"></div></section><div class="metrics"><div><span>完成 / 步骤</span><strong id="step-count">0 / 0</strong></div><div><span>产物版本</span><strong id="saved-count">0</strong></div><div><span>待核对</span><strong id="unknown-count">0</strong></div></div><p class="chat-note">修改与审阅，在对应 Agent 聊天中继续。</p></aside></div>
+<div class="evidence-shelf"><details class="parallel-map"><summary>并行任务 <span>查看真实执行状态</span></summary><div id="parallel-map" class="parallel-columns" aria-label="并行制作任务状态"></div></details><details class="event-log" open><summary>执行时间线 <span>步骤回执与任务事件</span></summary><div id="runs" class="timeline"></div><div id="events"></div></details><details class="context-drawer"><summary>任务记录 <span>调用、费用与原始证据</span></summary><div class="context-grid"><section><h2>当前任务</h2><dl id="context"></dl><button id="copy-task" disabled>复制任务编号</button></section><section><h2>调用记录</h2><dl id="budget"></dl></section><section><h2>审查记录</h2><p id="review-summary" class="muted">尚未选择任务</p><details><summary>原始任务回执</summary><pre id="receipt">尚无回执</pre></details></section></div></details></div></section>
+<section id="artifacts" class="pane" hidden><section class="saved-locations"><h2>保存位置</h2><div id="artifact-folders"></div></section><div id="gallery" class="gallery"></div><div id="empty" class="empty"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="10" width="44" height="44" rx="8"/><circle cx="24" cy="24" r="4"/><path d="m14 46 13-13 10 9 7-6 8 10"/></svg><h2>等待实际产物</h2><p>任务返回的真实产物会显示在这里。</p></div></section><section id="checks" class="pane" hidden><h2>交付检查</h2><div id="check-list"></div></section><section id="brief" class="pane" hidden><h2>本次需求</h2><p id="requirement" class="preserve"></p><h2>输入约束</h2><dl id="inputs"></dl><h2>生图提示词</h2><div id="visual-prompts"></div><h2>参考文件</h2><div id="references" class="gallery"></div></section>
+</main></div><dialog id="manual-canvas-dialog" aria-label="画布合成"></dialog>
+<dialog id="gy" aria-label="映造画廊">
+  <dialog id="gy-taste" aria-labelledby="gt-heading">
+  <section class="gt-art"><div id="gt-image"></div><div id="gt-strip"></div></section>
+  <section class="gt-inside">
+   <header><h2 id="gt-heading">记住这处</h2><span>仅本项目</span><button id="gt-close" aria-label="关闭审美库">✕</button></header>
+   <div id="gt-target"></div>
+   <div id="gt-lanes" role="group" aria-label="记录取舍"><button data-taste="keep">想保留</button><button data-taste="avoid">要避开</button><button data-taste="explore">想试试</button></div>
+   <form id="gt-form"><input id="gt-subject" maxlength="80" aria-label="细节名称" placeholder="标注主题（可选，如构图、视线）">
+    <textarea id="gt-text" aria-label="取舍理由" maxlength="1000" rows="2" required></textarea>
+    <footer><span id="gt-state" role="status"></span><button id="gt-save">记到项目</button></footer>
+   </form>
+   <details id="gt-more"><summary>项目记录与参考库</summary><nav><h3>项目记录</h3><button id="gt-find">查旧库 ↗</button></nav>
+   <div id="gt-library"></div><div id="gt-notes"></div></details>
+  </section>
+ </dialog>
+
+<div class="gy-head">
+  <div class="gy-name"><img src="fold.png" alt=""><b>映造</b><span id="gy-title"></span></div>
+  <div class="gy-modes" role="group" aria-label="看图方式">
+   <button data-mode="flight">灵感场</button><button data-mode="exhibit" hidden>审片</button>
+   <button data-mode="space"><img src="orbit.png" alt="">无限画布</button>
+   <button data-mode="art"><svg viewBox="0 0 20 20"><rect x="2" y="3" width="16" height="14" rx="2"/><path d="m2 14 5-5 5 5 3-3 3 3"/></svg>看图</button>
+   <button data-mode="wipe"><svg viewBox="0 0 20 20"><path d="M10 1v18M7 4H2v12h5m6-12h5v12h-5"/></svg>划动对比</button>
+   <button data-mode="wall"><svg viewBox="0 0 20 20"><path d="M2 2h6v6H2zM12 2h6v6h-6zM2 12h6v6H2zM12 12h6v6h-6z"/></svg>作品墙</button>
+  </div>
+  <div class="gy-exit"><button id="gy-library"><img src="star.png" alt="">记住这处</button><button id="gy-clean" aria-label="纯看图" title="纯看图 (F)"><svg viewBox="0 0 20 20"><path d="M2 7V2h5m6 0h5v5M2 13v5h5m6 0h5v-5"/></svg></button><button id="gy-close">制作记录 <span>↗</span></button></div>
+ </div>
+ <div id="gy-flight" hidden></div><div id="gy-exhibit" aria-label="按灵感浏览作品" hidden></div>
+ <div id="gy-space" hidden>
+  <div id="gy-viewport" aria-label="自由画布，滚轮缩放，拖动作品或空白处">
+   <div id="gy-world"><svg id="gy-edges" aria-hidden="true"></svg><div id="gy-nodes"></div></div>
+  </div>
+  <div class="gy-maphead"><button id="gy-range"></button><span id="gy-total"></span></div>
+  <div id="gy-actions">
+   <div><button id="gy-less" aria-label="缩小">−</button><button id="gy-scale" aria-label="还原百分百"></button><button id="gy-more" aria-label="放大">＋</button><button id="gy-fit">全览</button></div>
+   <div><button id="gy-reset">整理</button><button id="gy-savepos">保存布局</button></div>
+   <div><button id="gy-clear">清空选择</button><button id="gy-burst">✳ 灵感爆发</button></div>
+  </div>
+  <div id="gy-wait" hidden><span></span><button id="gy-withdraw">撤回</button></div>
+ </div>
+ <div id="gy-area">
+  <div id="gy-desk">
+   <div id="gy-frame">
+    <img id="gy-art" draggable="false" alt="">
+    <div id="gy-guide" hidden></div>
+    <div id="gy-old" hidden><img draggable="false" alt="对比稿"></div>
+    <div id="gy-line" hidden></div>
+    <input id="gy-slide" type="range" min="0" max="100" value="50" aria-label="左侧对比稿占比" hidden>
+   </div>
+   <div id="gy-info" role="status"></div>
+   <button id="gy-back" hidden>退出纯看图</button>
+  </div>
+  <div id="gy-rail">
+   <div class="gy-row"><b id="gy-count"></b><button id="gy-board" hidden></button><button id="gy-scope"></button></div>
+   <div id="gy-clips" hidden aria-label="画廊灵感夹"></div>
+   <div id="gy-vision" hidden><button id="gy-eye" aria-pressed="true">AI 看图</button><span></span></div>
+   <div id="gy-parts" role="group" aria-label="对照焦点"></div>
+   <div id="gy-list"></div>
+  </div>
+ </div>
+ <div id="gy-bottom">
+  <div class="gy-caption"><span id="gy-n"></span><b id="gy-label"></b><small id="gy-size"></small></div>
+  <div class="gy-compare"><select id="gy-other" aria-label="选择对比稿"></select><button id="gy-press">按住看对比稿</button></div>
+  <div class="gy-tools"><button id="gy-mark">标记细节</button><button id="gy-pin">借这处</button><button id="gy-use">选为当前稿</button></div>
+ </div>
+ <div id="gy-edit" hidden><input id="gy-field" placeholder="焦点名称，例如光线" maxlength="40" aria-label="焦点名称"><button id="gy-save">保存焦点</button><button id="gy-remove">移除此标记</button><button id="gy-cancel">取消</button></div>
+ <div id="gy-toast" role="status" hidden></div>
+ <dialog id="gy-story" aria-label="灵感全文"><h2></h2><p></p><button id="gy-story-close">回到画布</button></dialog>
+</dialog>
+<script src="manual-canvas.js"></script><script src="animation-workbench.js"></script><script src="composition-canvas.js"></script><script src="workflow-graph.js"></script><script src="genesis-gallery.js"></script><script src="plugin-workbench.js"></script></body></html>

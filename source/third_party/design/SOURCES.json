@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "checked_at": "2026-11-02",
+  "mode": "Concepts adapted in original Xiaoying code; no upstream code, model weights, data or services bundled.",
+  "mechanisms": [
+    "persisted design direction",
+    "fixed-dimension evidence-based critique",
+    "targeted refinement and candidate comparison"
+  ],
+  "repositories": [
+    {
+      "name": "Impeccable",
+      "repository": "https://github.com/pbakaus/impeccable",
+      "code_license": "Apache-2.0",
+      "license_url": "https://github.com/pbakaus/impeccable/blob/main/LICENSE",
+      "included_code_or_weights": false
+    },
+    {
+      "name": "Anthropic frontend-design",
+      "repository": "https://github.com/anthropics/skills/tree/main/skills/frontend-design",
+      "code_license": "Apache-2.0 for this skill directory",
+      "license_url": "https://github.com/anthropics/skills/blob/main/skills/frontend-design/LICENSE.txt",
+      "included_code_or_weights": false
+    },
+    {
+      "name": "UI UX Pro Max",
+      "repository": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+      "code_license": "MIT",
+      "license_url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/main/LICENSE",
+      "included_code_or_weights": false
+    },
+    {
+      "name": "PickScore",
+      "repository": "https://github.com/yuvalkirstain/PickScore",
+      "code_license": "MIT repository code",
+      "license_url": "https://github.com/yuvalkirstain/PickScore/blob/main/LICENSE",
+      "included_code_or_weights": false
+    },
+    {
+      "name": "ImageReward",
+      "repository": "https://github.com/zai-org/ImageReward",
+      "code_license": "Apache-2.0 repository code",
+      "license_url": "https://github.com/zai-org/ImageReward/blob/main/LICENSE",
+      "included_code_or_weights": false
+    },
+    {
+      "name": "Improved aesthetic predictor",
+      "repository": "https://github.com/christophschuhmann/improved-aesthetic-predictor",
+      "code_license": "Apache-2.0 repository",
+      "license_url": "https://github.com/christophschuhmann/improved-aesthetic-predictor/blob/main/LICENSE",
+      "included_code_or_weights": false
+    },
+    {
+      "name": "VisionReward",
+      "repository": "https://github.com/zai-org/VisionReward",
+      "code_license": "Apache-2.0 repository code",
+      "license_url": "https://github.com/zai-org/VisionReward/blob/main/LICENSE",
+      "included_code_or_weights": false
+    }
+  ],
+  "benchmark_run": false
+}

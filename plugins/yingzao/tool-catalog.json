@@ -810,7 +810,7 @@
     },
     {
       "name": "plugin_workflow",
-      "description": "默认制作准备与按阶段指导：catalog 列出方法，catalog 配合 query=方法 ID 读取对应指导；prepare 绑定适用指导。prepare检索本地审美；guide读取版本化模型/特效方法；audit_script生成待宿主执行的归属场景只读审计代码，生成不代表检查通过。每轮制作必须实际联网search并记录相关来源，不能not_required跳过；称号/Logo的design须含visual_design，记录主题、符号、构图差异、反馈纠偏及web_choices取舍。design 在 plan 中传 intent、choices、preserve、avoid，可附 visual_design；不要混入 compose 字段。cancel 停止原流程后续步骤并保留回执。失败记录不放行制作；不调用模型。 图片、海报、小说配图的宿主路线和内部 API 路线均先 compose/start。plan.deliverables 每项必填 id、name，可选 reference_sha256、canvas、display_size、feedback、sequence、visual_brief、editable_canvas、local_only。visual_brief 可省略，填写时使用 subject、composition、light、lettering、constraints 和 regions，文本可用中文。分区填写 name、box、structure、finish、detail，至少各有一个 focal 和 quiet。修改指令填在 feedback。需要可编辑文字、截图或图层时启用 editable_canvas。只拼接、改字或换本地图时用 local_only=true，无需 host_tools。内部 API 的生图节点 claim 后绑定 yingzao.configured_image，再用 plugin_render 提交。start通过原编排器启动；advance推进真实回执、自审与局部返工；status只读当前计划和下一工序。 可先 plugin_create 建立任务，再用其 workflow_context_id 直接完成 search、reference_read、reference_bind 和 design。reference_read 返回可续填的 bind_template。reference_read/reference_bind 可用 sources 逐项处理。reference_remove 只移除待绑定记录，reference={reference_id}。",
+      "description": "默认制作准备与按阶段指导：catalog 列出方法，catalog 配合 query=方法 ID 读取对应指导；prepare 绑定适用指导。prepare 可用 use_library 主动检索审美参考；任务开始时立即在 Codex 内置浏览器打开 workbench.host_browser_handoff.url，复用同址可见标签；guide读取版本化模型/特效方法；audit_script生成待宿主执行的归属场景只读审计代码，生成不代表检查通过。创世纪独立能力用 action=studio 与 studio.op，宿主直出可完全跳过编排。研究按需，显式 required 才要求实际来源。visual_design 可选。design 在 plan 中传 intent、choices、preserve、avoid，可附 visual_design；不要混入 compose 字段。cancel 停止原流程后续步骤并保留回执。失败记录不放行制作；不调用模型。 使用受管组合计划时先 compose/start。plan.deliverables 每项必填 id、name，可选 reference_sha256、canvas、display_size、feedback、sequence、visual_brief、editable_canvas、local_only。visual_brief 可省略，填写时使用 subject、composition、light、lettering、constraints 和 regions，文本可用中文。分区填写 name、box、structure、finish、detail，至少各有一个 focal 和 quiet。修改指令填在 feedback。需要可编辑文字、截图或图层时启用 editable_canvas。只拼接、改字或换本地图时用 local_only=true，无需 host_tools。内部 API 的生图节点 claim 后绑定 yingzao.configured_image，再用 plugin_render 提交。start通过原编排器启动；advance推进真实回执、自审与局部返工；status只读当前计划和下一工序。 可先 plugin_create 建立任务，再用其 workflow_context_id 按需完成 search、reference_read、reference_bind 和 design。reference_read 返回可续填的 bind_template。reference_read/reference_bind 可用 sources 逐项处理。reference_remove 只移除待绑定记录，reference={reference_id}。",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -837,7 +837,8 @@
               "optimize_delivery",
               "animate",
               "refine",
-              "reference_remove"
+              "reference_remove",
+              "studio"
             ]
           },
           "reference": {
@@ -920,7 +921,7 @@
               },
               "visual_design": {
                 "type": "object",
-                "description": "design：称号和 Logo 所需的视觉设计与联网取舍。"
+                "description": "design：可选的视觉设计与联网取舍，允许不采用检索结果。"
               },
               "host_tools": {
                 "type": "array",
@@ -1101,6 +1102,425 @@
               "unavailable",
               "not_required"
             ]
+          },
+          "studio": {
+            "type": "object",
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "source": {
+                "type": "string"
+              },
+              "request_id": {
+                "type": "string"
+              },
+              "base": {
+                "type": "string"
+              },
+              "target": {
+                "type": "string"
+              },
+              "mask": {
+                "type": "string"
+              },
+              "attribute": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              },
+              "exclude": {
+                "type": "string"
+              },
+              "choice": {
+                "type": "string"
+              },
+              "direction": {
+                "type": "string"
+              },
+              "tool": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "data": {
+                "type": "string"
+              },
+              "sha256": {
+                "type": "string"
+              },
+              "ticket": {
+                "type": "string"
+              },
+              "preview_sha256": {
+                "type": "string"
+              },
+              "finding": {
+                "type": "string"
+              },
+              "next_step": {
+                "type": "string"
+              },
+              "box": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                },
+                "minItems": 4,
+                "maxItems": 4
+              },
+              "rgb": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "size": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "intent": {
+                "type": "string",
+                "enum": [
+                  "keep",
+                  "avoid",
+                  "explore"
+                ]
+              },
+              "versions": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "uniqueItems": true
+              },
+              "references": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "uniqueItems": true
+              },
+              "adapter": {
+                "type": "object",
+                "required": [
+                  "prompt"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "prompt": {
+                    "type": "string"
+                  },
+                  "images": {
+                    "type": "string"
+                  },
+                  "alpha": {
+                    "type": "string"
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              },
+              "checks": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "trait",
+                    "status",
+                    "evidence"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "trait": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "pass",
+                        "issue",
+                        "unknown"
+                      ]
+                    },
+                    "evidence": {
+                      "type": "string"
+                    },
+                    "adjust": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "observation": {
+                "type": "string"
+              },
+              "verdict": {
+                "type": "string",
+                "enum": [
+                  "keep",
+                  "explore",
+                  "pass_over"
+                ]
+              },
+              "discovery": {
+                "type": "string"
+              },
+              "composition": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              },
+              "idea": {
+                "type": "string"
+              },
+              "revision_of": {
+                "type": "string"
+              },
+              "chosen": {
+                "type": "boolean"
+              },
+              "parents": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "uniqueItems": true
+              },
+              "spark": {
+                "type": "string"
+              },
+              "borrow": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "base": {
+                      "type": "string"
+                    },
+                    "observation": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "base",
+                    "observation",
+                    "name"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "ideas": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "type": "string"
+                    },
+                    "direction": {
+                      "type": "string"
+                    },
+                    "parents": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "uniqueItems": true
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "direction"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "positions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "x": {
+                      "type": "number"
+                    },
+                    "y": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "x",
+                    "y"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "sights": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "box": {
+                      "type": "array",
+                      "items": {
+                        "type": "integer"
+                      },
+                      "minItems": 4,
+                      "maxItems": 4
+                    },
+                    "reason": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "box",
+                    "reason"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "protect": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  },
+                  "minItems": 4,
+                  "maxItems": 4
+                },
+                "maxItems": 64
+              },
+              "feather": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 128
+              },
+              "transparent": {
+                "type": "boolean"
+              },
+              "offset": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "final": {
+                "type": "boolean"
+              },
+              "font": {
+                "type": "string",
+                "enum": [
+                  "msyh",
+                  "msyh-bold",
+                  "simsun"
+                ]
+              },
+              "px": {
+                "type": "integer",
+                "minimum": 6,
+                "maximum": 512
+              },
+              "op": {
+                "type": "string",
+                "enum": [
+                  "apply",
+                  "arrange",
+                  "arrival",
+                  "audition",
+                  "burst",
+                  "capabilities",
+                  "capture",
+                  "compare",
+                  "cut",
+                  "detail",
+                  "export",
+                  "focus",
+                  "forget",
+                  "handoff",
+                  "inspect",
+                  "letter",
+                  "lineup",
+                  "next",
+                  "observe",
+                  "open",
+                  "pick",
+                  "pin",
+                  "plan_fix",
+                  "preview",
+                  "propose",
+                  "recall",
+                  "receive",
+                  "record",
+                  "remember",
+                  "retype",
+                  "screening",
+                  "select",
+                  "shelve",
+                  "spark",
+                  "stage",
+                  "taste",
+                  "unfocus",
+                  "unpin",
+                  "world"
+                ]
+              },
+              "expected_revision": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "choices": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "original",
+                  "assist",
+                  "direct"
+                ]
+              }
+            },
+            "additionalProperties": false,
+            "description": "直接生图可用宿主原生工具，不要求计划、联网、精修或登记。studio.op=propose 可只给 requirement，默认逐字保留。taste 可按 attribute 查项目审美和相关案例，按保留、避开、探索分开，不自动采用。remember 可带 intent=keep/avoid/explore 和原像素 box，value 只描述这一处；经选取后 assist 可用 choices 带入，禁止将历史意见视为本次硬约束。inspect 查看项目来源和版本。lineup 用 versions 保存有序系列对照，不改变当前稿。写入带 request_id 与 expected_revision。focus 用 base、attribute 和原像素 box 标记可跨稿对照的同名细节，unfocus 移除该稿标记。仅供看图。recall 查已固定的项目参考。capture 附回图预览。实际看图后可 observe 附 sights，每项为 name、原图 box、reason。同名自动对照。burst 用 ideas 记录任意创意，每项有 title、direction，可附 parents（版本或已有创意编号）。pick 用 idea 和 chosen 记录意向。stage 在 assist 下采用 idea 方向；direct 只绑定分支与显式 references，逐字传入本次 requirement，不追加旧构思或参考规则。revision_of 表示本次修改所参考的版本。arrange 用 positions 存画布坐标。inspect 的 spark 是画布选择的发散起点，不授权派发。继续探索时可将其 id 传给 burst 的 spark，未指定 parents 的方向继承起点。record 以 source 登记项目图片，apply 以 base 和 box 或 mask 局部换色或合成，可用 protect 保护矩形列表及 feather 向内羽化，preview 按 box 选区和 size 上限看图，letter 以 box/font/px/rgb/value 新建单行字层，retype 仅改 value。select 切换版本，compare 比较，remember/recall/forget 管理项目选择，export 另存 PNG。不发模型，不自动带入私有素材，不代替受管任务的对账、授权和验收。可选宿主联调。open 以 request_id 和外层 requirement 建独立项目。stage 带 label 和 tool，返回文字生图参数，不调用工具。宿主自行生成后，按 stage 的 request_id 用 receive 传原图，offset 为原始字节偏移，data 为每段独立 Base64，sha256 是整份原件的哈希，final 标记末段。arrival 查进度。capture 用 ticket 和 sha256 登记为候选。observe 按 preview 的 base、box、size 和 preview_sha256 记录实际看图后的 finding 和 next_step。stage 在 assist 模式可以指定该 base 与 preview_sha256 借用最新一条对应建议。next 查各分支看图、修正及待核对事项。world 按同名 sights 读取本项目视觉记忆。stage 可选 borrow 数组，逐项给 base、observation、name，按序在 references 后借用明确指定的图像区域。direct 也可携带 base、observation、preview_sha256 做迭代对账，不拼入任何文字。可选导演操作 screening 查看候选和探索线索。audition 按 versions 和单幅 size 并排试映，可用 attribute 复查同名细节。cut 用 base 和 observation 绑定看图证据，写 composition、reason、可选 discovery 和 verdict（keep 推荐、explore 再试、pass_over 暂放），可附 ideas 自由延伸。shelve 用 ticket、reason 搁置未回图的草案，不撤销外部请求。不会替人定稿。pin 用 base、box、attribute、value、exclude 保存本项目参考区，detail 以 choice 看区域，unpin 撤回。stage 在 assist 模式显式按顺序给 references（区域编号）。特殊工具可用 adapter 映射参数。有区域或自定义映射的草案需核对送出内容与权限，handoff 带 ticket、tool、sha256 和新修订号，只取一次参数。observe 可附 checks，plan_fix 以 base 和 observation 查未通过项，不自动返工。capabilities 查能力。"
+          },
+          "use_library": {
+            "type": "boolean",
+            "description": "仅 prepare 可选。明确需要借鉴旧审美案例时开启；默认关闭，不自动采用。"
+          },
+          "research": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "required"
+            ],
+            "description": "prepare 可选，用户明示联网或需要核查时选 required。"
           }
         },
         "required": [],
@@ -1523,7 +1943,7 @@
     },
     {
       "name": "plugin_create",
-      "description": "按用户选择的路径制作。用户指定映造内部 API 时开启设置并使用 configured_api，图片、海报、小说配图两条路线均先 plugin_workflow compose/start；内部节点用 yingzao.configured_image 绑定 prompt 后由 plugin_render 派发，宿主节点由实际宿主工具派发。不需要生图时requires_image_generation=false。只有手动选择内部API或确证宿主缺少生图能力才检查内部服务；后者须提供settings.host_image_capability={capability:image_generation,status:unsupported,checked_tools:实际工具列表,observation:实际证据}，仅授权当前任务，不改默认开关。映造统一制作入口，无需connect：内部API关闭时仍登记工作流、审美与参考，交给当前宿主实际执行；开启且配置后才用内部服务。相同request_id只核对原回执，不重发未知请求。与plugin_workflow及plugin_external_step形成准备、执行、回写、自审全链路。",
+      "description": "按用户选择的路径制作。用户指定映造内部 API 时开启设置并使用 configured_api，受管图片组合使用 plugin_workflow compose/start；内部节点用 yingzao.configured_image 绑定 prompt 后由 plugin_render 派发，宿主节点由实际宿主工具派发。不需要生图时requires_image_generation=false。只有手动选择内部API或确证宿主缺少生图能力才检查内部服务；后者须提供settings.host_image_capability={capability:image_generation,status:unsupported,checked_tools:实际工具列表,observation:实际证据}，仅授权当前任务，不改默认开关。映造统一制作入口，无需connect：内部API关闭时仍登记工作流、审美与参考，交给当前宿主实际执行；开启且配置后才用内部服务。相同request_id只核对原回执，不重发未知请求。与plugin_workflow及plugin_external_step形成准备、执行、回写、自审全链路。",
       "inputSchema": {
         "type": "object",
         "properties": {

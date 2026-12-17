@@ -1,0 +1,82 @@
+Yingzao 2026.10.30.10 third-party notices
+
+This release adapts reviewed prompt-rule sections from JimLiu/baoyu-skills:
+- baoyu-image-gen: identity-preserving reference guidance.
+- baoyu-cover-image: composition and design dimensions.
+
+Repository: https://github.com/JimLiu/baoyu-skills
+License: MIT. The complete original license, original skill-source snapshots and SHA256 metadata are bundled in _internal/third_party/baoyu/.
+The adapters do not execute the upstream CLI, scripts, setup steps, or alternate-provider backends.
+
+Generated character artwork is an original asset generated for this project using the built-in imagegen tool. It is not copied from the above repository or from another desktop-pet project.
+
+System tray and image display dependencies (unmodified):
+pystray 0.19.5 - LGPLv3 - https://github.com/moses-palmer/pystray
+Pillow 13.0.0 - MIT-CMU - https://github.com/python-pillow/Pillow
+six 1.17.0 - MIT - https://github.com/benjaminp/six
+Full license texts are bundled in _internal/third_party/runtime/.
+The source archive and requirements-build.txt permit rebuilding with replacement dependency versions; no restriction on reverse engineering for debugging modifications to these libraries is imposed.
+
+Local segmentation dependencies (unmodified):
+NumPy 2.4.6 - BSD-3-Clause and bundled third-party notices - https://github.com/numpy/numpy
+OpenCV Python headless 4.13.0.92 - Apache-2.0 and bundled third-party notices - https://github.com/opencv/opencv-python
+Full license notices are included in _internal/third_party/runtime/numpy-licenses/ and opencv-*.txt.
+GrabCut changes only the source image alpha mask. No SAM2/rembg/PaddleOCR model weights are installed or downloaded.
+
+EfficientSAM-Ti ONNX model integration (unmodified, CPU inference):
+Project: https://github.com/yformer/EfficientSAM - Apache-2.0.
+Official author ONNX source: https://huggingface.co/spaces/yunyangx/EfficientSAM
+Pinned revision: d8dbb1eee73bfb3392aa6f6e8944aeb13f3f4036. File SHA256 and model license are bundled in third_party/efficient_sam/.
+ONNX Runtime 1.31.1 - MIT and third-party notices - https://github.com/microsoft/onnxruntime
+FlatBuffers 25.12.19 - Apache-2.0 - https://github.com/google/flatbuffers
+Protobuf 7.36.2 - BSD-3-Clause - https://github.com/protocolbuffers/protobuf
+Corresponding runtime license files are bundled in third_party/runtime/.
+No Torch runtime, API key or automatic runtime model download is required.
+
+Prompt and workflow design references (independent local rules, no upstream runtime/code copied):
+InvokeAI: https://github.com/invoke-ai/InvokeAI
+Dynamic Prompts: https://github.com/adieyal/dynamicprompts
+The adapter uses subject-first visual direction, targeted material/light corrections and recorded variant directions.
+It does not execute InvokeAI, Dynamic Prompts or Fooocus, and does not promise removal of all generative artifacts.
+
+Visual-style organization references in 2026.10.30.10 (independent local rules):
+Fooocus: https://github.com/lllyasviel/Fooocus
+Reference: https://github.com/lllyasviel/Fooocus/blob/main/modules/sdxl_styles.py
+InvokeAI: https://github.com/invoke-ai/InvokeAI
+Reference: https://invoke-ai.github.io/InvokeAI-7/users-guide/image-generation/prompting-guide/
+ComfyUI workflow templates: https://github.com/Comfy-Org/workflow_templates
+Reference: https://github.com/Comfy-Org/workflow_templates/blob/main/templates/templates-all_in_one-image_edit_models.json
+The local adapter separates a named visual style from subject identity and current user instructions.
+Its nine choices are automatic online classification, photography, 2D illustration, 3D rendering, anime, game concept art, pixel art, watercolor and ink painting.
+Explicit presets do not add a style-classification request. Automatic style classification can share an existing public research request and reuse its recorded result; an unresolved classification does not override the original description.
+No Fooocus GPL style-word collection, ComfyUI workflow engine, InvokeAI runtime, model-specific negative-prompt syntax or new dependency is bundled for these rules.
+
+Image clipboard support in 2026.10.30.10:
+Uses Windows clipboard APIs through Python ctypes and the existing Pillow dependency.
+PNG / DIBV5 preserve image alpha; a white-backed DIB is provided for older receivers.
+Clipboard access is explicit, not polled, and adds no clipboard package or network service.
+
+2026.10.30.11: rembg-compatible offline U2NetP ONNX adapter. rembg MIT; U-2-Net Apache-2.0. Official author model, licenses and source checksum bundled in third_party/rembg. No runtime downloads.
+
+2026.10.30.12: BiRefNet General-Lite ONNX (MIT), https://github.com/ZhengPeng7/BiRefNet . rembg official author-model distribution and fixed MD5/SHA256 in third_party/birefnet/SOURCE.json. Independent CPU adapter; no BiRefNet Torch code or rembg runtime package.
+
+2026.11.5.4 optional independent open-source tools (not linked into the executable):
+stable-diffusion.cpp commit58bb3c1, MIT; SD1.5 model451f4fe16113bff5a5d2269ed5ad43b0592e9a14 CreativeML OpenRAIL-M.
+TripoSR commit107cefdc244c39106fa830359024f6a2f1c78871 and pretrained model5b521936b01fbe1890f6f9baed0254ab6351c04a, MIT. Worker uses scikit-image (BSD-3-Clause) marching cubes compatibility, not torchmcubes binaries.
+Blender4.5.15 LTS, GPL-3.0-or-later, separate process. Original license documents accompany the tool archive.
+ComfyUI GPL-3.0 service interface is optional; no ComfyUI engine, custom nodes or models bundled. Graph/model licenses remain independent.
+Sources, pinned versions and verified model SHA256: OPEN_SOURCE_TOOLS.json in the application internal resource folder; external components are distributed separately.
+
+2026.11.6.3: bundled independent GIMP3.2.8 PNG/XCF layer core. GPL-3.0-or-later and component licenses retained. Complete corresponding source archives, build recipes, patches and binary/source SHA256 provenance accompany the Team distribution. See GIMP_COMPONENT_STATUS.json and third_party/gimp/NOTICE.txt. Native PDB worker source is gimp_pdb_worker.py (GPL-3.0-or-later). No Resynthesizer bundled.
+
+2026.11.7.3: OxiPNG 10.2.1 Windows x64 MSVC executable, MIT license.
+Official source: https://github.com/oxipng/oxipng/tree/v10.2.1
+Pinned upstream archive and executable hashes, MIT license: third_party/oxipng/SOURCE.json and LICENSE.txt.
+Runs as a separate local process; original images retained and decoded RGBA/dimensions/ICC verified before delivery.
+Rive state-machine documentation, Lottie-web and Animate.css were design references only; no runtime or source from those projects is bundled for the new mascot animations.
+Mascot action atlases were generated using the built-in image_gen tool from the existing application character; provenance and generation briefs are in brand/yaya-motion-v2/GENERATION.json in the source repository.
+
+2026.11.9.4: bundled independent FFmpeg 9.0.2 executable with x264, GPL-2.0-or-later.
+FFmpeg and x264 run in a separate process; no FFmpeg library is linked into proprietary Yingzao code.
+OpenSource/ffmpeg contains the matching FFmpeg and x264 source archives, pinned hashes, build script, toolchain records, configuration/build logs, GPL/LGPL notices and a verified offline repair payload.
+Network protocols are disabled in this build. Video import and compression require no runtime download.

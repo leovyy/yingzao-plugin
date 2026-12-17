@@ -1,0 +1,166 @@
+{
+  "schema": 1,
+  "version": "yingzao-blender-guidance-2",
+  "upstream": {
+    "repository": "arjun988/blender-skills",
+    "commit": "904f095d8f36a6e72adaebb08d07f884a074743d",
+    "license": "MIT"
+  },
+  "adaptation": [
+    "Selected methods independently adapted for Yingzao target contracts and host execution",
+    "Corrected texel density dimensions",
+    "No universal four-bone/30fps/export-axis defaults",
+    "Removed fixed three-pass stop and average visual pass score",
+    "Retained evidence binding and final-only human review"
+  ],
+  "stages": {
+    "reference": {
+      "title": "参考与目标冻结",
+      "kinds": [
+        "models",
+        "vfx",
+        "animation"
+      ],
+      "condition": "所有新模型或特效任务，或原参考发生修改时",
+      "file": "reference.md",
+      "sha256": "2346a3237ea4c32ab3fa55d9477260db334f6eae2965df520db1bc7485e365c1",
+      "sources": [
+        "https://github.com/arjun988/blender-skills/blob/904f095d8f36a6e72adaebb08d07f884a074743d/.claude/skills/references/reference-image-match.md",
+        "https://github.com/arjun988/blender-skills/blob/904f095d8f36a6e72adaebb08d07f884a074743d/.claude/skills/references/reference-analysis-template.md"
+      ]
+    },
+    "shape": {
+      "title": "形体与结构",
+      "kinds": [
+        "models"
+      ],
+      "condition": "需要创建或精修实际网格时",
+      "file": "shape.md",
+      "sha256": "2b07e304425199ee7f9dca98b949d99412ed5a359f59c0083fa594cbe4a26e7f",
+      "sources": [
+        "https://github.com/arjun988/blender-skills/blob/904f095d8f36a6e72adaebb08d07f884a074743d/.claude/skills/creature-artist/SKILL.md",
+        "https://github.com/arjun988/blender-skills/blob/904f095d8f36a6e72adaebb08d07f884a074743d/.claude/skills/hard-surface/SKILL.md",
+        "https://github.com/arjun988/blender-skills/blob/904f095d8f36a6e72adaebb08d07f884a074743d/.claude/skills/character-artist/SKILL.md"
+      ]
+    },
+    "topology": {
+      "title": "拓扑与变形准备",
+      "kinds": [
+        "models"
+      ],
+      "condition": "网格需要降模、UV或骨骼变形时",
+      "file": "topology.md",
+      "sha256": "741346e2177cb5ae2bab26f74e2df51443bbc676d42f20d4ac86d84bcf858710",
+      "sources": [
+        "https://github.com/arjun988/blender-skills/blob/904f095d8f36a6e72adaebb08d07f884a074743d/.claude/skills/retopology/SKILL.md",
+        "https://github.com/arjun988/blender-skills/blob/904f095d8f36a6e72adaebb08d07f884a074743d/.claude/skills/sculpting/SKILL.md"
+      ]
+    },
+    "uv": {
+      "title": "UV与纹素密度",
+      "kinds": [
+        "models",
+        "vfx"
+      ],
+      "condition": "目标实际使用网格贴图、烘焙或图集时",
+      "file": "uv.md",
+      "sha256": "712baa6ffc99d9227f105f9c0e8e1de92cbd8763de1c4fada5c347417961c0f1",
+      "sources": [
+        "https://github.com/arjun988/blender-skills/blob/904f095d8f36a6e72adaebb08d07f884a074743d/.claude/skills/uv-workflow/SKILL.md",
+        "https://github.com/arjun988/blender-skills/blob/904f095d8f36a6e72adaebb08d07f884a074743d/.claude/skills/uv-workflow/references/texel-density.md"
+      ]
+    },
+    "materials": {
+      "title": "材质与烘焙",
+      "kinds": [
+        "models",
+        "vfx",
+        "animation"
+      ],
+      "condition": "实际产物需要材质、贴图或高低模烘焙时",
+      "file": "materials.md",
+      "sha256": "4f030728935519c587af95dcd980821166b8d6002b6147d903b978df325f2cd6",
+      "sources": [
+        "https://github.com/arjun988/blender-skills/blob/904f095d8f36a6e72adaebb08d07f884a074743d/.claude/skills/materials/SKILL.md",
+        "https://github.com/arjun988/blender-skills/blob/904f095d8f36a6e72adaebb08d07f884a074743d/.claude/skills/texture-workflow/SKILL.md",
+        "https://github.com/arjun988/blender-skills/blob/904f095d8f36a6e72adaebb08d07f884a074743d/.claude/skills/lookdev/SKILL.md",
+        "https://github.com/sakalond/StableGen/wiki/Masked-Edit",
+        "https://github.com/stents-dev/ComfyUI-TextureProjection/blob/48222869c4f344d5ee7449aac5fd5d57e243b9f7/nodes/project.py",
+        "https://docs.blender.org/manual/en/3.0/sculpt_paint/texture_paint/tool_settings/options.html"
+      ]
+    },
+    "rig": {
+      "title": "骨架与权重",
+      "kinds": [
+        "models"
+      ],
+      "condition": "实际需要骨骼变形；静态或刚性层级动画可跳过",
+      "file": "rig.md",
+      "sha256": "cb7f9bf8bac1c60b2af7365bcb4a654912783f6c948863cf0906a4407ebe248d",
+      "sources": [
+        "https://github.com/arjun988/blender-skills/blob/904f095d8f36a6e72adaebb08d07f884a074743d/.claude/skills/rigging/SKILL.md",
+        "https://github.com/arjun988/blender-skills/blob/904f095d8f36a6e72adaebb08d07f884a074743d/.claude/skills/rigging/references/humanoid-rig.md"
+      ]
+    },
+    "animation": {
+      "title": "动作与时序",
+      "kinds": [
+        "models",
+        "vfx",
+        "animation"
+      ],
+      "condition": "实际需要运动、变形或循环时",
+      "file": "animation.md",
+      "sha256": "a93fb5f0d269c958694335ec32b2d31de63bc7c51024a6be26da19ac68095389",
+      "sources": [
+        "https://github.com/arjun988/blender-skills/blob/904f095d8f36a6e72adaebb08d07f884a074743d/.claude/skills/animation/SKILL.md",
+        "https://github.com/arjun988/blender-skills/blob/904f095d8f36a6e72adaebb08d07f884a074743d/.claude/skills/animation/references/combat-animation.md"
+      ]
+    },
+    "vfx": {
+      "title": "特效结构与消费",
+      "kinds": [
+        "vfx",
+        "animation"
+      ],
+      "condition": "真实制作动画或游戏特效时",
+      "file": "vfx.md",
+      "sha256": "99f6240496a48372a1c93a630e79ff421ff686901f315b2e4d7b3dcd68fa78cc",
+      "sources": [
+        "https://github.com/arjun988/blender-skills/blob/904f095d8f36a6e72adaebb08d07f884a074743d/.claude/skills/vfx-fx/SKILL.md",
+        "https://github.com/arjun988/blender-skills/blob/904f095d8f36a6e72adaebb08d07f884a074743d/.claude/skills/vfx-fx/references/game-fx-export.md"
+      ]
+    },
+    "qa": {
+      "title": "证据自审与定向修复",
+      "kinds": [
+        "models",
+        "vfx",
+        "animation"
+      ],
+      "condition": "阶段完成、候选变化或交付前",
+      "file": "qa.md",
+      "sha256": "bb7cf9085ac137ebefb6b78db0a5818453c9f6d945b8ce66fe2027cc059fab65",
+      "sources": [
+        "https://github.com/arjun988/blender-skills/blob/904f095d8f36a6e72adaebb08d07f884a074743d/.claude/skills/qa-review/SKILL.md",
+        "https://github.com/arjun988/blender-skills/blob/904f095d8f36a6e72adaebb08d07f884a074743d/.claude/skills/references/visual-match-checklist.md",
+        "https://github.com/arjun988/blender-skills/blob/904f095d8f36a6e72adaebb08d07f884a074743d/.claude/skills/references/validation-checklist.md"
+      ]
+    },
+    "export": {
+      "title": "导出与原生读回",
+      "kinds": [
+        "models",
+        "vfx",
+        "animation"
+      ],
+      "condition": "实际工序完成、形成最终消费文件时",
+      "file": "export.md",
+      "sha256": "efee15916b3d0797167a14bbdcf3f00221eed9c287ce123bb30d69914dafefaa",
+      "sources": [
+        "https://github.com/arjun988/blender-skills/blob/904f095d8f36a6e72adaebb08d07f884a074743d/.claude/skills/export-pipeline/SKILL.md",
+        "https://github.com/arjun988/blender-skills/blob/904f095d8f36a6e72adaebb08d07f884a074743d/.claude/skills/asset-optimization/SKILL.md"
+      ]
+    }
+  }
+}

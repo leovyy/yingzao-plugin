@@ -3,6 +3,7 @@ $ErrorActionPreference='Stop'
 [Console]::OutputEncoding=New-Object System.Text.UTF8Encoding($false)
 [Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12
 $repository='leovyy/yingzao-plugin'
+# 新旧客户端分别验证各自的签名清单。
 $channel='https://github.com/'+$repository+'/releases/latest/download/'
 if(-not $HomePath){$HomePath=Join-Path $env:LOCALAPPDATA 'YingzaoPlugin'}
 $HomePath=[IO.Path]::GetFullPath($HomePath)
@@ -41,12 +42,12 @@ try {
  $client=New-Object Net.WebClient
  $client.Headers['User-Agent']='Yingzao-Plugin-Updater'
  $fallbackRelease=$null
- try {$raw=$client.DownloadData($channel+'update.json');$signature=$client.DownloadString($channel+'update.sig')}
+ try {$raw=$client.DownloadData($channel+'genesis-update.json');$signature=$client.DownloadString($channel+'genesis-update.sig')}
  catch [Net.WebException] {
   $fallbackRelease=Get-ReleaseAssets 'latest'
   $client.Headers['Accept']='application/octet-stream'
-  $raw=$client.DownloadData((Get-AssetEndpoint $fallbackRelease 'update.json'))
-  $signature=$client.DownloadString((Get-AssetEndpoint $fallbackRelease 'update.sig'))
+  $raw=$client.DownloadData((Get-AssetEndpoint $fallbackRelease 'genesis-update.json'))
+  $signature=$client.DownloadString((Get-AssetEndpoint $fallbackRelease 'genesis-update.sig'))
  }
  finally {$client.Dispose()}
  if($raw.Length -gt 65536 -or $signature.Length -gt 4096){throw 'Update metadata exceeds size limit.'}

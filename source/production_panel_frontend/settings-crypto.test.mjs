@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {generateKeyPairSync,privateDecrypt,createDecipheriv,constants} from 'node:crypto';
+import {sealCredentials} from './settings-crypto.js';
+const pair=generateKeyPairSync('rsa',{modulusLength:2048});
+const session={id:'single-use-test-session',algorithm:'RSA-OAEP-256+A256GCM',public_key:pair.publicKey.export({type:'spki',format:'der'}).toString('base64')};
+const packet=await sealCredentials(session,{OPENAI_API_KEY:'fixture-key-不进入聊天'});
+assert.ok(!JSON.stringify(packet).includes('fixture-key'));
+const key=privateDecrypt({key:pair.privateKey,padding:constants.RSA_PKCS1_OAEP_PADDING,oaepHash:'sha256'},Buffer.from(packet.key,'base64'));
+const all=Buffer.from(packet.data,'base64'),decipher=createDecipheriv('aes-256-gcm',key,Buffer.from(packet.iv,'base64'));
+decipher.setAAD(Buffer.from(session.id));decipher.setAuthTag(all.subarray(-16));
+const result=Buffer.concat([decipher.update(all.subarray(0,-16)),decipher.final()]);
+assert.equal(JSON.parse(result).OPENAI_API_KEY,'fixture-key-不进入聊天');
+await assert.rejects(()=>sealCredentials(null,{}),/重新读取/);
+console.log('Native credential envelope interoperates with RSA-OAEP SHA256 and authenticated AES-GCM.');

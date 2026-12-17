@@ -1,0 +1,7 @@
+{
+  "project": "https://github.com/ZhengPeng7/BiRefNet",
+  "distribution": "https://github.com/danielgatis/rembg/releases/download/v0.0.0/BiRefNet-general-bb_swin_v1_tiny-epoch_232.onnx",
+  "md5": "4fab47adc4ff364be1713e97b7e66334",
+  "sha256": "5600024376f572a557870a5eb0afb1e5961636bef4e1e22132025467d0f03333",
+  "adapter": "Independent rembg-compatible ONNX CPU adapter, 1024 input, sigmoid output; no Torch"
+}

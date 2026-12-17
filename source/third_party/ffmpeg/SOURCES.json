@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "version": "9.0.2",
+  "sources": [
+    {
+      "name": "ffmpeg",
+      "file": "ffmpeg-9.0.2.tar.gz",
+      "url": "https://codeload.github.com/FFmpeg/FFmpeg/tar.gz/refs/tags/n9.0.2",
+      "sha256": "6e374ed621e48faa40639307dff48ba6fe574a509977956d2cce9669b7cc27e9"
+    },
+    {
+      "name": "x264",
+      "file": "x264-31e19f92f00c7003fa115047ce50978bc98c3a0d.tar.gz",
+      "url": "https://codeload.github.com/mirror/x264/tar.gz/31e19f92f00c7003fa115047ce50978bc98c3a0d",
+      "sha256": "d053c9d86988d6bc78237ca5205865c5ddf99c98ef4cd9927eec8f6d388f6dd9"
+    }
+  ]
+}

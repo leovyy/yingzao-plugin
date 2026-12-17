@@ -1,0 +1,11 @@
+{
+  "repository": "https://github.com/JimLiu/baoyu-skills",
+  "stars_at_check": "approximately 27000 (GitHub page checked 2026-10-29)",
+  "source_ref": "main",
+  "license": "MIT",
+  "files": {
+    "LICENSE": "601839401f6ce68b7a8aec0f7ba247ab8ef0848113378220bec4b2615cc84ee7",
+    "image-gen-SKILL.md": "212ce2f9c4b49b165b09e8f8b47416f3cc716796ed1b79c4c3a08dc9db539ab9",
+    "cover-image-SKILL.md": "36804fce98bcb9ebe4a51c26f6f276a807805aab980ca4a0718daa40a5cc7fda"
+  }
+}

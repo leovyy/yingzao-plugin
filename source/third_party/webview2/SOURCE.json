@@ -1,0 +1,12 @@
+{
+  "name": "Microsoft.Web.WebView2",
+  "version": "1.0.4314.35",
+  "source": "https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.4314.35",
+  "license": "Microsoft WebView2 SDK license",
+  "nuget_sha256": "90778deb1b77e36292828b4b5833c9255c27533f40e0ddd55891ae718944edc4",
+  "signature_validation": "dotnet nuget verify --all passed; see webview-sdk-verify.log",
+  "native_shell_sha256": "f13f1c09350384a8db6fe57c52bf96249ba93e4c89116840801376b2b07684a5",
+  "native_source": "native_shell_source/Main.cpp",
+  "native_source_sha256": "d6cf9915fba7cc5e007e450056736f1debad9533c7d19678c24504e8bef520bf",
+  "native_version": "2026.11.10.1"
+}

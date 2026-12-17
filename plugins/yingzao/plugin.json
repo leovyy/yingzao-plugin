@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "yingzao",
-  "version": "0.7.42",
-  "description": "启用后默认使用映造内部工作流与审美检索；提供内部API、资产过程和桌面丫鸭。",
+  "version": "0.8.0",
+  "description": "映造创世纪 · 在 Codex 内探索生图、对照候选、按项目记录视觉取舍。旧审美库按需查阅。",
   "author": {
     "name": "映造"
   },

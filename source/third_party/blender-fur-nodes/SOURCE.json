@@ -1,0 +1,11 @@
+{
+  "repository": "https://github.com/blackears/blenderFurNodes",
+  "commit": "70dc8c458a6d097ec671a4e264920a7c8a5cd185",
+  "license": "MIT",
+  "author": "Mark McKay",
+  "usage": "FurCardsWithCage geometry node groups, locally evaluated; shaped and baked to opaque tuft geometry for the model.",
+  "files": {
+    "furTools-hairCage.blend": "1469f062b5fb7a3436765c4f924592d0437199c43ba1e4a6faef9b9ceb76609f",
+    "LICENSE.txt": "e603d4efd50a78809336620f557aa771f6643146254b120172427fbee55b8e0f"
+  }
+}

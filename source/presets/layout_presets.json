@@ -1,0 +1,3630 @@
+{
+  "schema": 1,
+  "presets": [
+    {
+      "id": "mu_zhujiemian",
+      "revision": "20261102-current-source",
+      "name": "奇迹MU · 主界面设计与原位贴图",
+      "default_canvas": {
+        "width": 1280,
+        "height": 720,
+        "units": "design_px",
+        "origin": "top_left",
+        "meaning": "新设计默认；不是保存页面画布"
+      },
+      "default_canvas_evidence": [
+        {
+          "path": "tools/MuUiStudio/src/editor/Projects.hpp",
+          "sha256": "a018d30646160ae0e19bc68a0f80172a22474732836c247f74dd8d6bb6a286aa",
+          "lines": [
+            32,
+            73,
+            138,
+            142
+          ]
+        },
+        {
+          "path": "PoooMu_C/Client.Main/Constants.cs",
+          "sha256": "66c69a4ba881b805c2d017187288aef121a0d3d1e37cb2c14c863377ba922ed8",
+          "lines": [
+            43,
+            44
+          ]
+        }
+      ],
+      "pages": [
+        {
+          "page_id": "zhujiemian_youshang",
+          "name": "ZhuJieMian_Youshang",
+          "category": "main_hud",
+          "canvas": {
+            "width": 1920,
+            "height": 1080,
+            "units": "design_px",
+            "origin": "top_left",
+            "runtime_same_canvas": true
+          },
+          "source_files": [
+            {
+              "kind": "editor_layout",
+              "path": "PoooMu_C/Client.Main/UI/ZhuJieMian/ZhuJieMian_Youshang/ZhuJieMian_Youshang.txt",
+              "sha256": "1fca1086f9037baab14015c4df35a1e0b5ff404ecbf2b688b504eb2210679b26"
+            },
+            {
+              "kind": "runtime_layout",
+              "path": "PoooMu_C/Client.Main/UI/ZhuJieMian/ZhuJieMian_Youshang/ZhuJieMian_Youshang.ui.json",
+              "sha256": "9e298a14e3231763f2f36dbe925f77565b37e2afccbac2075c759a15ccb6f6ec"
+            }
+          ],
+          "slots": [
+            {
+              "slot_id": "zhujiemian_youshang/MonsterHP/progressBackground",
+              "node_id": "MonsterHP",
+              "type": "Progress",
+              "field": "progressBackground",
+              "resource_id": "Data/Interface_PY/1UIMain/UI_zy_xuetiao4.png",
+              "source_sha256": "536018bc72f57f8164cd59923b7e4e989206a18200398e0bf55f4dbdb685fabf",
+              "native_pixel_size": [
+                176,
+                12
+              ],
+              "control_rect_design": [
+                1628.0,
+                63.0,
+                37,
+                4
+              ],
+              "image_draw_rect_design": [
+                1628.0,
+                63.0,
+                37,
+                4
+              ],
+              "local_rect": [
+                4,
+                33,
+                37,
+                4
+              ],
+              "parent": "Monster",
+              "anchor": "TopLeft",
+              "image_mode": "Stretch",
+              "uv_normalized": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "nine_slice": {
+                "enabled": false,
+                "source_pixel_margins_ltrb": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "draw_center": true
+              },
+              "geometry_supported_by_static_extraction": true,
+              "draw_rect_semantics": "完整贴图的设计目标矩形；运行时value仅裁剪填充显示，不改变贴图交付尺寸。"
+            },
+            {
+              "slot_id": "zhujiemian_youshang/MonsterHP/progressFill",
+              "node_id": "MonsterHP",
+              "type": "Progress",
+              "field": "progressFill",
+              "resource_id": "Data/Interface_PY/1UIMain/UI_zy_chongwu_xue.png",
+              "source_sha256": "acd46defeb93ee96d2f8d43d5547f4fe9ce1b2858dbbe302d5eb9c2641960982",
+              "native_pixel_size": [
+                37,
+                4
+              ],
+              "control_rect_design": [
+                1628.0,
+                63.0,
+                37,
+                4
+              ],
+              "image_draw_rect_design": [
+                1628.0,
+                63.0,
+                37,
+                4
+              ],
+              "local_rect": [
+                4,
+                33,
+                37,
+                4
+              ],
+              "parent": "Monster",
+              "anchor": "TopLeft",
+              "image_mode": "Stretch",
+              "uv_normalized": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "nine_slice": {
+                "enabled": false,
+                "source_pixel_margins_ltrb": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "draw_center": true
+              },
+              "geometry_supported_by_static_extraction": true,
+              "draw_rect_semantics": "完整贴图的设计目标矩形；运行时value仅裁剪填充显示，不改变贴图交付尺寸。"
+            },
+            {
+              "slot_id": "zhujiemian_youshang/Map/image",
+              "node_id": "Map",
+              "type": "Button",
+              "field": "image",
+              "resource_id": "Data/Interface_PY/1UIMain/UI_zy_ditu.png",
+              "source_sha256": "7892ed1542170367cca8792f6e445e2c56f86e94559f48c2ddcbdb48e7955ed0",
+              "native_pixel_size": [
+                208,
+                208
+              ],
+              "control_rect_design": [
+                1680.0,
+                25.0,
+                215,
+                215
+              ],
+              "image_draw_rect_design": [
+                1680.0,
+                25.0,
+                215,
+                215
+              ],
+              "local_rect": [
+                -25,
+                25,
+                215,
+                215
+              ],
+              "parent": "Panel1",
+              "anchor": "TopRight",
+              "image_mode": "Stretch",
+              "uv_normalized": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "nine_slice": {
+                "enabled": false,
+                "source_pixel_margins_ltrb": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "draw_center": true
+              },
+              "geometry_supported_by_static_extraction": true
+            },
+            {
+              "slot_id": "zhujiemian_youshang/Monster/image",
+              "node_id": "Monster",
+              "type": "Image",
+              "field": "image",
+              "resource_id": "Data/Interface_PY/1UIMain/UI_zy_chongwuk.png",
+              "source_sha256": "bb4cf2135518d07151a3114e15583ffcd89f2b7b35ff36881fa0b473d147b8f8",
+              "native_pixel_size": [
+                44,
+                44
+              ],
+              "control_rect_design": [
+                1624.0,
+                30.0,
+                44,
+                44
+              ],
+              "image_draw_rect_design": [
+                1624.0,
+                30.0,
+                44.0,
+                44.0
+              ],
+              "local_rect": [
+                -252,
+                30,
+                44,
+                44
+              ],
+              "parent": "Panel1",
+              "anchor": "TopRight",
+              "image_mode": "Fit",
+              "uv_normalized": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "nine_slice": {
+                "enabled": false,
+                "source_pixel_margins_ltrb": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "draw_center": true
+              },
+              "geometry_supported_by_static_extraction": true
+            }
+          ]
+        },
+        {
+          "page_id": "zhujiemian_youxia",
+          "name": "ZhuJieMian_YouXia",
+          "category": "main_hud",
+          "canvas": {
+            "width": 1920,
+            "height": 1080,
+            "units": "design_px",
+            "origin": "top_left",
+            "runtime_same_canvas": true
+          },
+          "source_files": [
+            {
+              "kind": "editor_layout",
+              "path": "PoooMu_C/Client.Main/UI/ZhuJieMian/ZhuJieMian_YouXia/ZhuJieMian_YouXia.txt",
+              "sha256": "91312d41a3b39930d2c35ddc309053b65ea142c10b973debcbffb3e1a39ae6ad"
+            },
+            {
+              "kind": "runtime_layout",
+              "path": "PoooMu_C/Client.Main/UI/ZhuJieMian/ZhuJieMian_YouXia/ZhuJieMian_YouXia.ui.json",
+              "sha256": "1011f390eb89bf5cafaf244eb9f206b5ade5b4363182264886129996a6afc3e9"
+            }
+          ],
+          "slots": [
+            {
+              "slot_id": "zhujiemian_youxia/AttackBtn/image",
+              "node_id": "AttackBtn",
+              "type": "Button",
+              "field": "image",
+              "resource_id": "Data/Interface_PY/1UIMain/UI_zy_gongji.png",
+              "source_sha256": "d9c30c3dff1b4d348978d7e5763b671962591ef983f3635df8d16eefac022ca9",
+              "native_pixel_size": [
+                190,
+                190
+              ],
+              "control_rect_design": [
+                1577.0,
+                722.0,
+                190,
+                190
+              ],
+              "image_draw_rect_design": [
+                1577.0,
+                722.0,
+                190,
+                190
+              ],
+              "local_rect": [
+                -153,
+                -168,
+                190,
+                190
+              ],
+              "parent": "Panel1",
+              "anchor": "BottomRight",
+              "image_mode": "Stretch",
+              "uv_normalized": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "nine_slice": {
+                "enabled": false,
+                "source_pixel_margins_ltrb": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "draw_center": true
+              },
+              "geometry_supported_by_static_extraction": true
+            },
+            {
+              "slot_id": "zhujiemian_youxia/AttackToMonster/image",
+              "node_id": "AttackToMonster",
+              "type": "Button",
+              "field": "image",
+              "resource_id": "Data/Interface_PY/1UIMain/UI_zy_guai.png",
+              "source_sha256": "886becfd3e14e6ae39dbb478185d6a3760784cb4326cb6a9f21c2e234a919841",
+              "native_pixel_size": [
+                54,
+                54
+              ],
+              "control_rect_design": [
+                1772.0,
+                879.0,
+                54,
+                54
+              ],
+              "image_draw_rect_design": [
+                1772.0,
+                879.0,
+                54,
+                54
+              ],
+              "local_rect": [
+                -94,
+                -147,
+                54,
+                54
+              ],
+              "parent": "Panel1",
+              "anchor": "BottomRight",
+              "image_mode": "Stretch",
+              "uv_normalized": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "nine_slice": {
+                "enabled": false,
+                "source_pixel_margins_ltrb": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "draw_center": true
+              },
+              "geometry_supported_by_static_extraction": true
+            },
+            {
+              "slot_id": "zhujiemian_youxia/AttackToPerson/image",
+              "node_id": "AttackToPerson",
+              "type": "Button",
+              "field": "image",
+              "resource_id": "Data/Interface_PY/1UIMain/UI_zy_ren.png",
+              "source_sha256": "3afc38ca0d2f0c0f8e5889f3370e800316a48bfa3966a2fa1467f0e69e245640",
+              "native_pixel_size": [
+                54,
+                54
+              ],
+              "control_rect_design": [
+                1804.0,
+                811.0,
+                54,
+                54
+              ],
+              "image_draw_rect_design": [
+                1804.0,
+                811.0,
+                54,
+                54
+              ],
+              "local_rect": [
+                -62,
+                -215,
+                54,
+                54
+              ],
+              "parent": "Panel1",
+              "anchor": "BottomRight",
+              "image_mode": "Stretch",
+              "uv_normalized": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "nine_slice": {
+                "enabled": false,
+                "source_pixel_margins_ltrb": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "draw_center": true
+              },
+              "geometry_supported_by_static_extraction": true
+            },
+            {
+              "slot_id": "zhujiemian_youxia/Skill1/image",
+              "node_id": "Skill1",
+              "type": "Button",
+              "field": "image",
+              "resource_id": "Data/Interface_PY/1UIMain/UI_zy_jinengk.png",
+              "source_sha256": "ece460573c013462d814693e812a5788fbc0fb55670f4486231ebb69ce6080de",
+              "native_pixel_size": [
+                106,
+                106
+              ],
+              "control_rect_design": [
+                1441.0,
+                820.0,
+                106,
+                106
+              ],
+              "image_draw_rect_design": [
+                1441.0,
+                820.0,
+                106,
+                106
+              ],
+              "local_rect": [
+                -373,
+                -154,
+                106,
+                106
+              ],
+              "parent": "Panel1",
+              "anchor": "BottomRight",
+              "image_mode": "Stretch",
+              "uv_normalized": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "nine_slice": {
+                "enabled": false,
+                "source_pixel_margins_ltrb": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "draw_center": true
+              },
+              "geometry_supported_by_static_extraction": true
+            },
+            {
+              "slot_id": "zhujiemian_youxia/Skill2/image",
+              "node_id": "Skill2",
+              "type": "Button",
+              "field": "image",
+              "resource_id": "Data/Interface_PY/1UIMain/UI_zy_jinengk.png",
+              "source_sha256": "ece460573c013462d814693e812a5788fbc0fb55670f4486231ebb69ce6080de",
+              "native_pixel_size": [
+                106,
+                106
+              ],
+              "control_rect_design": [
+                1435.0,
+                689.0,
+                106,
+                106
+              ],
+              "image_draw_rect_design": [
+                1435.0,
+                689.0,
+                106,
+                106
+              ],
+              "local_rect": [
+                -379,
+                -285,
+                106,
+                106
+              ],
+              "parent": "Panel1",
+              "anchor": "BottomRight",
+              "image_mode": "Stretch",
+              "uv_normalized": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "nine_slice": {
+                "enabled": false,
+                "source_pixel_margins_ltrb": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "draw_center": true
+              },
+              "geometry_supported_by_static_extraction": true
+            },
+            {
+              "slot_id": "zhujiemian_youxia/Skill3/image",
+              "node_id": "Skill3",
+              "type": "Button",
+              "field": "image",
+              "resource_id": "Data/Interface_PY/1UIMain/UI_zy_jinengk.png",
+              "source_sha256": "ece460573c013462d814693e812a5788fbc0fb55670f4486231ebb69ce6080de",
+              "native_pixel_size": [
+                106,
+                106
+              ],
+              "control_rect_design": [
+                1529.0,
+                589.0,
+                106,
+                106
+              ],
+              "image_draw_rect_design": [
+                1529.0,
+                589.0,
+                106,
+                106
+              ],
+              "local_rect": [
+                -285,
+                -385,
+                106,
+                106
+              ],
+              "parent": "Panel1",
+              "anchor": "BottomRight",
+              "image_mode": "Stretch",
+              "uv_normalized": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "nine_slice": {
+                "enabled": false,
+                "source_pixel_margins_ltrb": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "draw_center": true
+              },
+              "geometry_supported_by_static_extraction": true
+            },
+            {
+              "slot_id": "zhujiemian_youxia/Skill4/image",
+              "node_id": "Skill4",
+              "type": "Button",
+              "field": "image",
+              "resource_id": "Data/Interface_PY/1UIMain/UI_zy_jinengk.png",
+              "source_sha256": "ece460573c013462d814693e812a5788fbc0fb55670f4486231ebb69ce6080de",
+              "native_pixel_size": [
+                106,
+                106
+              ],
+              "control_rect_design": [
+                1675.0,
+                583.0,
+                106,
+                106
+              ],
+              "image_draw_rect_design": [
+                1675.0,
+                583.0,
+                106,
+                106
+              ],
+              "local_rect": [
+                -139,
+                -391,
+                106,
+                106
+              ],
+              "parent": "Panel1",
+              "anchor": "BottomRight",
+              "image_mode": "Stretch",
+              "uv_normalized": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "nine_slice": {
+                "enabled": false,
+                "source_pixel_margins_ltrb": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "draw_center": true
+              },
+              "geometry_supported_by_static_extraction": true
+            },
+            {
+              "slot_id": "zhujiemian_youxia/Skill5/image",
+              "node_id": "Skill5",
+              "type": "Button",
+              "field": "image",
+              "resource_id": "Data/Interface_PY/1UIMain/UI_zy_jinengk.png",
+              "source_sha256": "ece460573c013462d814693e812a5788fbc0fb55670f4486231ebb69ce6080de",
+              "native_pixel_size": [
+                106,
+                106
+              ],
+              "control_rect_design": [
+                1788.0,
+                680.0,
+                106,
+                106
+              ],
+              "image_draw_rect_design": [
+                1788.0,
+                680.0,
+                106,
+                106
+              ],
+              "local_rect": [
+                -26,
+                -294,
+                106,
+                106
+              ],
+              "parent": "Panel1",
+              "anchor": "BottomRight",
+              "image_mode": "Stretch",
+              "uv_normalized": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "nine_slice": {
+                "enabled": false,
+                "source_pixel_margins_ltrb": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "draw_center": true
+              },
+              "geometry_supported_by_static_extraction": true
+            },
+            {
+              "slot_id": "zhujiemian_youxia/Yao1/image",
+              "node_id": "Yao1",
+              "type": "Button",
+              "field": "image",
+              "resource_id": "Data/Interface_PY/1UIMain/UI_zy_jinengk.png",
+              "source_sha256": "ece460573c013462d814693e812a5788fbc0fb55670f4486231ebb69ce6080de",
+              "native_pixel_size": [
+                106,
+                106
+              ],
+              "control_rect_design": [
+                1497.0,
+                947.0,
+                70,
+                70
+              ],
+              "image_draw_rect_design": [
+                1497.0,
+                947.0,
+                70,
+                70
+              ],
+              "local_rect": [
+                -353,
+                -63,
+                70,
+                70
+              ],
+              "parent": "Panel1",
+              "anchor": "BottomRight",
+              "image_mode": "Stretch",
+              "uv_normalized": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "nine_slice": {
+                "enabled": false,
+                "source_pixel_margins_ltrb": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "draw_center": true
+              },
+              "geometry_supported_by_static_extraction": true
+            },
+            {
+              "slot_id": "zhujiemian_youxia/Yao2/image",
+              "node_id": "Yao2",
+              "type": "Button",
+              "field": "image",
+              "resource_id": "Data/Interface_PY/1UIMain/UI_zy_jinengk.png",
+              "source_sha256": "ece460573c013462d814693e812a5788fbc0fb55670f4486231ebb69ce6080de",
+              "native_pixel_size": [
+                106,
+                106
+              ],
+              "control_rect_design": [
+                1583.0,
+                947.0,
+                70,
+                70
+              ],
+              "image_draw_rect_design": [
+                1583.0,
+                947.0,
+                70,
+                70
+              ],
+              "local_rect": [
+                -267,
+                -63,
+                70,
+                70
+              ],
+              "parent": "Panel1",
+              "anchor": "BottomRight",
+              "image_mode": "Stretch",
+              "uv_normalized": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "nine_slice": {
+                "enabled": false,
+                "source_pixel_margins_ltrb": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "draw_center": true
+              },
+              "geometry_supported_by_static_extraction": true
+            },
+            {
+              "slot_id": "zhujiemian_youxia/Yao3/image",
+              "node_id": "Yao3",
+              "type": "Button",
+              "field": "image",
+              "resource_id": "Data/Interface_PY/1UIMain/UI_zy_jinengk.png",
+              "source_sha256": "ece460573c013462d814693e812a5788fbc0fb55670f4486231ebb69ce6080de",
+              "native_pixel_size": [
+                106,
+                106
+              ],
+              "control_rect_design": [
+                1670.0,
+                947.0,
+                70,
+                70
+              ],
+              "image_draw_rect_design": [
+                1670.0,
+                947.0,
+                70,
+                70
+              ],
+              "local_rect": [
+                -180,
+                -63,
+                70,
+                70
+              ],
+              "parent": "Panel1",
+              "anchor": "BottomRight",
+              "image_mode": "Stretch",
+              "uv_normalized": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "nine_slice": {
+                "enabled": false,
+                "source_pixel_margins_ltrb": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "draw_center": true
+              },
+              "geometry_supported_by_static_extraction": true
+            },
+            {
+              "slot_id": "zhujiemian_youxia/Yao4/image",
+              "node_id": "Yao4",
+              "type": "Button",
+              "field": "image",
+              "resource_id": "Data/Interface_PY/1UIMain/UI_zy_jinengk.png",
+              "source_sha256": "ece460573c013462d814693e812a5788fbc0fb55670f4486231ebb69ce6080de",
+              "native_pixel_size": [
+                106,
+                106
+              ],
+              "control_rect_design": [
+                1755.0,
+                947.0,
+                70,
+                70
+              ],
+              "image_draw_rect_design": [
+                1755.0,
+                947.0,
+                70,
+                70
+              ],
+              "local_rect": [
+                -95,
+                -63,
+                70,
+                70
+              ],
+              "parent": "Panel1",
+              "anchor": "BottomRight",
+              "image_mode": "Stretch",
+              "uv_normalized": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "nine_slice": {
+                "enabled": false,
+                "source_pixel_margins_ltrb": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "draw_center": true
+              },
+              "geometry_supported_by_static_extraction": true
+            }
+          ]
+        },
+        {
+          "page_id": "zhujiemian_youzhong",
+          "name": "ZhuJieMian_YouZhong",
+          "category": "main_hud",
+          "canvas": {
+            "width": 1920,
+            "height": 1080,
+            "units": "design_px",
+            "origin": "top_left",
+            "runtime_same_canvas": true
+          },
+          "source_files": [
+            {
+              "kind": "editor_layout",
+              "path": "PoooMu_C/Client.Main/UI/ZhuJieMian/ZhuJieMian_YouZhong/ZhuJieMian_YouZhong.txt",
+              "sha256": "4bdd621fe6aac0516fd1daf845c3c5b86401e6af1f7fdc7dd8bdd438f7ce026a"
+            },
+            {
+              "kind": "runtime_layout",
+              "path": "PoooMu_C/Client.Main/UI/ZhuJieMian/ZhuJieMian_YouZhong/ZhuJieMian_YouZhong.ui.json",
+              "sha256": "2d127c2dc471a219f6d2ac74a5ffcda0a9f9dabe43508b54b5f9656387aa2c91"
+            }
+          ],
+          "slots": [
+            {
+              "slot_id": "zhujiemian_youzhong/Task/image",
+              "node_id": "Task",
+              "type": "Button",
+              "field": "image",
+              "resource_id": "Data/Interface_PY/1UIMain/UI_zy_renwu.png",
+              "source_sha256": "e30488b7cac11517baed2dc670e587cba7493da3f9c85b2df3bc65950c033fe3",
+              "native_pixel_size": [
+                320,
+                98
+              ],
+              "control_rect_design": [
+                1570.0,
+                314.0,
+                320,
+                98
+              ],
+              "image_draw_rect_design": [
+                1570.0,
+                314.0,
+                320,
+                98
+              ],
+              "local_rect": [
+                -30,
+                -177,
+                320,
+                98
+              ],
+              "parent": "Panel1",
+              "anchor": "MiddleRight",
+              "image_mode": "Stretch",
+              "uv_normalized": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "nine_slice": {
+                "enabled": false,
+                "source_pixel_margins_ltrb": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "draw_center": true
+              },
+              "geometry_supported_by_static_extraction": true
+            },
+            {
+              "slot_id": "zhujiemian_youzhong/Activity/image",
+              "node_id": "Activity",
+              "type": "Button",
+              "field": "image",
+              "resource_id": "Data/Interface_PY/1UIMain/UI_zy_renwu.png",
+              "source_sha256": "e30488b7cac11517baed2dc670e587cba7493da3f9c85b2df3bc65950c033fe3",
+              "native_pixel_size": [
+                320,
+                98
+              ],
+              "control_rect_design": [
+                1570.0,
+                416.0,
+                320,
+                65
+              ],
+              "image_draw_rect_design": [
+                1570.0,
+                416.0,
+                320,
+                65
+              ],
+              "local_rect": [
+                -30,
+                416,
+                320,
+                65
+              ],
+              "parent": "Panel1",
+              "anchor": "TopRight",
+              "image_mode": "Stretch",
+              "uv_normalized": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "nine_slice": {
+                "enabled": false,
+                "source_pixel_margins_ltrb": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "draw_center": true
+              },
+              "geometry_supported_by_static_extraction": true
+            },
+            {
+              "slot_id": "zhujiemian_youzhong/Image2/image",
+              "node_id": "Image2",
+              "type": "Image",
+              "field": "image",
+              "resource_id": "Data/Interface_PY/1UIMain/UI_zy_renwu_icon.png",
+              "source_sha256": "32a5ab5ca25ec648898a79e770516f4d8b2afa23275f63cb464401aa3f796708",
+              "native_pixel_size": [
+                26,
+                26
+              ],
+              "control_rect_design": [
+                1590.0,
+                333.0,
+                26,
+                26
+              ],
+              "image_draw_rect_design": [
+                1590.0,
+                333.0,
+                26.0,
+                26.0
+              ],
+              "local_rect": [
+                -274,
+                19,
+                26,
+                26
+              ],
+              "parent": "Task",
+              "anchor": "TopRight",
+              "image_mode": "Fit",
+              "uv_normalized": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "nine_slice": {
+                "enabled": false,
+                "source_pixel_margins_ltrb": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "draw_center": true
+              },
+              "geometry_supported_by_static_extraction": true
+            },
+            {
+              "slot_id": "zhujiemian_youzhong/Image3/image",
+              "node_id": "Image3",
+              "type": "Image",
+              "field": "image",
+              "resource_id": "Data/Interface_PY/1UIMain/UI_zy_renwu_gengduo.png",
+              "source_sha256": "e52b4ce9c3632bb31de0205c127c196b49d078ffc3759a06f79c46f35941f14e",
+              "native_pixel_size": [
+                12,
+                20
+              ],
+              "control_rect_design": [
+                1858.0,
+                380.0,
+                12,
+                20
+              ],
+              "image_draw_rect_design": [
+                1858.0,
+                380.0,
+                12.0,
+                20.0
+              ],
+              "local_rect": [
+                288,
+                66,
+                12,
+                20
+              ],
+              "parent": "Task",
+              "anchor": "TopLeft",
+              "image_mode": "Fit",
+              "uv_normalized": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "nine_slice": {
+                "enabled": false,
+                "source_pixel_margins_ltrb": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "draw_center": true
+              },
+              "geometry_supported_by_static_extraction": true
+            },
+            {
+              "slot_id": "zhujiemian_youzhong/Image4/image",
+              "node_id": "Image4",
+              "type": "Image",
+              "field": "image",
+              "resource_id": "Data/Interface_PY/1UIMain/UI_zy_renwu_gengduo.png",
+              "source_sha256": "e52b4ce9c3632bb31de0205c127c196b49d078ffc3759a06f79c46f35941f14e",
+              "native_pixel_size": [
+                12,
+                20
+              ],
+              "control_rect_design": [
+                1858.0,
+                438.0,
+                12,
+                20
+              ],
+              "image_draw_rect_design": [
+                1858.0,
+                438.0,
+                12.0,
+                20.0
+              ],
+              "local_rect": [
+                288,
+                22,
+                12,
+                20
+              ],
+              "parent": "Activity",
+              "anchor": "TopLeft",
+              "image_mode": "Fit",
+              "uv_normalized": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "nine_slice": {
+                "enabled": false,
+                "source_pixel_margins_ltrb": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "draw_center": true
+              },
+              "geometry_supported_by_static_extraction": true
+            }
+          ]
+        },
+        {
+          "page_id": "zjmactivitypanel",
+          "name": "ZjmActivityPanel",
+          "category": "dialog",
+          "canvas": {
+            "width": 1920,
+            "height": 1080,
+            "units": "design_px",
+            "origin": "top_left",
+            "runtime_same_canvas": true
+          },
+          "source_files": [
+            {
+              "kind": "editor_layout",
+              "path": "PoooMu_C/Client.Main/UI/ZhuJieMian/ZhuJieMian_YouZhong/ZjmActivityPanel.txt",
+              "sha256": "4904154eb9278df6a5d9ffb9ba54fd08ff72bcaf7669e3889b41cc24b3974199"
+            },
+            {
+              "kind": "runtime_layout",
+              "path": "PoooMu_C/Client.Main/UI/ZhuJieMian/ZhuJieMian_YouZhong/ZjmActivityPanel.ui.json",
+              "sha256": "de56f5b8225ff1db1efe19cc77c659f2d8df6df7b591f0061542aa4fd07e891f"
+            }
+          ],
+          "slots": []
+        },
+        {
+          "page_id": "zhujiemian_zhongshang",
+          "name": "ZhuJieMian_ZhongShang",
+          "category": "main_hud",
+          "canvas": {
+            "width": 1920,
+            "height": 1080,
+            "units": "design_px",
+            "origin": "top_left",
+            "runtime_same_canvas": true
+          },
+          "source_files": [
+            {
+              "kind": "editor_layout",
+              "path": "PoooMu_C/Client.Main/UI/ZhuJieMian/ZhuJieMian_ZhongShang/ZhuJieMian_ZhongShang.txt",
+              "sha256": "e5a2aa79590a3797688858e14fb8cb77a8fccc3accbd24aa68fd3fe6b702e0eb"
+            },
+            {
+              "kind": "runtime_layout",
+              "path": "PoooMu_C/Client.Main/UI/ZhuJieMian/ZhuJieMian_ZhongShang/ZhuJieMian_ZhongShang.ui.json",
+              "sha256": "7db9647f103d76a17f6f7f5d4c87aa97f3bfca9f72417ca7967f38b47673f84e"
+            }
+          ],
+          "slots": [
+            {
+              "slot_id": "zhujiemian_zhongshang/TongZhiBg/image",
+              "node_id": "TongZhiBg",
+              "type": "Image",
+              "field": "image",
+              "resource_id": "Data/Interface_PY/1UIMain/UI_tongzhi.png",
+              "source_sha256": "fd5118c1f868f79c6bd7b876e6c842c4d611029270e8ef0891ee4c7df1162745",
+              "native_pixel_size": [
+                220,
+                32
+              ],
+              "control_rect_design": [
+                515.0,
+                100.0,
+                891,
+                44
+              ],
+              "image_draw_rect_design": [
+                515.0,
+                100.0,
+                891,
+                44
+              ],
+              "local_rect": [
+                -125,
+                100,
+                891,
+                44
+              ],
+              "parent": "Panel1",
+              "anchor": "TopLeft",
+              "image_mode": "NineSlice",
+              "uv_normalized": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "nine_slice": {
+                "enabled": true,
+                "source_pixel_margins_ltrb": [
+                  0,
+                  4,
+                  0,
+                  5
+                ],
+                "draw_center": true
+              },
+              "geometry_supported_by_static_extraction": true
+            }
+          ]
+        },
+        {
+          "page_id": "zhujiemian_zhongxia",
+          "name": "ZhuJieMian_ZhongXia",
+          "category": "main_hud",
+          "canvas": {
+            "width": 1920,
+            "height": 1080,
+            "units": "design_px",
+            "origin": "top_left",
+            "runtime_same_canvas": true
+          },
+          "source_files": [
+            {
+              "kind": "editor_layout",
+              "path": "PoooMu_C/Client.Main/UI/ZhuJieMian/ZhuJieMian_ZhongXia/ZhuJieMian_ZhongXia.txt",
+              "sha256": "34036fc09c8b49383f3bf21c7d0ae13aba5d70cad83e2d8450f0948b1a2273fa"
+            },
+            {
+              "kind": "runtime_layout",
+              "path": "PoooMu_C/Client.Main/UI/ZhuJieMian/ZhuJieMian_ZhongXia/ZhuJieMian_ZhongXia.ui.json",
+              "sha256": "a2888794b995682da179845bd33f6285f1805222fd83d0ea2c2cf26e50a5f2b5"
+            }
+          ],
+          "slots": [
+            {
+              "slot_id": "zhujiemian_zhongxia/Image1/image",
+              "node_id": "Image1",
+              "type": "Image",
+              "field": "image",
+              "resource_id": "Data/Interface_PY/1UIMain/UI_zy_dibu_fenge.png",
+              "source_sha256": "0897f32c429e46768470675decf73c1e300b702186afd6b0f8e67fe8635d5cd6",
+              "native_pixel_size": [
+                540,
+                16
+              ],
+              "control_rect_design": [
+                694.0,
+                923.0,
+                540,
+                16
+              ],
+              "image_draw_rect_design": [
+                694.0,
+                923.0,
+                540.0,
+                16.0
+              ],
+              "local_rect": [
+                54,
+                -141,
+                540,
+                16
+              ],
+              "parent": "Panel1",
+              "anchor": "BottomLeft",
+              "image_mode": "Fit",
+              "uv_normalized": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "nine_slice": {
+                "enabled": false,
+                "source_pixel_margins_ltrb": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "draw_center": true
+              },
+              "geometry_supported_by_static_extraction": true
+            },
+            {
+              "slot_id": "zhujiemian_zhongxia/Image2/image",
+              "node_id": "Image2",
+              "type": "Image",
+              "field": "image",
+              "resource_id": "Data/Interface_PY/1UIMain/UI_zy_dibu_fenge1.png",
+              "source_sha256": "5fad78a424d7d7f05df51394c730fc7264b126d8c6425fba432108be69e141b1",
+              "native_pixel_size": [
+                2,
+                83
+              ],
+              "control_rect_design": [
+                906.0,
+                950.0,
+                2,
+                83
+              ],
+              "image_draw_rect_design": [
+                906.0,
+                950.0,
+                2.0,
+                83.0
+              ],
+              "local_rect": [
+                266,
+                -47,
+                2,
+                83
+              ],
+              "parent": "Panel1",
+              "anchor": "BottomLeft",
+              "image_mode": "Fit",
+              "uv_normalized": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "nine_slice": {
+                "enabled": false,
+                "source_pixel_margins_ltrb": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "draw_center": true
+              },
+              "geometry_supported_by_static_extraction": true
+            },
+            {
+              "slot_id": "zhujiemian_zhongxia/Image3/image",
+              "node_id": "Image3",
+              "type": "Image",
+              "field": "image",
+              "resource_id": "Data/Interface_PY/1UIMain/UI_zy_dibu_fenge1.png",
+              "source_sha256": "5fad78a424d7d7f05df51394c730fc7264b126d8c6425fba432108be69e141b1",
+              "native_pixel_size": [
+                2,
+                83
+              ],
+              "control_rect_design": [
+                1144.0,
+                950.0,
+                2,
+                83
+              ],
+              "image_draw_rect_design": [
+                1144.0,
+                950.0,
+                2.0,
+                83.0
+              ],
+              "local_rect": [
+                504,
+                -47,
+                2,
+                83
+              ],
+              "parent": "Panel1",
+              "anchor": "BottomLeft",
+              "image_mode": "Fit",
+              "uv_normalized": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "nine_slice": {
+                "enabled": false,
+                "source_pixel_margins_ltrb": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "draw_center": true
+              },
+              "geometry_supported_by_static_extraction": true
+            },
+            {
+              "slot_id": "zhujiemian_zhongxia/Image4/image",
+              "node_id": "Image4",
+              "type": "Image",
+              "field": "image",
+              "resource_id": "Data/Interface_PY/1UIMain/UI_zy_dibu_fenge1.png",
+              "source_sha256": "5fad78a424d7d7f05df51394c730fc7264b126d8c6425fba432108be69e141b1",
+              "native_pixel_size": [
+                2,
+                83
+              ],
+              "control_rect_design": [
+                1019.0,
+                950.0,
+                2,
+                83
+              ],
+              "image_draw_rect_design": [
+                1019.0,
+                950.0,
+                2.0,
+                83.0
+              ],
+              "local_rect": [
+                379,
+                -47,
+                2,
+                83
+              ],
+              "parent": "Panel1",
+              "anchor": "BottomLeft",
+              "image_mode": "Fit",
+              "uv_normalized": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "nine_slice": {
+                "enabled": false,
+                "source_pixel_margins_ltrb": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "draw_center": true
+              },
+              "geometry_supported_by_static_extraction": true
+            },
+            {
+              "slot_id": "zhujiemian_zhongxia/Image5/image",
+              "node_id": "Image5",
+              "type": "Image",
+              "field": "image",
+              "resource_id": "Data/Interface_PY/1UIMain/UI_zy_dibu_fenge1.png",
+              "source_sha256": "5fad78a424d7d7f05df51394c730fc7264b126d8c6425fba432108be69e141b1",
+              "native_pixel_size": [
+                2,
+                83
+              ],
+              "control_rect_design": [
+                782.0,
+                950.0,
+                2,
+                83
+              ],
+              "image_draw_rect_design": [
+                782.0,
+                950.0,
+                2.0,
+                83.0
+              ],
+              "local_rect": [
+                142,
+                -47,
+                2,
+                83
+              ],
+              "parent": "Panel1",
+              "anchor": "BottomLeft",
+              "image_mode": "Fit",
+              "uv_normalized": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "nine_slice": {
+                "enabled": false,
+                "source_pixel_margins_ltrb": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "draw_center": true
+              },
+              "geometry_supported_by_static_extraction": true
+            },
+            {
+              "slot_id": "zhujiemian_zhongxia/Bag/image",
+              "node_id": "Bag",
+              "type": "Button",
+              "field": "image",
+              "resource_id": "Data/Interface_PY/1UIMain/UI_zy_dibu_beibao.png",
+              "source_sha256": "74276ca6fdb594c40cd1f50871ae4df6dd1e2e59aeaa12c8bb2d14be81c4e943",
+              "native_pixel_size": [
+                56,
+                56
+              ],
+              "control_rect_design": [
+                694.0,
+                948.0,
+                56,
+                56
+              ],
+              "image_draw_rect_design": [
+                694.0,
+                948.0,
+                56,
+                56
+              ],
+              "local_rect": [
+                54,
+                -76,
+                56,
+                56
+              ],
+              "parent": "Panel1",
+              "anchor": "BottomLeft",
+              "image_mode": "Stretch",
+              "uv_normalized": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "nine_slice": {
+                "enabled": false,
+                "source_pixel_margins_ltrb": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "draw_center": true
+              },
+              "geometry_supported_by_static_extraction": true
+            },
+            {
+              "slot_id": "zhujiemian_zhongxia/Att/image",
+              "node_id": "Att",
+              "type": "Button",
+              "field": "image",
+              "resource_id": "Data/Interface_PY/1UIMain/UI_zy_dibu_shuxing.png",
+              "source_sha256": "cf5de328a06327ab48e580d7fa0e01486c4c37b262f94d79ca824e0ef74e8ddc",
+              "native_pixel_size": [
+                56,
+                56
+              ],
+              "control_rect_design": [
+                820.0,
+                948.0,
+                56,
+                56
+              ],
+              "image_draw_rect_design": [
+                820.0,
+                948.0,
+                56,
+                56
+              ],
+              "local_rect": [
+                180,
+                -76,
+                56,
+                56
+              ],
+              "parent": "Panel1",
+              "anchor": "BottomLeft",
+              "image_mode": "Stretch",
+              "uv_normalized": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "nine_slice": {
+                "enabled": false,
+                "source_pixel_margins_ltrb": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "draw_center": true
+              },
+              "geometry_supported_by_static_extraction": true
+            },
+            {
+              "slot_id": "zhujiemian_zhongxia/Skill/image",
+              "node_id": "Skill",
+              "type": "Button",
+              "field": "image",
+              "resource_id": "Data/Interface_PY/1UIMain/UI_zy_dibu_jinenng.png",
+              "source_sha256": "1c700477c060d6bb2a7b10011470e96e12cae1763ea843392117f50110c89dd6",
+              "native_pixel_size": [
+                56,
+                56
+              ],
+              "control_rect_design": [
+                930.0,
+                948.0,
+                56,
+                56
+              ],
+              "image_draw_rect_design": [
+                930.0,
+                948.0,
+                56,
+                56
+              ],
+              "local_rect": [
+                290,
+                -76,
+                56,
+                56
+              ],
+              "parent": "Panel1",
+              "anchor": "BottomLeft",
+              "image_mode": "Stretch",
+              "uv_normalized": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "nine_slice": {
+                "enabled": false,
+                "source_pixel_margins_ltrb": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "draw_center": true
+              },
+              "geometry_supported_by_static_extraction": true
+            },
+            {
+              "slot_id": "zhujiemian_zhongxia/Trade/image",
+              "node_id": "Trade",
+              "type": "Button",
+              "field": "image",
+              "resource_id": "Data/Interface_PY/1UIMain/UI_zy_dibu_jiaoyihang.png",
+              "source_sha256": "012ce860d88ffe414fae635ebf913d4768b4561572cc3305b1f01e3cdfa6fa7e",
+              "native_pixel_size": [
+                56,
+                56
+              ],
+              "control_rect_design": [
+                1053.0,
+                948.0,
+                56,
+                56
+              ],
+              "image_draw_rect_design": [
+                1053.0,
+                948.0,
+                56,
+                56
+              ],
+              "local_rect": [
+                413,
+                -76,
+                56,
+                56
+              ],
+              "parent": "Panel1",
+              "anchor": "BottomLeft",
+              "image_mode": "Stretch",
+              "uv_normalized": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "nine_slice": {
+                "enabled": false,
+                "source_pixel_margins_ltrb": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "draw_center": true
+              },
+              "geometry_supported_by_static_extraction": true
+            },
+            {
+              "slot_id": "zhujiemian_zhongxia/Menu/image",
+              "node_id": "Menu",
+              "type": "Button",
+              "field": "image",
+              "resource_id": "Data/Interface_PY/1UIMain/UI_zy_dibu_caidan.png",
+              "source_sha256": "70c84ba33792708cb8d994c27e29fef20516c02d21ff578547c040799ac96db1",
+              "native_pixel_size": [
+                56,
+                56
+              ],
+              "control_rect_design": [
+                1173.0,
+                948.0,
+                56,
+                56
+              ],
+              "image_draw_rect_design": [
+                1173.0,
+                948.0,
+                56,
+                56
+              ],
+              "local_rect": [
+                533,
+                -76,
+                56,
+                56
+              ],
+              "parent": "Panel1",
+              "anchor": "BottomLeft",
+              "image_mode": "Stretch",
+              "uv_normalized": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "nine_slice": {
+                "enabled": false,
+                "source_pixel_margins_ltrb": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "draw_center": true
+              },
+              "geometry_supported_by_static_extraction": true
+            },
+            {
+              "slot_id": "zhujiemian_zhongxia/MoShi/image",
+              "node_id": "MoShi",
+              "type": "Button",
+              "field": "image",
+              "resource_id": "Data/Interface_PY/1UIMain/UI_zy_dibu_guaji.png",
+              "source_sha256": "5439494bd76972c0c46ef8fb889de045c0ccc1a68cd0e72f6686d66c0414bdc0",
+              "native_pixel_size": [
+                166,
+                48
+              ],
+              "control_rect_design": [
+                695.0,
+                858.0,
+                166,
+                48
+              ],
+              "image_draw_rect_design": [
+                695.0,
+                858.0,
+                166,
+                48
+              ],
+              "local_rect": [
+                55,
+                -174,
+                166,
+                48
+              ],
+              "parent": "Panel1",
+              "anchor": "BottomLeft",
+              "image_mode": "Stretch",
+              "uv_normalized": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "nine_slice": {
+                "enabled": false,
+                "source_pixel_margins_ltrb": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "draw_center": true
+              },
+              "geometry_supported_by_static_extraction": true
+            },
+            {
+              "slot_id": "zhujiemian_zhongxia/Image6/image",
+              "node_id": "Image6",
+              "type": "Image",
+              "field": "image",
+              "resource_id": "Data/Interface_PY/1UIMain/UI_zy_dibu_1.png",
+              "source_sha256": "e735b2a68df4319823346705ad60077609b9bf2a88119398e2d0675bccbaef11",
+              "native_pixel_size": [
+                14,
+                9
+              ],
+              "control_rect_design": [
+                837.0,
+                878.0,
+                14,
+                9
+              ],
+              "image_draw_rect_design": [
+                837.0,
+                878.0,
+                14.0,
+                9.0
+              ],
+              "local_rect": [
+                142,
+                20,
+                14,
+                9
+              ],
+              "parent": "MoShi",
+              "anchor": "TopLeft",
+              "image_mode": "Fit",
+              "uv_normalized": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "nine_slice": {
+                "enabled": false,
+                "source_pixel_margins_ltrb": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "draw_center": true
+              },
+              "geometry_supported_by_static_extraction": true
+            },
+            {
+              "slot_id": "zhujiemian_zhongxia/Guaji/image",
+              "node_id": "Guaji",
+              "type": "Button",
+              "field": "image",
+              "resource_id": "Data/Interface_PY/1UIMain/UI_zy_dibu_guaji.png",
+              "source_sha256": "5439494bd76972c0c46ef8fb889de045c0ccc1a68cd0e72f6686d66c0414bdc0",
+              "native_pixel_size": [
+                166,
+                48
+              ],
+              "control_rect_design": [
+                875.0,
+                858.0,
+                166,
+                48
+              ],
+              "image_draw_rect_design": [
+                875.0,
+                858.0,
+                166,
+                48
+              ],
+              "local_rect": [
+                235,
+                -174,
+                166,
+                48
+              ],
+              "parent": "Panel1",
+              "anchor": "BottomLeft",
+              "image_mode": "Stretch",
+              "uv_normalized": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "nine_slice": {
+                "enabled": false,
+                "source_pixel_margins_ltrb": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "draw_center": true
+              },
+              "geometry_supported_by_static_extraction": true
+            },
+            {
+              "slot_id": "zhujiemian_zhongxia/Image7/image",
+              "node_id": "Image7",
+              "type": "Image",
+              "field": "image",
+              "resource_id": "Data/Interface_PY/1UIMain/UI_zy_dibu_2.png",
+              "source_sha256": "a987aa15000f70d7244e0bde8df3222367c4741a6bf8a5428434af5a0e6a34b3",
+              "native_pixel_size": [
+                18,
+                23
+              ],
+              "control_rect_design": [
+                895.0,
+                870.0,
+                18,
+                23
+              ],
+              "image_draw_rect_design": [
+                895.0,
+                870.0,
+                18.0,
+                23.0
+              ],
+              "local_rect": [
+                20,
+                12,
+                18,
+                23
+              ],
+              "parent": "Guaji",
+              "anchor": "TopLeft",
+              "image_mode": "Fit",
+              "uv_normalized": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "nine_slice": {
+                "enabled": false,
+                "source_pixel_margins_ltrb": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "draw_center": true
+              },
+              "geometry_supported_by_static_extraction": true
+            },
+            {
+              "slot_id": "zhujiemian_zhongxia/GuajiSheZhi/image",
+              "node_id": "GuajiSheZhi",
+              "type": "Button",
+              "field": "image",
+              "resource_id": "Data/Interface_PY/1UIMain/UI_zy_dibu_guaji.png",
+              "source_sha256": "5439494bd76972c0c46ef8fb889de045c0ccc1a68cd0e72f6686d66c0414bdc0",
+              "native_pixel_size": [
+                166,
+                48
+              ],
+              "control_rect_design": [
+                1055.0,
+                858.0,
+                166,
+                48
+              ],
+              "image_draw_rect_design": [
+                1055.0,
+                858.0,
+                166,
+                48
+              ],
+              "local_rect": [
+                415,
+                -174,
+                166,
+                48
+              ],
+              "parent": "Panel1",
+              "anchor": "BottomLeft",
+              "image_mode": "Stretch",
+              "uv_normalized": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "nine_slice": {
+                "enabled": false,
+                "source_pixel_margins_ltrb": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "draw_center": true
+              },
+              "geometry_supported_by_static_extraction": true
+            },
+            {
+              "slot_id": "zhujiemian_zhongxia/Image8/image",
+              "node_id": "Image8",
+              "type": "Image",
+              "field": "image",
+              "resource_id": "Data/Interface_PY/1UIMain/UI_zy_dibu_3.png",
+              "source_sha256": "021395d94d7c56bfb70898e837056639395bb9fa1cc07ece3baf6574439b123b",
+              "native_pixel_size": [
+                30,
+                30
+              ],
+              "control_rect_design": [
+                1067.0,
+                869.0,
+                26,
+                26
+              ],
+              "image_draw_rect_design": [
+                1067.0,
+                869.0,
+                26.0,
+                26.0
+              ],
+              "local_rect": [
+                12,
+                11,
+                26,
+                26
+              ],
+              "parent": "GuajiSheZhi",
+              "anchor": "TopLeft",
+              "image_mode": "Fit",
+              "uv_normalized": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "nine_slice": {
+                "enabled": false,
+                "source_pixel_margins_ltrb": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "draw_center": true
+              },
+              "geometry_supported_by_static_extraction": true
+            }
+          ]
+        },
+        {
+          "page_id": "zjmcombatmodepanel",
+          "name": "ZjmCombatModePanel",
+          "category": "dialog",
+          "canvas": {
+            "width": 1920,
+            "height": 1080,
+            "units": "design_px",
+            "origin": "top_left",
+            "runtime_same_canvas": true
+          },
+          "source_files": [
+            {
+              "kind": "editor_layout",
+              "path": "PoooMu_C/Client.Main/UI/ZhuJieMian/ZhuJieMian_ZhongXia/ZjmCombatModePanel.txt",
+              "sha256": "6fd23543298f50adddbbf2c338bba2161c671a2baee6dd212f5a1d54f91aeffb"
+            },
+            {
+              "kind": "runtime_layout",
+              "path": "PoooMu_C/Client.Main/UI/ZhuJieMian/ZhuJieMian_ZhongXia/ZjmCombatModePanel.ui.json",
+              "sha256": "48fd9559b7ac03219d19992e6fc1b42e2918fae826c0a632e21fdb14aa39ca2e"
+            }
+          ],
+          "slots": []
+        },
+        {
+          "page_id": "zjmmorepanel",
+          "name": "ZjmMorePanel",
+          "category": "dialog",
+          "canvas": {
+            "width": 1920,
+            "height": 1080,
+            "units": "design_px",
+            "origin": "top_left",
+            "runtime_same_canvas": true
+          },
+          "source_files": [
+            {
+              "kind": "editor_layout",
+              "path": "PoooMu_C/Client.Main/UI/ZhuJieMian/ZhuJieMian_ZhongXia/ZjmMorePanel.txt",
+              "sha256": "280eadc40430a1633c0bb75676f21889d3968ae4fca6dedc0f186ae225db09e8"
+            },
+            {
+              "kind": "runtime_layout",
+              "path": "PoooMu_C/Client.Main/UI/ZhuJieMian/ZhuJieMian_ZhongXia/ZjmMorePanel.ui.json",
+              "sha256": "0e91dc053d306dbc7d78f3769256a827778dec6e360835a15692c2770a617de8"
+            }
+          ],
+          "slots": []
+        },
+        {
+          "page_id": "zjmtradingpanel",
+          "name": "ZjmTradingPanel",
+          "category": "dialog",
+          "canvas": {
+            "width": 1920,
+            "height": 1080,
+            "units": "design_px",
+            "origin": "top_left",
+            "runtime_same_canvas": true
+          },
+          "source_files": [
+            {
+              "kind": "editor_layout",
+              "path": "PoooMu_C/Client.Main/UI/ZhuJieMian/ZhuJieMian_ZhongXia/ZjmTradingPanel.txt",
+              "sha256": "8de0f9b7cc95f5e9e3da2bbcdb0a4e080e9affe97937712bd97c48d4394ddd04"
+            },
+            {
+              "kind": "runtime_layout",
+              "path": "PoooMu_C/Client.Main/UI/ZhuJieMian/ZhuJieMian_ZhongXia/ZjmTradingPanel.ui.json",
+              "sha256": "e77ceae9a5e51fc693ff176326b2fb9e5fafab1755b9ddbf827dc28af364f849"
+            }
+          ],
+          "slots": []
+        },
+        {
+          "page_id": "zhujiemian_zuoshang",
+          "name": "ZhuJieMian_ZuoShang",
+          "category": "main_hud",
+          "canvas": {
+            "width": 1920,
+            "height": 1080,
+            "units": "design_px",
+            "origin": "top_left",
+            "runtime_same_canvas": true
+          },
+          "source_files": [
+            {
+              "kind": "editor_layout",
+              "path": "PoooMu_C/Client.Main/UI/ZhuJieMian/ZhuJieMian_ZuoShang/ZhuJieMian_ZuoShang.txt",
+              "sha256": "826fb6e9bffa54fe364b9dca058b77ea52239da49cb338d35b67a2c54fd38a10"
+            },
+            {
+              "kind": "runtime_layout",
+              "path": "PoooMu_C/Client.Main/UI/ZhuJieMian/ZhuJieMian_ZuoShang/ZhuJieMian_ZuoShang.ui.json",
+              "sha256": "06f931eaf6680b14fc4815ba1f7f00a9470df49c37258fc3bb1db8e8c24257ca"
+            }
+          ],
+          "slots": [
+            {
+              "slot_id": "zhujiemian_zuoshang/AG/progressBackground",
+              "node_id": "AG",
+              "type": "Progress",
+              "field": "progressBackground",
+              "resource_id": "Data/Interface_PY/1UIMain/UI_zy_xuetiao4.png",
+              "source_sha256": "536018bc72f57f8164cd59923b7e4e989206a18200398e0bf55f4dbdb685fabf",
+              "native_pixel_size": [
+                176,
+                12
+              ],
+              "control_rect_design": [
+                227.0,
+                120.0,
+                176,
+                12
+              ],
+              "image_draw_rect_design": [
+                227.0,
+                120.0,
+                176,
+                12
+              ],
+              "local_rect": [
+                227,
+                120,
+                176,
+                12
+              ],
+              "parent": "Panel1",
+              "anchor": "TopLeft",
+              "image_mode": "Stretch",
+              "uv_normalized": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "nine_slice": {
+                "enabled": false,
+                "source_pixel_margins_ltrb": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "draw_center": true
+              },
+              "geometry_supported_by_static_extraction": true,
+              "draw_rect_semantics": "完整贴图的设计目标矩形；运行时value仅裁剪填充显示，不改变贴图交付尺寸。"
+            },
+            {
+              "slot_id": "zhujiemian_zuoshang/AG/progressFill",
+              "node_id": "AG",
+              "type": "Progress",
+              "field": "progressFill",
+              "resource_id": "Data/Interface_PY/1UIMain/UI_zy_xuetiao5.png",
+              "source_sha256": "190ab73cb244d2bb0da966b121d666da78affb6d295d35d5866f0b7036ce1c31",
+              "native_pixel_size": [
+                176,
+                12
+              ],
+              "control_rect_design": [
+                227.0,
+                120.0,
+                176,
+                12
+              ],
+              "image_draw_rect_design": [
+                227.0,
+                120.0,
+                176,
+                12
+              ],
+              "local_rect": [
+                227,
+                120,
+                176,
+                12
+              ],
+              "parent": "Panel1",
+              "anchor": "TopLeft",
+              "image_mode": "Stretch",
+              "uv_normalized": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "nine_slice": {
+                "enabled": false,
+                "source_pixel_margins_ltrb": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "draw_center": true
+              },
+              "geometry_supported_by_static_extraction": true,
+              "draw_rect_semantics": "完整贴图的设计目标矩形；运行时value仅裁剪填充显示，不改变贴图交付尺寸。"
+            },
+            {
+              "slot_id": "zhujiemian_zuoshang/HP/progressBackground",
+              "node_id": "HP",
+              "type": "Progress",
+              "field": "progressBackground",
+              "resource_id": "Data/Interface_PY/1UIMain/UI_zy_xuetiao1.png",
+              "source_sha256": "da5105e63049f09ee69d2100ccf51e467e7d30575dc787eb90d611615b928325",
+              "native_pixel_size": [
+                366,
+                12
+              ],
+              "control_rect_design": [
+                37.0,
+                68.0,
+                366,
+                12
+              ],
+              "image_draw_rect_design": [
+                37.0,
+                68.0,
+                366,
+                12
+              ],
+              "local_rect": [
+                37,
+                68,
+                366,
+                12
+              ],
+              "parent": "Panel1",
+              "anchor": "TopLeft",
+              "image_mode": "Stretch",
+              "uv_normalized": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "nine_slice": {
+                "enabled": false,
+                "source_pixel_margins_ltrb": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "draw_center": true
+              },
+              "geometry_supported_by_static_extraction": true,
+              "draw_rect_semantics": "完整贴图的设计目标矩形；运行时value仅裁剪填充显示，不改变贴图交付尺寸。"
+            },
+            {
+              "slot_id": "zhujiemian_zuoshang/HP/progressFill",
+              "node_id": "HP",
+              "type": "Progress",
+              "field": "progressFill",
+              "resource_id": "Data/Interface_PY/1UIMain/UI_zy_xuetiao2.png",
+              "source_sha256": "bf4f1fc23363033a95db3866d054fc04d7bed3d4c384c95465ae7533ae4f0e80",
+              "native_pixel_size": [
+                366,
+                12
+              ],
+              "control_rect_design": [
+                37.0,
+                68.0,
+                366,
+                12
+              ],
+              "image_draw_rect_design": [
+                37.0,
+                68.0,
+                366,
+                12
+              ],
+              "local_rect": [
+                37,
+                68,
+                366,
+                12
+              ],
+              "parent": "Panel1",
+              "anchor": "TopLeft",
+              "image_mode": "Stretch",
+              "uv_normalized": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "nine_slice": {
+                "enabled": false,
+                "source_pixel_margins_ltrb": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "draw_center": true
+              },
+              "geometry_supported_by_static_extraction": true,
+              "draw_rect_semantics": "完整贴图的设计目标矩形；运行时value仅裁剪填充显示，不改变贴图交付尺寸。"
+            },
+            {
+              "slot_id": "zhujiemian_zuoshang/MP/progressBackground",
+              "node_id": "MP",
+              "type": "Progress",
+              "field": "progressBackground",
+              "resource_id": "Data/Interface_PY/1UIMain/UI_zy_xuetiao1.png",
+              "source_sha256": "da5105e63049f09ee69d2100ccf51e467e7d30575dc787eb90d611615b928325",
+              "native_pixel_size": [
+                366,
+                12
+              ],
+              "control_rect_design": [
+                37.0,
+                94.0,
+                366,
+                12
+              ],
+              "image_draw_rect_design": [
+                37.0,
+                94.0,
+                366,
+                12
+              ],
+              "local_rect": [
+                37,
+                94,
+                366,
+                12
+              ],
+              "parent": "Panel1",
+              "anchor": "TopLeft",
+              "image_mode": "Stretch",
+              "uv_normalized": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "nine_slice": {
+                "enabled": false,
+                "source_pixel_margins_ltrb": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "draw_center": true
+              },
+              "geometry_supported_by_static_extraction": true,
+              "draw_rect_semantics": "完整贴图的设计目标矩形；运行时value仅裁剪填充显示，不改变贴图交付尺寸。"
+            },
+            {
+              "slot_id": "zhujiemian_zuoshang/MP/progressFill",
+              "node_id": "MP",
+              "type": "Progress",
+              "field": "progressFill",
+              "resource_id": "Data/Interface_PY/1UIMain/UI_zy_xuetiao3.png",
+              "source_sha256": "96b77c6af0d304330aa9332c03a311953aa2ed8e503791804341e402db4482fb",
+              "native_pixel_size": [
+                366,
+                12
+              ],
+              "control_rect_design": [
+                37.0,
+                94.0,
+                366,
+                12
+              ],
+              "image_draw_rect_design": [
+                37.0,
+                94.0,
+                366,
+                12
+              ],
+              "local_rect": [
+                37,
+                94,
+                366,
+                12
+              ],
+              "parent": "Panel1",
+              "anchor": "TopLeft",
+              "image_mode": "Stretch",
+              "uv_normalized": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "nine_slice": {
+                "enabled": false,
+                "source_pixel_margins_ltrb": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "draw_center": true
+              },
+              "geometry_supported_by_static_extraction": true,
+              "draw_rect_semantics": "完整贴图的设计目标矩形；运行时value仅裁剪填充显示，不改变贴图交付尺寸。"
+            },
+            {
+              "slot_id": "zhujiemian_zuoshang/SD/progressBackground",
+              "node_id": "SD",
+              "type": "Progress",
+              "field": "progressBackground",
+              "resource_id": "Data/Interface_PY/1UIMain/UI_zy_xuetiao4.png",
+              "source_sha256": "536018bc72f57f8164cd59923b7e4e989206a18200398e0bf55f4dbdb685fabf",
+              "native_pixel_size": [
+                176,
+                12
+              ],
+              "control_rect_design": [
+                37.0,
+                120.0,
+                176,
+                12
+              ],
+              "image_draw_rect_design": [
+                37.0,
+                120.0,
+                176,
+                12
+              ],
+              "local_rect": [
+                37,
+                120,
+                176,
+                12
+              ],
+              "parent": "Panel1",
+              "anchor": "TopLeft",
+              "image_mode": "Stretch",
+              "uv_normalized": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "nine_slice": {
+                "enabled": false,
+                "source_pixel_margins_ltrb": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "draw_center": true
+              },
+              "geometry_supported_by_static_extraction": true,
+              "draw_rect_semantics": "完整贴图的设计目标矩形；运行时value仅裁剪填充显示，不改变贴图交付尺寸。"
+            },
+            {
+              "slot_id": "zhujiemian_zuoshang/SD/progressFill",
+              "node_id": "SD",
+              "type": "Progress",
+              "field": "progressFill",
+              "resource_id": "Data/Interface_PY/1UIMain/UI_zy_xuetiao6.png",
+              "source_sha256": "b204f74e8504c8f80965a3be8f627397d64ceaf4401ebced6ed54ff1561680df",
+              "native_pixel_size": [
+                176,
+                12
+              ],
+              "control_rect_design": [
+                37.0,
+                120.0,
+                176,
+                12
+              ],
+              "image_draw_rect_design": [
+                37.0,
+                120.0,
+                176,
+                12
+              ],
+              "local_rect": [
+                37,
+                120,
+                176,
+                12
+              ],
+              "parent": "Panel1",
+              "anchor": "TopLeft",
+              "image_mode": "Stretch",
+              "uv_normalized": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "nine_slice": {
+                "enabled": false,
+                "source_pixel_margins_ltrb": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "draw_center": true
+              },
+              "geometry_supported_by_static_extraction": true,
+              "draw_rect_semantics": "完整贴图的设计目标矩形；运行时value仅裁剪填充显示，不改变贴图交付尺寸。"
+            },
+            {
+              "slot_id": "zhujiemian_zuoshang/ChongWuHP/progressBackground",
+              "node_id": "ChongWuHP",
+              "type": "Progress",
+              "field": "progressBackground",
+              "resource_id": "Data/Interface_PY/1UIMain/UI_zy_xuetiao4.png",
+              "source_sha256": "536018bc72f57f8164cd59923b7e4e989206a18200398e0bf55f4dbdb685fabf",
+              "native_pixel_size": [
+                176,
+                12
+              ],
+              "control_rect_design": [
+                44.0,
+                224.0,
+                45,
+                4
+              ],
+              "image_draw_rect_design": [
+                44.0,
+                224.0,
+                45,
+                4
+              ],
+              "local_rect": [
+                7,
+                49,
+                45,
+                4
+              ],
+              "parent": "ChongWu",
+              "anchor": "TopLeft",
+              "image_mode": "Stretch",
+              "uv_normalized": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "nine_slice": {
+                "enabled": false,
+                "source_pixel_margins_ltrb": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "draw_center": true
+              },
+              "geometry_supported_by_static_extraction": true,
+              "draw_rect_semantics": "完整贴图的设计目标矩形；运行时value仅裁剪填充显示，不改变贴图交付尺寸。"
+            },
+            {
+              "slot_id": "zhujiemian_zuoshang/ChongWuHP/progressFill",
+              "node_id": "ChongWuHP",
+              "type": "Progress",
+              "field": "progressFill",
+              "resource_id": "Data/Interface_PY/1UIMain/UI_zy_chongwu_xue.png",
+              "source_sha256": "acd46defeb93ee96d2f8d43d5547f4fe9ce1b2858dbbe302d5eb9c2641960982",
+              "native_pixel_size": [
+                37,
+                4
+              ],
+              "control_rect_design": [
+                44.0,
+                224.0,
+                45,
+                4
+              ],
+              "image_draw_rect_design": [
+                44.0,
+                224.0,
+                45,
+                4
+              ],
+              "local_rect": [
+                7,
+                49,
+                45,
+                4
+              ],
+              "parent": "ChongWu",
+              "anchor": "TopLeft",
+              "image_mode": "Stretch",
+              "uv_normalized": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "nine_slice": {
+                "enabled": false,
+                "source_pixel_margins_ltrb": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "draw_center": true
+              },
+              "geometry_supported_by_static_extraction": true,
+              "draw_rect_semantics": "完整贴图的设计目标矩形；运行时value仅裁剪填充显示，不改变贴图交付尺寸。"
+            },
+            {
+              "slot_id": "zhujiemian_zuoshang/ChongWu/image",
+              "node_id": "ChongWu",
+              "type": "Image",
+              "field": "image",
+              "resource_id": "Data/Interface_PY/1UIMain/UI_zy_chongwuk.png",
+              "source_sha256": "bb4cf2135518d07151a3114e15583ffcd89f2b7b35ff36881fa0b473d147b8f8",
+              "native_pixel_size": [
+                44,
+                44
+              ],
+              "control_rect_design": [
+                37.0,
+                175.0,
+                60,
+                60
+              ],
+              "image_draw_rect_design": [
+                37.0,
+                175.0,
+                59.99999999999999,
+                59.99999999999999
+              ],
+              "local_rect": [
+                37,
+                175,
+                60,
+                60
+              ],
+              "parent": "Panel1",
+              "anchor": "TopLeft",
+              "image_mode": "Fit",
+              "uv_normalized": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "nine_slice": {
+                "enabled": false,
+                "source_pixel_margins_ltrb": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "draw_center": true
+              },
+              "geometry_supported_by_static_extraction": true
+            }
+          ]
+        },
+        {
+          "page_id": "zjmpartnerpanel",
+          "name": "ZjmPartnerPanel",
+          "category": "dialog",
+          "canvas": {
+            "width": 1920,
+            "height": 1080,
+            "units": "design_px",
+            "origin": "top_left",
+            "runtime_same_canvas": true
+          },
+          "source_files": [
+            {
+              "kind": "editor_layout",
+              "path": "PoooMu_C/Client.Main/UI/ZhuJieMian/ZhuJieMian_ZuoShang/ZjmPartnerPanel.txt",
+              "sha256": "407e4ba60c0c6587cdbdb110af7427f157973a76f6d383d91f4680a75d8e4699"
+            },
+            {
+              "kind": "runtime_layout",
+              "path": "PoooMu_C/Client.Main/UI/ZhuJieMian/ZhuJieMian_ZuoShang/ZjmPartnerPanel.ui.json",
+              "sha256": "24473c1311f4204c72aa732687e850157f94cc68963f87d77aca5884532fff39"
+            }
+          ],
+          "slots": []
+        },
+        {
+          "page_id": "zhujiemian_zuoxia",
+          "name": "ZhuJieMian_ZuoXia",
+          "category": "main_hud",
+          "canvas": {
+            "width": 1920,
+            "height": 1080,
+            "units": "design_px",
+            "origin": "top_left",
+            "runtime_same_canvas": true
+          },
+          "source_files": [
+            {
+              "kind": "editor_layout",
+              "path": "PoooMu_C/Client.Main/UI/ZhuJieMian/ZhuJieMian_ZuoXia/ZhuJieMian_ZuoXia.txt",
+              "sha256": "b6ef15459a7a72a4322d186f59d25428fb98ad02728df431f50e8ef520c0c13a"
+            },
+            {
+              "kind": "runtime_layout",
+              "path": "PoooMu_C/Client.Main/UI/ZhuJieMian/ZhuJieMian_ZuoXia/ZhuJieMian_ZuoXia.ui.json",
+              "sha256": "4e4a7371d1ba3458d3e87fbf3f54bacb0d68d6e8c02f254bbceceba89f909586"
+            }
+          ],
+          "slots": [
+            {
+              "slot_id": "zhujiemian_zuoxia/Yaogan/image",
+              "node_id": "Yaogan",
+              "type": "Image",
+              "field": "image",
+              "resource_id": "Data/Interface_PY/1UIMain/UI_zy_yaogan.png",
+              "source_sha256": "72969d09b81263866e9f33d0c5409c5078e0915576ff66fd0275590e1ef0c21d",
+              "native_pixel_size": [
+                267,
+                267
+              ],
+              "control_rect_design": [
+                141.0,
+                669.0,
+                267,
+                267
+              ],
+              "image_draw_rect_design": [
+                141.0,
+                669.0,
+                267.0,
+                267.0
+              ],
+              "local_rect": [
+                141,
+                -144,
+                267,
+                267
+              ],
+              "parent": "Panel1",
+              "anchor": "BottomLeft",
+              "image_mode": "Fit",
+              "uv_normalized": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "nine_slice": {
+                "enabled": false,
+                "source_pixel_margins_ltrb": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "draw_center": true
+              },
+              "geometry_supported_by_static_extraction": true
+            },
+            {
+              "slot_id": "zhujiemian_zuoxia/Yaogan1/image",
+              "node_id": "Yaogan1",
+              "type": "Image",
+              "field": "image",
+              "resource_id": "Data/Interface_PY/1UIMain/UI_zy_yaogan1.png",
+              "source_sha256": "c67cea83cc3ee254e295be99877fef957da3ac9bcb8acfad6e5a8861a79b979b",
+              "native_pixel_size": [
+                104,
+                104
+              ],
+              "control_rect_design": [
+                223.0,
+                750.0,
+                104,
+                104
+              ],
+              "image_draw_rect_design": [
+                223.0,
+                750.0,
+                104.0,
+                104.0
+              ],
+              "local_rect": [
+                82,
+                -82,
+                104,
+                104
+              ],
+              "parent": "Yaogan",
+              "anchor": "BottomLeft",
+              "image_mode": "Fit",
+              "uv_normalized": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "nine_slice": {
+                "enabled": false,
+                "source_pixel_margins_ltrb": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "draw_center": true
+              },
+              "geometry_supported_by_static_extraction": true
+            },
+            {
+              "slot_id": "zhujiemian_zuoxia/XiaoXi/image",
+              "node_id": "XiaoXi",
+              "type": "Button",
+              "field": "image",
+              "resource_id": "Data/Interface_PY/1UIMain/UI_zy_xinxi.png",
+              "source_sha256": "fbd9c3c2fdf3ba3cc54604b17ce42c8b97dc796b8642c2c41ab416528e6e0b8c",
+              "native_pixel_size": [
+                72,
+                72
+              ],
+              "control_rect_design": [
+                41.0,
+                963.0,
+                72,
+                72
+              ],
+              "image_draw_rect_design": [
+                41.0,
+                963.0,
+                72,
+                72
+              ],
+              "local_rect": [
+                41,
+                -45,
+                72,
+                72
+              ],
+              "parent": "Panel1",
+              "anchor": "BottomLeft",
+              "image_mode": "Stretch",
+              "uv_normalized": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "nine_slice": {
+                "enabled": false,
+                "source_pixel_margins_ltrb": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "draw_center": true
+              },
+              "geometry_supported_by_static_extraction": true
+            }
+          ]
+        },
+        {
+          "page_id": "zjmchatpanel",
+          "name": "ZjmChatPanel",
+          "category": "dialog",
+          "canvas": {
+            "width": 1920,
+            "height": 1080,
+            "units": "design_px",
+            "origin": "top_left",
+            "runtime_same_canvas": true
+          },
+          "source_files": [
+            {
+              "kind": "editor_layout",
+              "path": "PoooMu_C/Client.Main/UI/ZhuJieMian/ZhuJieMian_ZuoXia/ZjmChatPanel.txt",
+              "sha256": "a4ca532c1af3e0282cbf37b99dc6833e835dab57b98a76ab319089df4dc864d1"
+            },
+            {
+              "kind": "runtime_layout",
+              "path": "PoooMu_C/Client.Main/UI/ZhuJieMian/ZhuJieMian_ZuoXia/ZjmChatPanel.ui.json",
+              "sha256": "0beb10d4949874248084b6ad3e321808372861fe061535fc4133503b4716e0f3"
+            }
+          ],
+          "slots": []
+        },
+        {
+          "page_id": "zhujiemian_zuozhong",
+          "name": "ZhuJieMian_ZuoZhong",
+          "category": "main_hud",
+          "canvas": {
+            "width": 1920,
+            "height": 1080,
+            "units": "design_px",
+            "origin": "top_left",
+            "runtime_same_canvas": true
+          },
+          "source_files": [
+            {
+              "kind": "editor_layout",
+              "path": "PoooMu_C/Client.Main/UI/ZhuJieMian/ZhuJieMian_ZuoZhong/ZhuJieMian_ZuoZhong.txt",
+              "sha256": "024a7baff60f4af32bc4064eaa0f941a91de7451cbea5f8365c23db2397d2e54"
+            },
+            {
+              "kind": "runtime_layout",
+              "path": "PoooMu_C/Client.Main/UI/ZhuJieMian/ZhuJieMian_ZuoZhong/ZhuJieMian_ZuoZhong.ui.json",
+              "sha256": "cc2062bd492bb7d6c7d972258bb29db07b0c2da4a265d0e7976fd8afa9dc7f14"
+            }
+          ],
+          "slots": [
+            {
+              "slot_id": "zhujiemian_zuozhong/Image4/image",
+              "node_id": "Image4",
+              "type": "Image",
+              "field": "image",
+              "resource_id": "Data/Interface_PY/1UIMain/UI_zy_liaotianKK.png",
+              "source_sha256": "b5d5c59701411c670a21143288c75d018ba0de28f08a1e16182e812803a25340",
+              "native_pixel_size": [
+                286,
+                20
+              ],
+              "control_rect_design": [
+                30.0,
+                280.0,
+                286,
+                30
+              ],
+              "image_draw_rect_design": [
+                30.0,
+                280.0,
+                286,
+                30
+              ],
+              "local_rect": [
+                30,
+                280,
+                286,
+                30
+              ],
+              "parent": "Panel1",
+              "anchor": "TopLeft",
+              "image_mode": "NineSlice",
+              "uv_normalized": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "nine_slice": {
+                "enabled": true,
+                "source_pixel_margins_ltrb": [
+                  6,
+                  5,
+                  9,
+                  5
+                ],
+                "draw_center": true
+              },
+              "geometry_supported_by_static_extraction": true
+            },
+            {
+              "slot_id": "zhujiemian_zuozhong/Image5/image",
+              "node_id": "Image5",
+              "type": "Image",
+              "field": "image",
+              "resource_id": "Data/Interface_PY/1UIMain/UI_zy_liaotianKK.png",
+              "source_sha256": "b5d5c59701411c670a21143288c75d018ba0de28f08a1e16182e812803a25340",
+              "native_pixel_size": [
+                286,
+                20
+              ],
+              "control_rect_design": [
+                30.0,
+                318.0,
+                286,
+                30
+              ],
+              "image_draw_rect_design": [
+                30.0,
+                318.0,
+                286,
+                30
+              ],
+              "local_rect": [
+                30,
+                318,
+                286,
+                30
+              ],
+              "parent": "Panel1",
+              "anchor": "TopLeft",
+              "image_mode": "NineSlice",
+              "uv_normalized": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "nine_slice": {
+                "enabled": true,
+                "source_pixel_margins_ltrb": [
+                  6,
+                  5,
+                  9,
+                  5
+                ],
+                "draw_center": true
+              },
+              "geometry_supported_by_static_extraction": true
+            },
+            {
+              "slot_id": "zhujiemian_zuozhong/Image6/image",
+              "node_id": "Image6",
+              "type": "Image",
+              "field": "image",
+              "resource_id": "Data/Interface_PY/1UIMain/UI_zy_liaotianKK.png",
+              "source_sha256": "b5d5c59701411c670a21143288c75d018ba0de28f08a1e16182e812803a25340",
+              "native_pixel_size": [
+                286,
+                20
+              ],
+              "control_rect_design": [
+                30.0,
+                356.0,
+                286,
+                30
+              ],
+              "image_draw_rect_design": [
+                30.0,
+                356.0,
+                286,
+                30
+              ],
+              "local_rect": [
+                30,
+                356,
+                286,
+                30
+              ],
+              "parent": "Panel1",
+              "anchor": "TopLeft",
+              "image_mode": "NineSlice",
+              "uv_normalized": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "nine_slice": {
+                "enabled": true,
+                "source_pixel_margins_ltrb": [
+                  6,
+                  5,
+                  9,
+                  5
+                ],
+                "draw_center": true
+              },
+              "geometry_supported_by_static_extraction": true
+            },
+            {
+              "slot_id": "zhujiemian_zuozhong/Image7/image",
+              "node_id": "Image7",
+              "type": "Image",
+              "field": "image",
+              "resource_id": "Data/Interface_PY/1UIMain/UI_zy_liaotianKK.png",
+              "source_sha256": "b5d5c59701411c670a21143288c75d018ba0de28f08a1e16182e812803a25340",
+              "native_pixel_size": [
+                286,
+                20
+              ],
+              "control_rect_design": [
+                30.0,
+                395.0,
+                286,
+                30
+              ],
+              "image_draw_rect_design": [
+                30.0,
+                395.0,
+                286,
+                30
+              ],
+              "local_rect": [
+                30,
+                395,
+                286,
+                30
+              ],
+              "parent": "Panel1",
+              "anchor": "TopLeft",
+              "image_mode": "NineSlice",
+              "uv_normalized": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "nine_slice": {
+                "enabled": true,
+                "source_pixel_margins_ltrb": [
+                  6,
+                  5,
+                  9,
+                  5
+                ],
+                "draw_center": true
+              },
+              "geometry_supported_by_static_extraction": true
+            },
+            {
+              "slot_id": "zhujiemian_zuozhong/Image8/image",
+              "node_id": "Image8",
+              "type": "Image",
+              "field": "image",
+              "resource_id": "Data/Interface_PY/1UIMain/UI_zy_liaotianKK.png",
+              "source_sha256": "b5d5c59701411c670a21143288c75d018ba0de28f08a1e16182e812803a25340",
+              "native_pixel_size": [
+                286,
+                20
+              ],
+              "control_rect_design": [
+                30.0,
+                433.0,
+                330,
+                30
+              ],
+              "image_draw_rect_design": [
+                30.0,
+                433.0,
+                330,
+                30
+              ],
+              "local_rect": [
+                30,
+                433,
+                330,
+                30
+              ],
+              "parent": "Panel1",
+              "anchor": "TopLeft",
+              "image_mode": "NineSlice",
+              "uv_normalized": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "nine_slice": {
+                "enabled": true,
+                "source_pixel_margins_ltrb": [
+                  6,
+                  5,
+                  9,
+                  5
+                ],
+                "draw_center": true
+              },
+              "geometry_supported_by_static_extraction": true
+            },
+            {
+              "slot_id": "zhujiemian_zuozhong/Image9/image",
+              "node_id": "Image9",
+              "type": "Image",
+              "field": "image",
+              "resource_id": "Data/Interface_PY/1UIMain/UI_zy_liaotianKK.png",
+              "source_sha256": "b5d5c59701411c670a21143288c75d018ba0de28f08a1e16182e812803a25340",
+              "native_pixel_size": [
+                286,
+                20
+              ],
+              "control_rect_design": [
+                30.0,
+                471.0,
+                330,
+                30
+              ],
+              "image_draw_rect_design": [
+                30.0,
+                471.0,
+                330,
+                30
+              ],
+              "local_rect": [
+                30,
+                471,
+                330,
+                30
+              ],
+              "parent": "Panel1",
+              "anchor": "TopLeft",
+              "image_mode": "NineSlice",
+              "uv_normalized": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "nine_slice": {
+                "enabled": true,
+                "source_pixel_margins_ltrb": [
+                  6,
+                  5,
+                  9,
+                  5
+                ],
+                "draw_center": true
+              },
+              "geometry_supported_by_static_extraction": true
+            },
+            {
+              "slot_id": "zhujiemian_zuozhong/Image10/image",
+              "node_id": "Image10",
+              "type": "Image",
+              "field": "image",
+              "resource_id": "Data/Interface_PY/1UIMain/UI_zy_liaotianKK.png",
+              "source_sha256": "b5d5c59701411c670a21143288c75d018ba0de28f08a1e16182e812803a25340",
+              "native_pixel_size": [
+                286,
+                20
+              ],
+              "control_rect_design": [
+                34.0,
+                512.0,
+                286,
+                30
+              ],
+              "image_draw_rect_design": [
+                34.0,
+                512.0,
+                286,
+                30
+              ],
+              "local_rect": [
+                34,
+                512,
+                286,
+                30
+              ],
+              "parent": "Panel1",
+              "anchor": "TopLeft",
+              "image_mode": "NineSlice",
+              "uv_normalized": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "nine_slice": {
+                "enabled": true,
+                "source_pixel_margins_ltrb": [
+                  6,
+                  5,
+                  9,
+                  5
+                ],
+                "draw_center": true
+              },
+              "geometry_supported_by_static_extraction": true
+            }
+          ]
+        }
+      ],
+      "texture_groups": [
+        {
+          "resource_id": "Data/Interface_PY/1UIMain/UI_zy_xuetiao4.png",
+          "slot_ids": [
+            "zhujiemian_youshang/MonsterHP/progressBackground",
+            "zhujiemian_zuoshang/AG/progressBackground",
+            "zhujiemian_zuoshang/SD/progressBackground",
+            "zhujiemian_zuoshang/ChongWuHP/progressBackground"
+          ],
+          "shared_by_slots": 4
+        },
+        {
+          "resource_id": "Data/Interface_PY/1UIMain/UI_zy_chongwu_xue.png",
+          "slot_ids": [
+            "zhujiemian_youshang/MonsterHP/progressFill",
+            "zhujiemian_zuoshang/ChongWuHP/progressFill"
+          ],
+          "shared_by_slots": 2
+        },
+        {
+          "resource_id": "Data/Interface_PY/1UIMain/UI_zy_ditu.png",
+          "slot_ids": [
+            "zhujiemian_youshang/Map/image"
+          ],
+          "shared_by_slots": 1
+        },
+        {
+          "resource_id": "Data/Interface_PY/1UIMain/UI_zy_chongwuk.png",
+          "slot_ids": [
+            "zhujiemian_youshang/Monster/image",
+            "zhujiemian_zuoshang/ChongWu/image"
+          ],
+          "shared_by_slots": 2
+        },
+        {
+          "resource_id": "Data/Interface_PY/1UIMain/UI_zy_gongji.png",
+          "slot_ids": [
+            "zhujiemian_youxia/AttackBtn/image"
+          ],
+          "shared_by_slots": 1
+        },
+        {
+          "resource_id": "Data/Interface_PY/1UIMain/UI_zy_guai.png",
+          "slot_ids": [
+            "zhujiemian_youxia/AttackToMonster/image"
+          ],
+          "shared_by_slots": 1
+        },
+        {
+          "resource_id": "Data/Interface_PY/1UIMain/UI_zy_ren.png",
+          "slot_ids": [
+            "zhujiemian_youxia/AttackToPerson/image"
+          ],
+          "shared_by_slots": 1
+        },
+        {
+          "resource_id": "Data/Interface_PY/1UIMain/UI_zy_jinengk.png",
+          "slot_ids": [
+            "zhujiemian_youxia/Skill1/image",
+            "zhujiemian_youxia/Skill2/image",
+            "zhujiemian_youxia/Skill3/image",
+            "zhujiemian_youxia/Skill4/image",
+            "zhujiemian_youxia/Skill5/image",
+            "zhujiemian_youxia/Yao1/image",
+            "zhujiemian_youxia/Yao2/image",
+            "zhujiemian_youxia/Yao3/image",
+            "zhujiemian_youxia/Yao4/image"
+          ],
+          "shared_by_slots": 9
+        },
+        {
+          "resource_id": "Data/Interface_PY/1UIMain/UI_zy_renwu.png",
+          "slot_ids": [
+            "zhujiemian_youzhong/Task/image",
+            "zhujiemian_youzhong/Activity/image"
+          ],
+          "shared_by_slots": 2
+        },
+        {
+          "resource_id": "Data/Interface_PY/1UIMain/UI_zy_renwu_icon.png",
+          "slot_ids": [
+            "zhujiemian_youzhong/Image2/image"
+          ],
+          "shared_by_slots": 1
+        },
+        {
+          "resource_id": "Data/Interface_PY/1UIMain/UI_zy_renwu_gengduo.png",
+          "slot_ids": [
+            "zhujiemian_youzhong/Image3/image",
+            "zhujiemian_youzhong/Image4/image"
+          ],
+          "shared_by_slots": 2
+        },
+        {
+          "resource_id": "Data/Interface_PY/1UIMain/UI_tongzhi.png",
+          "slot_ids": [
+            "zhujiemian_zhongshang/TongZhiBg/image"
+          ],
+          "shared_by_slots": 1
+        },
+        {
+          "resource_id": "Data/Interface_PY/1UIMain/UI_zy_dibu_fenge.png",
+          "slot_ids": [
+            "zhujiemian_zhongxia/Image1/image"
+          ],
+          "shared_by_slots": 1
+        },
+        {
+          "resource_id": "Data/Interface_PY/1UIMain/UI_zy_dibu_fenge1.png",
+          "slot_ids": [
+            "zhujiemian_zhongxia/Image2/image",
+            "zhujiemian_zhongxia/Image3/image",
+            "zhujiemian_zhongxia/Image4/image",
+            "zhujiemian_zhongxia/Image5/image"
+          ],
+          "shared_by_slots": 4
+        },
+        {
+          "resource_id": "Data/Interface_PY/1UIMain/UI_zy_dibu_beibao.png",
+          "slot_ids": [
+            "zhujiemian_zhongxia/Bag/image"
+          ],
+          "shared_by_slots": 1
+        },
+        {
+          "resource_id": "Data/Interface_PY/1UIMain/UI_zy_dibu_shuxing.png",
+          "slot_ids": [
+            "zhujiemian_zhongxia/Att/image"
+          ],
+          "shared_by_slots": 1
+        },
+        {
+          "resource_id": "Data/Interface_PY/1UIMain/UI_zy_dibu_jinenng.png",
+          "slot_ids": [
+            "zhujiemian_zhongxia/Skill/image"
+          ],
+          "shared_by_slots": 1
+        },
+        {
+          "resource_id": "Data/Interface_PY/1UIMain/UI_zy_dibu_jiaoyihang.png",
+          "slot_ids": [
+            "zhujiemian_zhongxia/Trade/image"
+          ],
+          "shared_by_slots": 1
+        },
+        {
+          "resource_id": "Data/Interface_PY/1UIMain/UI_zy_dibu_caidan.png",
+          "slot_ids": [
+            "zhujiemian_zhongxia/Menu/image"
+          ],
+          "shared_by_slots": 1
+        },
+        {
+          "resource_id": "Data/Interface_PY/1UIMain/UI_zy_dibu_guaji.png",
+          "slot_ids": [
+            "zhujiemian_zhongxia/MoShi/image",
+            "zhujiemian_zhongxia/Guaji/image",
+            "zhujiemian_zhongxia/GuajiSheZhi/image"
+          ],
+          "shared_by_slots": 3
+        },
+        {
+          "resource_id": "Data/Interface_PY/1UIMain/UI_zy_dibu_1.png",
+          "slot_ids": [
+            "zhujiemian_zhongxia/Image6/image"
+          ],
+          "shared_by_slots": 1
+        },
+        {
+          "resource_id": "Data/Interface_PY/1UIMain/UI_zy_dibu_2.png",
+          "slot_ids": [
+            "zhujiemian_zhongxia/Image7/image"
+          ],
+          "shared_by_slots": 1
+        },
+        {
+          "resource_id": "Data/Interface_PY/1UIMain/UI_zy_dibu_3.png",
+          "slot_ids": [
+            "zhujiemian_zhongxia/Image8/image"
+          ],
+          "shared_by_slots": 1
+        },
+        {
+          "resource_id": "Data/Interface_PY/1UIMain/UI_zy_xuetiao5.png",
+          "slot_ids": [
+            "zhujiemian_zuoshang/AG/progressFill"
+          ],
+          "shared_by_slots": 1
+        },
+        {
+          "resource_id": "Data/Interface_PY/1UIMain/UI_zy_xuetiao1.png",
+          "slot_ids": [
+            "zhujiemian_zuoshang/HP/progressBackground",
+            "zhujiemian_zuoshang/MP/progressBackground"
+          ],
+          "shared_by_slots": 2
+        },
+        {
+          "resource_id": "Data/Interface_PY/1UIMain/UI_zy_xuetiao2.png",
+          "slot_ids": [
+            "zhujiemian_zuoshang/HP/progressFill"
+          ],
+          "shared_by_slots": 1
+        },
+        {
+          "resource_id": "Data/Interface_PY/1UIMain/UI_zy_xuetiao3.png",
+          "slot_ids": [
+            "zhujiemian_zuoshang/MP/progressFill"
+          ],
+          "shared_by_slots": 1
+        },
+        {
+          "resource_id": "Data/Interface_PY/1UIMain/UI_zy_xuetiao6.png",
+          "slot_ids": [
+            "zhujiemian_zuoshang/SD/progressFill"
+          ],
+          "shared_by_slots": 1
+        },
+        {
+          "resource_id": "Data/Interface_PY/1UIMain/UI_zy_yaogan.png",
+          "slot_ids": [
+            "zhujiemian_zuoxia/Yaogan/image"
+          ],
+          "shared_by_slots": 1
+        },
+        {
+          "resource_id": "Data/Interface_PY/1UIMain/UI_zy_yaogan1.png",
+          "slot_ids": [
+            "zhujiemian_zuoxia/Yaogan1/image"
+          ],
+          "shared_by_slots": 1
+        },
+        {
+          "resource_id": "Data/Interface_PY/1UIMain/UI_zy_xinxi.png",
+          "slot_ids": [
+            "zhujiemian_zuoxia/XiaoXi/image"
+          ],
+          "shared_by_slots": 1
+        },
+        {
+          "resource_id": "Data/Interface_PY/1UIMain/UI_zy_liaotianKK.png",
+          "slot_ids": [
+            "zhujiemian_zuozhong/Image4/image",
+            "zhujiemian_zuozhong/Image5/image",
+            "zhujiemian_zuozhong/Image6/image",
+            "zhujiemian_zuozhong/Image7/image",
+            "zhujiemian_zuozhong/Image8/image",
+            "zhujiemian_zuozhong/Image9/image",
+            "zhujiemian_zuozhong/Image10/image"
+          ],
+          "shared_by_slots": 7
+        }
+      ],
+      "layout_source_digest": "3734da094bcc650934f69181f2cb5621f589dbe996d250a9fb63599d24d01893",
+      "rules": [
+        "风格默认画布与保存页面分开。只在明确绑定canvas页面后采用该页原画布。",
+        "贴图交付使用实际解码的原生像素，控件显示矩形不等于贴图像素。",
+        "每件素材显式绑定page/node/image-field；共用资源影响全部列出的槽位。",
+        "不修改页面ID、父级、local rect、anchor、UV或九宫格边界；不自动缩放整个旧布局。",
+        "整页图仅用于设计参考，不能代替交互控件或烘焙动态文字。"
+      ],
+      "runtime_note": "本审计只给1920x1080设计参考坐标；移动端Anchored与桌面UniformAnchored不同，不能宣称所有viewport物理像素相同。",
+      "verification_limits": [
+        "No editor/game process launched",
+        "No build/test/release/commit executed",
+        "No game artwork copied",
+        "No actual visual acceptance",
+        "Dialog dynamic data list instances not materialized"
+      ],
+      "source_artwork_included": false,
+      "absolute_developer_paths_included": false
+    }
+  ]
+}

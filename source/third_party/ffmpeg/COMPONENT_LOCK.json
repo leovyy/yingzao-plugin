@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "component": "FFmpeg",
+  "version": "9.0.2",
+  "license": "GPL-2.0-or-later",
+  "linked_libraries": [
+    "x264"
+  ],
+  "network_enabled": false,
+  "corresponding_source_included": true,
+  "files": {
+    "COPYING.GPLv2": {
+      "sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643",
+      "bytes": 18092
+    },
+    "COPYING.LGPLv2.1": {
+      "sha256": "246041b6ecf9bc32d718a62c57877c78b5eb397b6467e74ed7ae2626ab189c30",
+      "bytes": 26517
+    },
+    "LICENSE.md": {
+      "sha256": "2e1d16c72fd74e12063776371da757322f8b77589386532f4fd8634bde7de1af",
+      "bytes": 4346
+    },
+    "SOURCES.json": {
+      "sha256": "55a88c5285e0578eec10098ca44bdfba32f06597d36a31bbccb4c19a57804fb5",
+      "bytes": 590
+    },
+    "build_ffmpeg.sh": {
+      "sha256": "0d0f504cb580dcebaf1e0850ea9a413ae727463d61d2878d81f8c73825af1bae",
+      "bytes": 4136
+    },
+    "ffmpeg-9.0.2.tar.gz": {
+      "sha256": "6e374ed621e48faa40639307dff48ba6fe574a509977956d2cce9669b7cc27e9",
+      "bytes": 17319950
+    },
+    "ffmpeg-build.log": {
+      "sha256": "1c70506bf7c592d728e3ee23b9238a79f8848225c8ef4b77b3493c0feee403ca",
+      "bytes": 104512
+    },
+    "ffmpeg-configure.log": {
+      "sha256": "4fc72e48e24e7683b0b054ad2dc9fe72a1af099197822bddc1547047bb1e8360",
+      "bytes": 34871
+    },
+    "ffmpeg.exe": {
+      "sha256": "cb8af8549d3ea3230a9ee22c21bdf066132efbb1b668427528a01fc74d46e543",
+      "bytes": 31247872
+    },
+    "pe-imports.txt": {
+      "sha256": "466695af7cc284a0b41d3034294264afd5a843e85511e5fa98bd5c9b875b02c5",
+      "bytes": 3817746
+    },
+    "toolchain.txt": {
+      "sha256": "8611312814aae921a51fd91847edb774a0a8cb481faba8ba4188c4d168a5765e",
+      "bytes": 1238
+    },
+    "x264-31e19f92f00c7003fa115047ce50978bc98c3a0d.tar.gz": {
+      "sha256": "d053c9d86988d6bc78237ca5205865c5ddf99c98ef4cd9927eec8f6d388f6dd9",
+      "bytes": 943381
+    },
+    "x264-COPYING.txt": {
+      "sha256": "32b1062f7da84967e7019d01ab805935caa7ab7321a7ced0e30ebe75e5df1670",
+      "bytes": 17992
+    },
+    "x264-build.log": {
+      "sha256": "193eed181aa976432908f8ef9948281a4b4d38e539b5b3892b7afacc9142748c",
+      "bytes": 51167
+    },
+    "x264-configure.log": {
+      "sha256": "84ba483a538e016a83fb680b0c27619446a1e17fcd785594014aefaffebbb8db",
+      "bytes": 570
+    }
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "tools": [
+    {
+      "name": "stable-diffusion.cpp",
+      "source": "https://github.com/leejet/stable-diffusion.cpp",
+      "version": "master-1050-58bb3c1",
+      "license": "MIT"
+    },
+    {
+      "name": "TripoSR",
+      "source": "https://github.com/VAST-AI-Research/TripoSR",
+      "commit": "107cefdc244c39106fa830359024f6a2f1c78871",
+      "license": "MIT",
+      "archive_sha256": "36d52cae3cd2ae323e19f76b49246db60e6f09c3971f05d5784c4cd47656986a"
+    },
+    {
+      "name": "Blender",
+      "source": "https://github.com/blender/blender/tree/v4.5.15",
+      "version": "4.5.15 LTS",
+      "license": "GPL-3.0-or-later"
+    },
+    {
+      "name": "ComfyUI",
+      "source": "https://github.com/Comfy-Org/ComfyUI",
+      "installed": false,
+      "mode": "API graph connector",
+      "license": "GPL-3.0"
+    }
+  ],
+  "models": [
+    {
+      "repo": "stable-diffusion-v1-5/stable-diffusion-v1-5",
+      "revision": "451f4fe16113bff5a5d2269ed5ad43b0592e9a14",
+      "file": "sd15/v1-5-pruned-emaonly.safetensors",
+      "license": "creativeml-openrail-m",
+      "sha256": "6ce0161689b3853acaa03779ec93eafe75a02f4ced659bee03f50797806fa2fa",
+      "bytes": 4265146304
+    },
+    {
+      "repo": "stabilityai/TripoSR",
+      "revision": "5b521936b01fbe1890f6f9baed0254ab6351c04a",
+      "file": "triposr/model.ckpt",
+      "license": "mit",
+      "sha256": "429e2c6b22a0923967459de24d67f05962b235f79cde6b032aa7ed2ffcd970ee",
+      "bytes": 1677246742
+    },
+    {
+      "repo": "stabilityai/TripoSR",
+      "revision": "5b521936b01fbe1890f6f9baed0254ab6351c04a",
+      "file": "triposr/config.yaml",
+      "license": "mit",
+      "sha256": "74ca708ce086bf68e97709ea6b3d91f14717921c04691e84043f0eb8fcc68e62",
+      "bytes": 987
+    }
+  ],
+  "boundaries": [
+    "Independent external processes",
+    "No silent backend fallback",
+    "No fluid skeletal or game-engine acceptance claim"
+  ]
+}
