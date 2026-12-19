@@ -37,7 +37,8 @@ class PluginBootstrapTests(unittest.TestCase):
     self.assertEqual(discovery['error']['code'],-32601)
     initialized=rpc('initialize',dict(protocolVersion='2025-11-25',capabilities={},clientInfo={'name':'settings-fixture','version':'1'}))
     self.assertIn('openai/settings',initialized['capabilities']['extensions'])
-    tools=rpc('tools/list',{})['tools'];self.assertTrue(any(t['name']=='plugin_setup_retry' for t in tools));self.assertTrue({'plugin_create','plugin_aesthetics','plugin_desktop'}<={t['name'] for t in tools})
+    tools=rpc('tools/list',{})['tools'];self.assertTrue(any(t['name']=='plugin_setup_retry' for t in tools));self.assertTrue({'plugin_create','plugin_aesthetics','plugin_workflow'}<={t['name'] for t in tools})
+    self.assertNotIn('plugin_desktop',{t['name'] for t in tools})
     settings=rpc('tools/call',{'name':'plugin_settings_read','arguments':{}})['structuredContent']
     self.assertTrue(settings['layout'][0]['items']);self.assertFalse(release.exists())
     self.assertFalse((home/'current.json').exists())

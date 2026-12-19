@@ -9,10 +9,10 @@ class ConsolidatedSettingsTests(unittest.TestCase):
   self.temp=tempfile.TemporaryDirectory();self.addCleanup(self.temp.cleanup)
   self.bridge=ProductionBridge(Path(self.temp.name));self.addCleanup(self.bridge.close)
  def test_native_controls_round_trip_without_internal_api(self):
-  values={'use_internal_api':False,'desktop_auto_analyze':True,'desktop_analysis_backend':'codex_agent','desktop_size':210,'desktop_opacity':75,'desktop_locked':True}
+  values={'use_internal_api':False,'desktop_auto_analyze':True,'desktop_analysis_backend':'codex_agent','desktop_analysis_concurrency':5}
   result=self.bridge.plugin_settings_update(values)['values']
   for key,value in values.items():self.assertEqual(result[key],value)
-  self.assertEqual(read(self.bridge.data_root)['size'],210)
+  self.assertEqual(read(self.bridge.data_root)['analysis_concurrency'],5)
   self.assertFalse(self.bridge.plugin_status()['use_internal_api'])
  def test_shared_image_slots_and_auto_recommendation(self):
   from image_concurrency import reserve,update_slot

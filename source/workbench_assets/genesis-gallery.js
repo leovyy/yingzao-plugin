@@ -206,12 +206,12 @@ window.YingzaoGallery=(()=>{
   deck.scrollTop=scroll;
  }
  function notice(message){
-  if(!dialog.open)return;
+  if(dialog.hidden)return;
   clearTimeout(timer);by('toast').textContent=message;by('toast').hidden=false;
   timer=setTimeout(()=>by('toast').hidden=true,3400);
  }
  function fit(){
-  if(!dialog.open||mode==='wall'||!work||!key)return;
+  if(dialog.hidden||mode==='wall'||!work||!key)return;
   const [w,h]=version(key).size,scale=Math.min(desk.clientWidth/w,desk.clientHeight/h);
   frame.style.width=w*scale+'px';frame.style.height=h*scale+'px';
  }
@@ -249,7 +249,7 @@ window.YingzaoGallery=(()=>{
  }
  const release=()=>{if(held){held=false;reveal()}};
  function hold(){
-  if(!dialog.open||!other.value||editing||clean||mode==='wall')return;
+  if(dialog.hidden||!other.value||editing||clean||mode==='wall')return;
   held=true;reveal();
  }
  press.onpointerdown=e=>{if(e.button===0){press.setPointerCapture(e.pointerId);hold()}};
@@ -328,79 +328,178 @@ window.YingzaoGallery=(()=>{
  }
  // 灵感场只使用项目登记过的版本。首屏尊重项目首选，浏览和放大永远不替用户验收。
  const flight=by('flight'),motion=matchMedia('(prefers-reduced-motion: reduce)');
- let spot='',spread=false,lastCount=0,flightStamp='',trail=[];
+ let spot='',spread=false,lastCount=0,flightStamp='';
  const framed=(k,cls)=>{
   const img=new Image();img.src=url(k);img.alt=label(k);img.className=cls;img.draggable=false;return img;
  };
- function fly(k,wide=false,from){
-  const start=from?.getBoundingClientRect();
-  if(k!==spot&&spot){trail.push(spot);if(trail.length>60)trail.shift()}
+ function fly(k,wide=false){
   spot=k;key=k;spread=wide;part='';flightStamp='';render();
-  if(!start||motion.matches)return;
-  const hero=flight.querySelector('.gf-hero'),end=hero?.getBoundingClientRect();
-  if(end?.width)hero.animate([{transform:'translate('+(start.left-end.left+(start.width-end.width)/2)+'px,'+(start.top-end.top+(start.height-end.height)/2)+'px) scale('+Math.min(1,start.width/end.width)+') rotate(-9deg)',opacity:.45},{transform:'none',opacity:1}],{duration:640,easing:'cubic-bezier(.18,.84,.24,1)'});
  }
  function premiere(){
   const pool=keys.filter(k=>version(k).preview),rows=groups(),fresh=pool.length>lastCount&&lastCount>0;
   const preferred=Object.values(work.choices||{}).filter(v=>v.attribute==='项目首选画面').map(v=>v.base);
   const picks=rows.map(([id,items])=>items.findLast(k=>preferred.includes(k))||items.find(k=>k===work.screening?.picks?.[id])||items.at(-1));
-  if(!pool.includes(spot))spot=picks[0]||key||pool.at(-1);
+  if(!pool.includes(spot))spot=preferred.find(k=>pool.includes(k))||key||picks[0]||pool.at(-1);
   if(!spot&&pool.length)spot=pool[0];
-  if(fresh&&!spread&&!taste.open&&work.current===pool.at(-1)){trail.push(spot);spot=pool.at(-1)}
+  if(fresh&&!flight.querySelector('.gf-picking')&&!spread&&!document.querySelector('dialog[open]')&&work.current===pool.at(-1)){spot=pool.at(-1)}
   key=spot;lastCount=pool.length;
   const sig=JSON.stringify([stamp,spot,spread]);if(sig===flightStamp)return;flightStamp=sig;
   const make=(tag,cls,text)=>{const el=document.createElement(tag);el.className=cls;if(text)el.textContent=text;return el};
   const btn=(cls,txt,fn)=>{const b=make('button',cls,txt);b.type='button';b.onclick=fn;return b};
   const art=make('div','gf-view'),info=make('section','gf-info'),nav=make('div','gf-scenes');
+  const wasOpen=flight.classList.contains('gf-open');
+  const glyph=i=>{const el=make('i','pl pl'+i);el.setAttribute('aria-hidden','true');return el};
   flight.replaceChildren(art,info);
   const row=version(spot),idea=work.ideas?.[row?.idea],pending=work.session?.pending||0;
   const versionTitle=idea?.title||row?.label||by('title').textContent;
   flight.classList.toggle('gf-empty',!row);flight.classList.toggle('gf-open',!!row&&spread);
+  flight.classList.toggle('gf-dream',!row&&!!(pending||work.session?.receiving));
   if(!row){
-   info.append(make('small','','Y I N G Z A O　 /　 G E N E S I S'),make('h1','',by('title').textContent),
+   const activity=glyph(pending||work.session?.receiving?11:0);
+   activity.classList.add('gf-status-icon');info.append(activity);
+   info.append(make('small','',pending?'等候回图':'新项目'),make('h1','',by('title').textContent),
     make('p','',work.session?.receiving?'正在接收原图':pending?pending+' 个构思已准备，等待宿主回图':'工作台已连接，等待第一张作品'));
    if(Object.keys(work.ideas||{}).length)info.append(btn('gf-action','浏览创意 ↗',()=>{mode='space';render()}));
    return;
   }
   const family=rows.find(([id])=>row.idea===id)?.[1]||pool;
-  const sourceId=source(spot),prev=pool.includes(sourceId)?sourceId:trail.at(-1);
-  const options=picks.length?picks:pool;
-  const branch=spread&&family.length>1?family:pool;
-  const hero=btn('gf-hero','',()=>{if(spread||branch.length<=1){mode='art';series=false;choose(spot)}else fly(spot,true)});
-  hero.setAttribute('aria-label',spread?'查看完整画面':'展开相关构图');
-  hero.append(framed(spot,'gf-original'));art.append(hero);
-  if(!motion.matches)art.onpointermove=e=>{
-   if(e.pointerType!=='mouse')return;
-   const r=art.getBoundingClientRect();
-   art.style.setProperty('--orbit',((e.clientX-r.left)/r.width-.5)*9+'deg');
-  };
-  const fan=make('div','gf-fan');art.append(fan);
-  // 同题优先；当没有多个同题版本时，展开其余作品。所有版本都可从底部胶片进入。
-  const others=(family.length>1?family:pool).filter(k=>k!==spot).slice(-6);
-  if(spread)for(const [i,id] of others.entries()){
-   const side=i%2?1:-1,n=Math.floor(i/2),c=btn('gf-satellite','',e=>fly(id,true,e.currentTarget));
-   c.style.setProperty('--dx',side*(30+n*3)+'cqw');c.style.setProperty('--dy',(n-(Math.ceil(others.length/2)-1)/2)*26+'cqh');
-   c.style.setProperty('--tilt',side*(n-1)*-9+'deg');c.style.animationDelay=i*46+'ms';c.title=label(id);
-   c.append(framed(id,''),make('span','',number(id)));fan.append(c);
-  }
-  const labelLine=make('small','',number(spot)+'　 /　 '+(preferred.includes(spot)?'项目首选':fresh?'新回图':family.length>1?family.length+' 个版本':'创作候选'));
-  const heading=make('h1','',versionTitle),desc=make('p','',preferred.includes(spot)?row.label?.split('·').at(-1):sight(spot)?.finding||row.label||idea?.direction||'');
-  const controls=make('div','gf-controls');
-  controls.append(btn('gf-action',spread?'收起构图　−':branch.length>1?'展开构图　↗':'查看原图　↗',()=>{if(branch.length>1)fly(spot,!spread);else hero.click()}));
-  controls.append(btn('gf-detail','精看',()=>{mode='art';series=false;choose(spot)}));
-  if(prev&&pool.includes(prev)&&prev!==spot)controls.append(btn('gf-back',prev===sourceId?'看来源':'上张',()=>{trail.pop();const old=prev;spot='';fly(old,false)}));
-  info.append(labelLine,heading,desc,controls);
-  const collection=spread?branch:options;
-  if(collection.length>1){
-   info.append(make('small','gf-index',spread&&family.length>1?'同一构思':'作品'),nav);
-   for(const [i,k] of collection.entries()){
-    const c=btn('gf-scene','',e=>fly(k,spread,e.currentTarget));
-    c.setAttribute('aria-pressed',String(spot===k));c.title=label(k);
-    c.append(framed(k,''),make('span','',number(k)));nav.append(c);
+  const branch=family.length>1?family:pool;
+  const collection=spread?branch:pool;
+  flight.advance=null;
+  const index=collection.indexOf(spot),count=collection.length;
+  flight.classList.toggle('wide-art',row.size[0]/row.size[1]>=1.48);
+  const openDetail=()=>{
+   // 精看始终还原完整画幅，只移动界面中的图层，不改动作品文件。
+   const from=flight.querySelector('.gf-original')?.getBoundingClientRect();
+   mode='art';series=false;choose(spot);fit();
+   if(!motion.matches&&from?.width&&frame.clientWidth){
+    const end=frame.getBoundingClientRect();
+    const dx=from.left+from.width/2-end.left-end.width/2,dy=from.top+from.height/2-end.top-end.height/2;
+    const scale=Math.min(from.width/end.width,from.height/end.height);
+    frame.animate([{transform:'translate('+dx+'px,'+dy+'px) scale('+scale+')'},{transform:'none'}],{duration:530,easing:'cubic-bezier(.16,.85,.23,1)'});
    }
-   nav.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'center'});
+  };
+  const hero=btn('gf-hero','',openDetail);
+  hero.setAttribute('aria-label','精看完整画面');
+  hero.append(framed(spot,'gf-original'));art.append(hero);
+  const controls=make('div','gf-controls');
+  const numberLine=make('small','gf-id',number(spot)+'   /   '+String(pool.length).padStart(2,'0')+'     ·     '+row.size.join(' × '));
+  const title=make('h1','',versionTitle);
+  const finding=sight(spot)?.finding;
+  const line=make('p','gf-copy',preferred.includes(spot)?'项目首选':fresh?'最新回图':finding||'');
+  const fan=btn('gf-action',spread?'收起选片':'展开选片',()=>fly(spot,!spread));
+  fan.prepend(glyph(10));
+  if(count>1)controls.append(fan);
+  controls.append(btn('gf-detail','精看原图',openDetail));
+  info.append(numberLine,title);
+  if(line.textContent){line.title=line.textContent;info.append(line)}
+  info.append(controls);
+  const cue=make('div','gf-film');
+  const next=(at)=>((at%count)+count)%count;
+  const moveBy=delta=>{
+   const target=collection[next(index+delta)];
+   if(!spread||motion.matches||!art.slide){fly(target,spread);return}
+   // 松手后沿拖动方向吸附，换图前保留最后一帧，避免重复播放展开动画。
+   art.slide(delta);
+   clearTimeout(art.settle);
+   art.settle=setTimeout(()=>{if(art.isConnected&&mode==='flight'&&spot===collection[index])fly(target,true)},250);
+  };
+  const rail=make('div','gf-rail');
+  const navBtn=(n,title,glyph)=>{
+   const b=btn('gf-arrow',glyph,()=>moveBy(n));
+   b.title=title;b.setAttribute('aria-label',title);return b;
+  };
+  if(count>1){
+   for(const [i,k] of collection.entries()){
+    const c=btn('gf-scene','',()=>fly(k,spread));
+    c.setAttribute('aria-pressed',String(spot===k));c.title=label(k);
+    const image=framed(k,'');image.loading='lazy';
+    c.append(image,make('span','',number(k)));nav.append(c);
+   }
+   nav.setAttribute('aria-label','底片栏');nav.setAttribute('role','group');
+   rail.append(navBtn(-1,'上一张','‹'),nav,navBtn(1,'下一张','›'));
+   cue.append(rail);flight.append(cue);
+   const chosen=nav.querySelector('[aria-pressed=true]');
+   if(chosen)nav.scrollLeft=chosen.offsetLeft-(nav.clientWidth-chosen.offsetWidth)/2;
+   flight.advance=moveBy;
+   nav.onwheel=e=>{
+    if(nav.scrollWidth>nav.clientWidth&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){e.preventDefault();nav.scrollLeft+=e.deltaY}
+   };
   }
-  if(pending)info.append(make('small','gf-pending',pending+' 个构思等待回图'));
+  if(pending){
+   const wait=make('small','gf-pending',pending+' 项待回图'),wheel=glyph(11);
+   wait.prepend(wheel);info.append(wait);
+  }
+  if(spread&&count>1){
+   // 连续选片只挂载画面附近的卡片。拖动时沿同一条弧线计算偏移、遮挡和透视。
+   const cards=[{card:hero,d:0}];
+   const limit=Math.min((count-1)*2,14);
+   for(let n=0;n<limit;n++){
+    const d=(n%2===0?1:-1)*(1+Math.floor(n/2)),id=collection[next(index+d)];
+    const card=btn('gf-reel','',()=>moveBy(d));
+    card.title=label(id);card.append(framed(id,''),make('span','',number(id)));
+    cards.push({card,d});art.append(card);
+   }
+   const place=offset=>{
+    for(const {card,d} of cards){
+     const x=d-offset,a=Math.abs(x),rate=Math.min(a,1);
+     const shown=a<count/2||x===count/2;
+     card.style.visibility=shown?'visible':'hidden';card.inert=!shown;
+     const gap=flight.clientWidth<760?36:30;
+     const pos=Math.sign(x)*(gap*rate+Math.max(a-1,0)*10);
+     card.style.setProperty('--pos',pos+'cqw');
+     card.style.setProperty('--depth',(-rate*16-Math.max(0,a-1)*7)+'cqw');
+     card.style.setProperty('--turn',(-Math.sign(x)*rate*48)+'deg');
+     card.style.setProperty('--lift',(Math.min(a,4)*1.1)+'cqh');
+     card.style.zIndex=String(50-Math.round(a*10));
+     card.style.opacity=String(Math.max(0,1-a*.215));
+    }
+   };
+   place(0);art.classList.add('gf-stage');
+   const hint=make('span','gf-drag-tip','左右拖动选片　·　轻点中央画面精看');art.append(hint);
+   if(!motion.matches&&!wasOpen){
+    for(const {card,d} of cards){
+     if(!d)continue;
+     card.animate([{transform:'translate3d(0,0,-28cqw) rotateY(0deg)',opacity:0},{}],{duration:590,delay:Math.abs(d)*36,fill:'backwards',easing:'cubic-bezier(.2,.78,.16,1)'});
+    }
+   }
+   art.slide=place;
+  }
+  let dragStart=null,skipClick=false;
+  art.onpointerdown=e=>{
+   if(e.button||!e.isPrimary||hero.classList.contains('gf-picking')||e.target.closest('.gf-point'))return;
+   dragStart={id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp,moved:false};
+  };
+  art.onpointermove=e=>{
+   if(!dragStart||e.pointerId!==dragStart.id)return;
+   const dx=e.clientX-dragStart.x,dy=e.clientY-dragStart.y;
+   if(!dragStart.moved){
+    if(Math.abs(dx)<8||Math.abs(dx)<Math.abs(dy))return;
+    dragStart.moved=true;art.setPointerCapture(e.pointerId);
+    art.classList.add('scrubbing');art.getAnimations({subtree:true}).forEach(a=>a.cancel());
+   }
+   const offset=Math.max(-Math.min(count-1,3),Math.min(Math.min(count-1,3),-dx/Math.max(115,art.clientWidth*.22)));
+   if(art.slide)art.slide(offset);
+   else if(!motion.matches)hero.style.translate=dx*.48+'px 0';
+  };
+  art.onpointerup=e=>{
+   if(!dragStart||e.pointerId!==dragStart.id)return;
+   const {x,t,moved}=dragStart;dragStart=null;
+   if(!moved)return;
+   skipClick=true;setTimeout(()=>skipClick=false,200);
+   const dx=x-e.clientX,v=dx/Math.max(20,e.timeStamp-t);
+   art.classList.remove('scrubbing');
+   const n=Math.round(dx/Math.max(115,art.clientWidth*.22)+Math.min(.5,Math.max(-.5,v*.28)));
+   if(count>1&&(Math.abs(dx)>32||Math.abs(v)>.42))moveBy(spread?Math.sign(dx)*Math.min(count-1,3,Math.max(1,Math.abs(n))):Math.sign(dx));
+   else{art.slide?.(0);hero.style.translate=''}
+  };
+  art.onpointercancel=art.onlostpointercapture=()=>{if(!dragStart)return;dragStart=null;art.classList.remove('scrubbing');art.slide?.(0);hero.style.translate=''};
+  art.addEventListener('click',e=>{if(skipClick){e.stopImmediatePropagation();skipClick=false}},true);
+  hero.ondragstart=()=>false;
+  if(!spread&&!motion.matches)hero.animate([{opacity:.25,scale:'1.018'},{}],{duration:600,easing:'cubic-bezier(.17,.76,.17,1)'});
+  
+  // 进入选点后完整显示原图，手势不能更改选区的坐标系。
+
   // 点选原图坐标建立记忆。居中限制在原图范围，选区预览确认后才保存。
   const mark=btn('gf-point','点选一处',()=>{
    const on=!hero.classList.toggle('gf-picking');mark.textContent=on?'点选一处':'取消点选';
@@ -414,12 +513,18 @@ window.YingzaoGallery=(()=>{
    };
   });
   function renderFlight(){flightStamp='';premiere()}
-  art.append(mark);
+  controls.append(mark);
  }
 
  function render(){
-  if(!dialog.open)return;
+  if(dialog.hidden)return;
   held=false;
+  // 模式改变才执行转场，轮询和回执刷新不重播动画。
+  const changing=dialog.dataset.view!==mode;dialog.dataset.view=mode;
+  if(changing&&!motion.matches){
+   const pane=by(({flight:'flight',space:'space',exhibit:'exhibit'})[mode]||'area');
+   pane?.animate([{opacity:.22,transform:'translateY(11px) scale(.984)'},{opacity:1,transform:'none'}],{duration:410,easing:'cubic-bezier(.18,.85,.21,1)'});
+  }
   const available=groups().length>0;
   if(!available){results=false;if(mode==='exhibit')mode=key?'art':'space'}
   const show=mode==='exhibit';
@@ -428,7 +533,7 @@ window.YingzaoGallery=(()=>{
   const row=version(key),wall=mode==='wall',space=mode==='space';
   dialog.classList.toggle('space',space);by('space').hidden=!space;
   dialog.classList.toggle('wall',wall);dialog.classList.toggle('clean',clean);
-  by('back').hidden=!clean;by('clean').hidden=wall||space||show;
+  by('back').hidden=!clean;by('revise').hidden=!clean;by('clean').hidden=wall||space||show||!row;
   const others=keys.filter(k=>k!==key&&version(k).preview);
   if(!others.length&&mode==='wipe')mode='art';
   for(const b of modes){b.setAttribute('aria-pressed',b.dataset.mode===mode);b.disabled=!['space','flight'].includes(b.dataset.mode)&&(!row||b.dataset.mode==='wipe'&&!others.length)}
@@ -461,31 +566,53 @@ window.YingzaoGallery=(()=>{
  }
  function open(){
   duel=null;
-  if(!dialog.open)dialog.showModal();
+  dialog.hidden=false;document.body.classList.add('studio');
   clean=false;rack=false;mode='art';series=order.includes(key);part='';by('toast').hidden=true;
   results=false;
   if(key||work.session){mode='flight';render()}
   else if(!key||Object.keys(work.ideas||{}).length){mode='space';render()}else choose(key);
  }
  launch.onclick=open;
- by('close').onclick=()=>dialog.close();
- dialog.onclose=()=>{if(!dialog.open){held=editing=clean=false;drag=region=null}};
- by('back').onclick=by('clean').onclick=()=>{clean=!clean;editing=false;render()};
+ function leaveStudio(){
+  for(const item of document.querySelectorAll('.studio-panel[open],#gy-story[open]'))item.close();
+  dialog.hidden=true;document.body.classList.remove('studio');
+ }
+ by('close').onclick=()=>document.getElementById('studio-log').showModal();
+ by('revise').onclick=by('tune').onclick=()=>window.dispatchEvent(new CustomEvent('studio-edit',{detail:key}));
+ by('back').onclick=by('clean').onclick=()=>{
+  if(mode==='flight'){if(!key)return;mode='art';series=false}
+  clean=!clean;editing=false;render()};
  by('scope').onclick=()=>{series=results?false:!series;results=false;render()};
  for(const b of modes)b.onclick=()=>{
   if(['space','exhibit'].includes(b.dataset.mode))results=false;
   if(b.dataset.mode==='flight'&&key&&mode==='art'){spot=key;spread=false;flightStamp=''}
   duel=null;mode=b.dataset.mode;editing=false;render();
  };
- dialog.oncancel=e=>{
-   if(mode==='exhibit'&&duel){e.preventDefault();duel=null;exhibit();return}
-  if(mode==='space'||mode==='exhibit')return;
-  if(results&&!clean&&!editing&&!rack&&mode==='art'){e.preventDefault();mode='exhibit';results=false;render();return}
-  if(clean||editing||mode!=='art'||rack){e.preventDefault();clean=editing=rack=false;mode='art';render()}
- };
+ // Escape 逐层返回，永远不退出当前项目。原生对话框先自行处理。
+ document.addEventListener('keydown',e=>{
+  if(dialog.hidden||document.querySelector('dialog[open]')||e.defaultPrevented)return;
+  if(e.key==='Escape'){
+   e.preventDefault();
+   if(clean||editing||rack){clean=editing=rack=false;render();return}
+   if(duel){duel=null;exhibit();return}
+   if(mode==='flight'){if(spread||flight.querySelector('.gf-picking'))fly(spot,false);return}
+   mode='flight';spread=false;spot=key;flightStamp='';render();return;
+  }
+  if(mode!=='flight'||!key||e.altKey||e.ctrlKey||e.metaKey||e.target.matches('input,textarea,select'))return;
+  if(e.key.toLowerCase()==='f'){e.preventDefault();by('clean').click();return}
+  if(['ArrowLeft','ArrowRight'].includes(e.key)){
+   e.preventDefault();step(e.key==='ArrowLeft'?-1:1);
+  }
+ });
+ function step(delta){
+  if(flight.advance)return flight.advance(delta);
+  const items=keys.filter(k=>version(k).preview);
+  if(items.length>1)fly(items[(items.indexOf(spot)+delta+items.length)%items.length],spread);
+ }
  // 切换焦点会重建缩略图按钮，键盘焦点可能暂时回到文档。
  document.addEventListener('keydown',e=>{
-  if(taste.open||!dialog.open||mode==='flight'||mode==='space'||mode==='exhibit'||e.target.matches('input,select')||editing||e.altKey||e.ctrlKey||e.metaKey)return;
+  // 灵感场按 F 已切到看图模式。同一键盘事件不能再次反向切换。
+  if(e.defaultPrevented||document.querySelector('dialog[open]')||dialog.hidden||mode==='flight'||mode==='space'||mode==='exhibit'||e.target.matches('input,select')||editing||e.altKey||e.ctrlKey||e.metaKey)return;
   if(e.key.toLowerCase()==='f'&&mode!=='wall'){e.preventDefault();by('clean').click()}
   if(['ArrowRight','ArrowLeft'].includes(e.key)&&mode!=='wall'){
    e.preventDefault();
@@ -521,7 +648,7 @@ window.YingzaoGallery=(()=>{
   busy=true;
   try{
    const result=await write(op,data);
-   if(!result||target!==pid||!dialog.open)return;
+   if(!result||target!==pid||dialog.hidden)return;
    if(key===base&&next!==undefined){part=next;editing=false;region=null}
    render();notice(message);
   }finally{busy=false}
@@ -636,10 +763,10 @@ window.YingzaoGallery=(()=>{
   const changed=pid!==project;
   const hasIdeas=!!Object.keys(data?.ideas||{}).length;
   if(changed||(!data?.current&&!hasIdeas&&!data?.session)){
-   spot='';spread=false;lastCount=0;flightStamp='';trail=[];flight.replaceChildren();
+   spot='';spread=false;lastCount=0;flightStamp='';flight.replaceChildren();
    if(taste.open)taste.close();
    universe.clear();duel=null;eye=true;results=false;motif='';takes.clear();by('exhibit').replaceChildren();
-   if(dialog.open)dialog.close();
+   leaveStudio();
    // 项目切换时立刻释放旧图与选择，避免比较时闪现另一个项目的画面。
    crops.disconnect();list.replaceChildren();by('clips').replaceChildren();
    art.removeAttribute('src');before.removeAttribute('src');other.replaceChildren();
@@ -656,13 +783,13 @@ window.YingzaoGallery=(()=>{
    key=version(work.current)?.preview?work.current:keys.find(k=>version(k).preview);
    editing=false;drag=region=null;
   }
-  by('library').disabled=!key;
+  by('library').disabled=!key;by('tune').disabled=!key&&!Object.keys(work.sources||{}).length;
   if(taste.open)notes();
   launch.hidden=!key&&!hasIdeas&&!work.session;
-  if(launch.hidden){dialog.close();return}
+  if(launch.hidden){leaveStudio();return}
   if(!key&&mode!=='space')mode=work.session?'flight':'space';
   // 首次有稿才自动进入。用户切回制作记录后，轮询不会抢回工作台。
-  if(first&&!document.querySelector('dialog[open]'))open();
+  if(first||dialog.hidden)open();
   else render();
  }
  // 图和灵感共用世界坐标。平移和缩放只操作视窗，不把无限画布栅格化。
@@ -671,7 +798,7 @@ window.YingzaoGallery=(()=>{
   const picked=new Set(),dirty=new Map(),pointers=new Map();
   let x=0,y=0,z=1,all=false,first=true,points=new Map(),gesture=null,links=[],isSaving=false;
   const W=382,H=276,gap=56;
-  const visible=()=>dialog.open&&mode==='space';
+  const visible=()=>!dialog.hidden&&mode==='space';
   function clear(){
    first=true;all=false;gesture=null;dirty.clear();picked.clear();pointers.clear();
    points.clear();nodes.replaceChildren();edges.replaceChildren();
@@ -877,5 +1004,8 @@ window.YingzaoGallery=(()=>{
   new ResizeObserver(()=>{if(visible())fitAll()}).observe(plane);
   return {show,clear};
  })();
- return {sync,notice};
+ return {sync,notice,showVersion(k){
+  if(!version(k)?.preview)return;
+  clean=false;editing=false;mode='flight';fly(k,false);
+ }};
 })();

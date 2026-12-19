@@ -32,10 +32,16 @@ class PluginSettingsTests(unittest.TestCase):
             with urlopen(self.server.url+'api/plugin/workflows',timeout=5) as response:catalog=json.load(response)
             self.assertEqual(catalog['counts']['units'],29);self.assertFalse(catalog['credentials_loaded'])
             with urlopen(self.server.url+'workbench.html',timeout=5) as response:html=response.read().decode()
-            self.assertIn('<section id="workflow-panel"',html)
-            self.assertIn('id="workflow-graph-viewport"',html)
+            # 主工作区与两个工具面板常驻，旧节点图与双层候选栏不再下发。
+            self.assertIn('<section id="gy"',html)
+            self.assertIn('id="studio-log"',html)
+            self.assertIn('id="studio-editor"',html)
+            self.assertNotIn('id="gs-shelf"',html)
+            self.assertNotIn('workflow-graph.js',html)
+            self.assertNotIn('<section id="workflow-panel"',html)
+            self.assertNotIn('id="workflow-graph-viewport"',html)
             self.assertIn('id="manual-canvas-dialog"',html)
-            for asset in ('workflow-graph.js','composition-canvas.js','manual-canvas.js'):
+            for asset in ('genesis-gallery.js','composition-canvas.js','manual-canvas.js'):
                 with urlopen(self.server.url+asset,timeout=5) as response:self.assertIn(b"'use strict'",response.read())
             with urlopen(self.server.url+'workbench-shell.css',timeout=5) as response:
                 self.assertIn(b'.workflow-primary',response.read())

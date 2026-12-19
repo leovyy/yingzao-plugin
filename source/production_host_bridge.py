@@ -158,8 +158,6 @@ class ProductionBridge:
     def plugin_settings_workflows(self):
         from plugin_settings_views import open_view
         return open_view(self,'workflows')
-    def plugin_settings_reset_desktop(self):
-        return self.plugin_desktop(action='reset_position')
     def plugin_api_preferences(self,action='read',values=None,revision=None,target=None):
         from plugin_settings_views import preferences
         from configured_mcp import _app
@@ -360,10 +358,6 @@ class ProductionBridge:
         from api_plugin import open_plugin
         return open_plugin(self,project_id)
 
-    def plugin_desktop(self,**kwargs):
-        from desktop_settings import operate
-        from configured_mcp import _app
-        return operate(_app(self),**kwargs)
 
     def plugin_storage(self,section=None):
         from local_library import overview,open_local,memory_view
@@ -1735,16 +1729,14 @@ def tools(*,plugin_mode=False):
         tool('plugin_settings_read','读取映造原生插件设置与完整设置页入口；不读取密钥、不联网。',{}),
         tool('plugin_settings_open','打开映造完整设置页',{},()),
         tool('plugin_settings_connection','仅设置界面使用：管理连接、型号与独立3D服务；密钥由界面临时公钥封装，本机解封后DPAPI保存，绝不返回明文。不自动测试或生成。',{'service':{'type':'string','enum':['api','model']},'action':{'type':'string','enum':['read','save','catalog','check']},'values':obj,'revision':string,'sealed_credentials':obj,'target':string,'roles':{'type':'array','items':string},'request_id':string,'confirm_paid':{'type':'boolean'}}),
-        *[tool('plugin_settings_'+pane,title,{},()) for pane,title in [('api','连接与密钥'),('aesthetics','审美库'),('memory','工作记忆'),('storage','本地资料与更新'),('workflows','工作流库'),('reset_desktop','找回丫鸭 · 重置位置')]],
+        *[tool('plugin_settings_'+pane,title,{},()) for pane,title in [('api','连接与密钥'),('aesthetics','审美库'),('memory','工作记忆'),('storage','本地资料与更新'),('workflows','工作流库')]],
         tool('plugin_api_preferences','非密钥服务配置；密钥只在本机设置页输入，不自动调用模型。',{'action':{'enum':['read','save','catalog','key_page']},'values':obj,'revision':string,'target':{'enum':['image','assistant']}},()),
-        tool('plugin_settings_update','保存启用、内部 API 权限、自动分析与丫鸭设置，不接收密钥。',{'set':{'type':'object','properties':__import__('plugin_surface').settings_properties(),'minProperties':1,'additionalProperties':False}},('set',)),
+        tool('plugin_settings_update','保存启用、内部 API 权限、自动分析设置，不接收密钥。',{'set':{'type':'object','properties':__import__('plugin_surface').settings_properties(),'minProperties':1,'additionalProperties':False}},('set',)),
         tool('plugin_use_internal_api','仅用户明确选择时全局启用内部API；宿主缺少生图能力使用plugin_create的任务级能力证据回退，不调用本工具改变默认开关。未配置打开本机配置，不发送模型请求。',{}),
         tool('plugin_open','打开映造本机完整设置页，管理审美库、工作流、记忆、密钥及本地资料；不调用模型。',{'project_id':string}),
         tool('plugin_aesthetics','插件审美库：包体只读库与插件本地案例联合检索、原图、分析和明确反馈；reanalyze按明确source_id安排本地与包体新版重分析，保留旧分析与偏好，reanalysis_status查看回执；list/detail/recall不调用模型，recover仅恢复安装旁遗留媒体为偏好未知、未分析。不得把无元数据恢复说成原偏好恢复；不上传云库。',
              {'action':{'enum':['list','detail','recall','recover','reanalyze','reanalysis_status','reanalysis_resume','reanalysis_reconcile','reanalysis_inspect','reanalysis_commit_host','prepare_extraction','commit_extraction','feedback','like','dislike','delete','feature_choice','all_features','all_library']},'project_id':string,'query':string,'collection':string,'status':{'enum':['all','analyzed','not_analyzed']},'offset':{'type':'integer','minimum':0},'limit':{'type':'integer','minimum':1,'maximum':100},'ident':string,'text':string,'expected_revision':{'type':'integer','minimum':0},'source_id':string,'job_id':string,'analysis':obj,'inspection_sha256':string,'option_id':string,'choice':{'enum':['liked','disliked',None]},'expected_choice':{'enum':['liked','disliked',None]},'include_images':{'type':'boolean'}}),
         tool('plugin_model_texture','映造模型贴图：prepare冻结视图方案，queue_capture采集真实相机，inputs绑定外部重绘输入，accept_view核对原工具回执，queue_project遮罩回投，queue_bake保存原生工程与可选GLB。status只读；队列不代表执行完成，不调用模型或内部API，不重发未知请求。',{'action':{'enum':['prepare','status','queue_capture','inputs','accept_view','queue_project','queue_bake']},'project_id':string,'pack_id':string,'parameters':obj,'operation_id':string},('action','project_id','pack_id')),
-        tool('plugin_desktop','丫鸭本地桌面设置，实时调整显示、大小、透明度、位置锁定与喂图；不调用模型。',
-             {'action':{'enum':['read','update','reset_position']},'values':{'type':'object'},'expected_revision':{'type':'integer'}}),
         tool('plugin_storage','查看插件本地资料位置，或打开已登记的资料目录；无云库上传。',{'section':{'enum':['root','memory','aesthetics','projects']}}),
         tool('plugin_update','检查、安装或回退经过校验的映造插件运行时；保留本地资料，不终止在途任务。',{'action':{'enum':['check','install','rollback','status']}}),
         tool('plugin_memory','插件工作记忆：仅检索插件本地记忆库及真实工作回执；distill按原文提炼候选并保留来源，确认后再remember；原回执只读。明确记忆须有消息来源，修改/忘记须带版本，防重复与跨项目串写；不调用模型。',
@@ -1765,7 +1757,7 @@ def tools(*,plugin_mode=False):
         tool('plugin_render','制作已准备的原任务。配置 API 生图用 background=true 提交独立节点，step_id 指定原节点工序。相同 request_id 读取原收据，未知请求先核对。',{'project_id':string,'request_id':string,'background':{'type':'boolean'},'step_id':string},('project_id','request_id')),
         tool('plugin_mozhou','墨舟完整界面嵌入与每书本地工作记忆子库，不启动形象；library读取本书子库，link关联本书制作，tasks读取关联任务。',{'action':{'enum':['library','panel','link','tasks','status','prepare_art','complete_art','connection']},'scope':string,'book_id':string,'title':string,'project_id':string,'query':string,'tool':string,'arguments':obj,'source':string,'model':string,'step_id':string,'claim_token':string,'files':{'type':'array','items':obj},'tool_receipt':obj}),
         tool('plugin_status','读取插件开关与并发设置，不读取密钥、不调用模型；插件入口无需connect。',{}),
-        tool('plugin_configure','打开或关闭映造 API 插件。启用映造工作流、资产服务和桌面丫鸭；内部API另由独立开关控制。关闭不取消已接受任务，可用plugin_pause暂停。不会调用模型。',{'enabled':{'type':'boolean'}},('enabled',)),
+        tool('plugin_configure','打开或关闭映造 API 插件。启用映造工作流、资产服务；内部API另由独立开关控制。关闭不取消已接受任务，可用plugin_pause暂停。不会调用模型。',{'enabled':{'type':'boolean'}},('enabled',)),
         tool('plugin_workbench','查看原制作任务过程，须指定project_id。默认返回host_browser_handoff，Agent随即用宿主浏览器工具打开或复用准确地址，真实页面回执后报告可见；仅用户明确选择browser_target=system时启动系统浏览器。无任务不打开空工作台。settings=true仅进入独立插件API设置，密钥只在本机页面保存，不经聊天。不调用模型。',{'project_id':string,'settings':{'type':'boolean'},'browser_target':{'type':'string','enum':['host','system']}}),
         tool('plugin_create','按用户选择的路径制作。用户指定映造内部 API 时开启设置并使用 configured_api，受管图片组合使用 plugin_workflow compose/start；内部节点用 yingzao.configured_image 绑定 prompt 后由 plugin_render 派发，宿主节点由实际宿主工具派发。不需要生图时requires_image_generation=false。只有手动选择内部API或确证宿主缺少生图能力才检查内部服务；后者须提供settings.host_image_capability={capability:image_generation,status:unsupported,checked_tools:实际工具列表,observation:实际证据}，仅授权当前任务，不改默认开关。映造统一制作入口，无需connect：内部API关闭时仍登记工作流、审美与参考，交给当前宿主实际执行；开启且配置后才用内部服务。相同request_id只核对原回执，不重发未知请求。与plugin_workflow及plugin_external_step形成准备、执行、回写、自审全链路。',
              {'requirement':string,'request_id':string,'title':string,'style':string,'kind':{'enum':['auto','image','game_ui','web_ui','posters','animation','novel','models','vfx']},'settings':obj,'layout_design':obj,
@@ -1860,8 +1852,6 @@ def tools(*,plugin_mode=False):
         tool('open_project_panel','打开当前项目全过程看板；内嵌MCP App或本机浏览器，非仅成品预览。',
              {'project_id':string,'run_id':string,'open_browser':{'type':'boolean'}},('project_id',)),
         tool('get_panel_state','读取脱敏看板状态与小缩略图，不调用模型。',{'project_id':string,'run_id':string},('project_id',)),
-        tool('desktop_mascot','用户从看板点击显示或隐藏本机 Windows 桌面映造。只跟随当前项目的已保存状态，不启动制作。',
-             {'project_id':string,'run_id':string,'visible':{'type':'boolean'}},('project_id','visible')),
         tool('get_panel_image','按本项目已记录图片编号读取预览；不接受任意路径。',
              {'project_id':string,'kind':{'enum':['asset','design','design_input','attachment']},'version_id':string,
               'max_edge':{'type':'integer','minimum':1,'maximum':8192}},('project_id','kind','version_id')),
@@ -1921,7 +1911,7 @@ def tools(*,plugin_mode=False):
             pane=row['name'].removeprefix('plugin_settings_')
             row['_meta']={'ui':{'visibility':['app']}}
             row['title']={'api':'连接、加密密钥与 3D 服务','memory':'工作记忆','aesthetics':'审美库','storage':'本地资料与更新','workflows':'工作流库'}[pane]
-        if row['name'] in ('plugin_api_preferences','plugin_settings_open','plugin_settings_reset_desktop','plugin_settings_connection'):row['_meta']={'ui':{'visibility':['app']}}
+        if row['name'] in ('plugin_api_preferences','plugin_settings_open','plugin_settings_connection'):row['_meta']={'ui':{'visibility':['app']}}
         if row['name'] in ('plugin_settings_read','plugin_settings_update'):
             row['_meta']={'ui':{'visibility':['app']}}
             row['outputSchema']={'type':'object','properties':{'values':{'type':'object'}},'required':['values']}
@@ -1958,8 +1948,6 @@ def run(data_root=None,*,plugin_mode=False):
         from api_plugin import initialize
         from configured_mcp import _app
         app=_app(bridge);app._plugin_live=True;initialize(app)
-        from plugin_desktop import ensure
-        ensure(bridge.data_root)
     from process_lifetime import Lifetime
     # The API plugin belongs to its MCP host, independently of desktop windows.
     lifetime=Lifetime(bridge.data_root,'api-plugin-mcp' if plugin_mode else 'production-mcp')

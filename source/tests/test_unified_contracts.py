@@ -106,8 +106,8 @@ class ApiControlSeparationTests(unittest.TestCase):
                 bridge.plugin_configure(True)
                 bridge.plugin_settings_update({'use_internal_api':False})
                 self.assertTrue(bridge.plugin_status()['enabled']);self.assertFalse(bridge.plugin_status()['use_internal_api'])
-                from plugin_desktop import enabled,geometry
-                self.assertTrue(enabled(Path(folder).resolve()));self.assertEqual(geometry(-20,30),'-20+30')
+                from plugin_desktop import enabled
+                self.assertTrue(enabled(Path(folder).resolve()))
                 with patch('api_settings.load_api_settings',side_effect=AssertionError('must not load credentials')),patch('configured_mcp.start') as start:
                     result=bridge.plugin_create(requirement='duck',request_id='off')
                 self.assertEqual(result['status'],'host_workflow_ready');self.assertFalse(result['dispatched']);start.assert_not_called()

@@ -1,4 +1,4 @@
-import {mountMascot} from './plugin-mascot.js';
+import {mountReferenceDrop} from './plugin-drop.js';
 import {mountAesthetics} from './plugin-aesthetics.js';
 import {mountModelService} from './plugin-model-service.js';
 import {mountWorkflows} from './plugin-workflows.js';
@@ -19,7 +19,6 @@ async function call(name,args={}){
  else if(name==='plugin_settings_update')route='api/plugin/settings';
  else if(name==='plugin_use_internal_api')route='api/plugin/internal-api';
  else if(name==='plugin_configure')route='api/plugin';
- else if(name==='plugin_desktop')route='api/plugin/desktop';
  else if(name==='plugin_storage')route='api/plugin/storage';
  else if(name==='plugin_update')route='api/plugin/update';
  else if(name==='plugin_memory')route='api/plugin/memory';
@@ -88,7 +87,7 @@ function settingsTab(name){
 
 const aesthetics=mountAesthetics({$,call,run,isBusy:()=>busy,element,local,inlineConfirm});
 const workflows=mountWorkflows({$,call,run,element,local});
-mountMascot({$,run,local,openLibrary:()=>settingsTab('aesthetics')});
+mountReferenceDrop({$,run,local,openLibrary:()=>settingsTab('aesthetics')});
 const modelService=mountModelService({$,run,element,local,call});
 for(const b of document.querySelectorAll('[data-settings-tab]'))b.onclick=()=>settingsTab(b.dataset.settingsTab);
 window.addEventListener('hashchange',()=>settingsTab(location.hash.slice(1)));
@@ -311,12 +310,11 @@ async function loadDesktop(){
  };
  const fields=Object.entries(settings.schema.properties);
  $('general-controls').replaceChildren(...fields.filter(([k])=>['enabled','use_internal_api','api_image_stream'].includes(k)).map(makeControl));
- $('desktop-controls').replaceChildren(...fields.filter(([k])=>k.startsWith('desktop_')&&(!embedded||!['desktop_visible','desktop_size','desktop_opacity','desktop_topmost','desktop_locked'].includes(k))).map(makeControl));
+ $('desktop-controls').replaceChildren(...fields.filter(([k])=>k.startsWith('desktop_')).map(makeControl));
  message(settings.values.enabled?'映造已开启 · 内部 API '+(settings.values.use_internal_api?'已允许':'已关闭'):'映造已关闭 · 工作记忆和本地资料仍可查看');
 }
 async function loadStorage(){const [info,state]=await Promise.all([call('plugin_storage'),call('plugin_status')]);$('update-status').textContent='当前运行版本：'+(state.runtime_version||'未返回');storageLoaded=true;$('local-storage-paths').textContent=info.policy+'\n数据目录：'+info.root+'\n记忆：'+info.memory+'\n可读索引：'+info.memory_index+'\n包体审美案例：'+info.bundled_cases+' 条';}
 $('desktop-refresh').onclick=()=>run(loadDesktop);
-$('desktop-reset').onclick=()=>run(async()=>{await call('plugin_desktop',{action:'reset_position'});$('desktop-feedback').textContent='丫鸭将回到主屏右下角。';await loadDesktop();});
 for(const button of document.querySelectorAll('[data-local-folder]'))button.onclick=()=>run(async()=>{await call('plugin_storage',{section:button.dataset.localFolder});});
 for(const [id,action]of [['update-check','check'],['update-install','install'],['update-rollback','rollback']])$(id).onclick=()=>run(async()=>{const result=await call('plugin_update',{action});$('update-status').textContent=result.message||JSON.stringify(result);});
 

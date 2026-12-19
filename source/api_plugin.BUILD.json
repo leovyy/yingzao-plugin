@@ -1,15 +1,15 @@
 {
   "schema": 1,
-  "html_sha256": "e715515ddb35884ceb9960b73cca06254d3de666481ec999fd93c6fee39519d0",
+  "html_sha256": "57fefbebd16f409f298e03b579cfac460e9dab41e88ba13dd79117ef35e58977",
   "source_sha256": {
-    "plugin-entry.js": "eac003fc71104f5ab4be6dd8d6f227173e0755e14617e66b26efad79221cfa13",
-    "plugin-mascot.js": "385d6f8d8cea8619cf57e062ab491913696c91c6aa2d258ffb18b2ddb87d353e",
+    "plugin-entry.js": "6861dd471ca5bbd536b2dba2316327997a804f92fbe3cf54b98f3cb52c5952bf",
+    "plugin-drop.js": "f5fa47de8c1bf21d2e8265c98dbc823b5482ddfc1c41c959d6431c9be0d3b1a7",
     "plugin-aesthetics.js": "765e68e6979337157aab2e57849b41abe68cf160457295ca56200ea571e52e15",
     "plugin-model-service.js": "526d599abb687da9bfc8b2aa92e9dbf5182c8b84becb7e8f3c31c510badde9b3",
     "settings-crypto.js": "90da6226cc7864de3db5c610c684b39117ce3a9fc05dcfeee7336a7f7a782534",
     "plugin-workflows.js": "5dbd9e0784b5efe18dd132353c55e9a2c86464cad61d8ec452470c7b4aad68b9",
-    "plugin-template.html": "61887300af770ac4d83f3d38e641301fb466afa285a7ebebce59e685ddf76a0a",
-    "build-plugin.mjs": "8ae8048d517c94ea5d0996c8f684bc57b7e1dbd7027c9d0dacabe13427594ec4"
+    "plugin-template.html": "496bea97736271b6e394e695e1773915b73afd0e1a2a869290208b5372ee0256",
+    "build-plugin.mjs": "1b7645c9c011f424256d87437e6fc07595b0368f3a8e70a563e7bc8c57890316"
   },
   "runtime_network_dependencies": []
 }

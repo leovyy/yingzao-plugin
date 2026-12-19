@@ -41,6 +41,11 @@ class WorkbenchServer:
             protocol_version='HTTP/1.1'
             def log_message(self,*args):pass
             def setup(self):super().setup();self.connection.settimeout(12)
+            def handle_one_request(self):
+                try:super().handle_one_request()
+                except (ConnectionAbortedError,ConnectionResetError,BrokenPipeError):
+                    # 标签页关闭可打断 keep-alive 的下一次读取。只关闭连接，绝不重放已处理的请求。
+                    self.close_connection=True
             def _headers(self,code,mime,length=None,download=None):
                 self.send_response(code);self.send_header('Content-Type',mime);self.send_header('Cache-Control','no-store');self.send_header('Referrer-Policy','no-referrer');self.send_header('X-Content-Type-Options','nosniff')
                 script_policy="'self'";style_policy="'self'"
@@ -82,11 +87,12 @@ class WorkbenchServer:
                 try:
                     route=self.route()
                     if route=='api/plugin/identity':return self.reply(200,dict(runtime_version=__import__('runtime_identity').VERSION,runtime_protocol=__import__('runtime_identity').PROTOCOL,instance_id=app.id,mode='api_plugin' if app.plugin_mode else 'application',frontend_seen=app.frontend_seen(),visible_projects=app.visible_projects()))
+                    # 同源界面只读明确登记的图像，禁止把整个素材目录映射成路由。
+                    art_files=('first-flight.png', 'prima.png', 'dream.png', 'tide.png', 'archive.png', 'argent.png', 'sigil.png', 'theatre.png', 'bench.png', 'editkeys.png')
                     if app.plugin_mode:
-                        allowed={'','workbench.html','plugin.html','plugin-workbench.js','animation-workbench.js','plugin-workbench.css','workbench-shell.css','api/plugin/mascot','api/plugin/icon','api/plugin','api/plugin/settings','api/plugin/state','api/plugin/project-update','api/plugin/workflows','workflow-graph.js','composition-canvas.js','manual-canvas.js','api/model-settings','api/model-service-settings'}
-                        # 画廊只使用工作台的同源静态资源与已登记图片。
-                        # 只允许随发行包审阅的四张主视觉，不开放静态目录浏览。
-                        allowed.update(('genesis-gallery.js','genesis-gallery.css','first-flight.png','fold.png','orbit.png','star.png'))
+                        allowed={'','workbench.html','plugin.html','plugin-workbench.js','animation-workbench.js','plugin-workbench.css','workbench-shell.css','api/plugin/icon','api/plugin','api/plugin/settings','api/plugin/state','api/plugin/project-update','api/plugin/workflows','composition-canvas.js','manual-canvas.js','api/model-settings','api/model-service-settings'}
+                        # 画廊与对象关系页只使用工作台的同源静态资源与已登记图片。
+                        allowed.update(('genesis-gallery.js','genesis-gallery.css','studio-layers.js','studio-layers.css','studio-scene.js','studio-scene.css','studio-cinema.js','studio-cinema.css',*art_files))
                         if route not in allowed and not route.startswith(('api/project-image/','api/file/','api/plugin/artifact/','api/plugin/layout/','api/plugin/animation/','api/plugin/aesthetic-image/','api/plugin/manual-canvas/','api/plugin/prompt/')):
                             return self.reply(404,dict(error='API 插件不提供应用内聊天、宿主绑定或连接向导。'))
                     if route.startswith('api/plugin/manual-canvas/'):
@@ -106,11 +112,7 @@ class WorkbenchServer:
                         return self.send_file(media(app.core,*pieces))
                     if route=='api/plugin/icon':
                         return self.send_file(Path(__file__).with_name('plugin_assets')/'yingzao.ico')
-                    if route in ('first-flight.png','fold.png','orbit.png','star.png'):return self.send_file(app.assets/route)
-                    if route=='api/plugin/mascot':
-                        path=Path(__file__).with_name('plugin_assets')/'yaya-robot.png'
-                        if not path.is_file():return self.reply(404,dict(error='新形象尚未保存。'))
-                        data=path.read_bytes();self._headers(200,'image/png',len(data));self.wfile.write(data);return
+                    if route in art_files:return self.send_file(app.assets/route)
                     if route=='api/plugin/settings':
                         from plugin_surface import settings_read
                         return self.reply(200,settings_read(app.core))
@@ -172,7 +174,7 @@ class WorkbenchServer:
                     if route=='' and app.plugin_mode:
                         self.plugin_page=True
                         return self.send_file(Path(__file__).with_name('api_plugin.html'))
-                    if route in ('plugin-workbench.js','animation-workbench.js','workflow-graph.js','composition-canvas.js','manual-canvas.js','plugin-workbench.css','workbench-shell.css','genesis-gallery.js','genesis-gallery.css'):return self.send_file(app.assets/route)
+                    if route in ('plugin-workbench.js','animation-workbench.js','composition-canvas.js','manual-canvas.js','plugin-workbench.css','workbench-shell.css','genesis-gallery.js','genesis-gallery.css','studio-layers.js','studio-layers.css','studio-scene.js','studio-scene.css','studio-cinema.js','studio-cinema.css'):return self.send_file(app.assets/route)
                     if route=='api/state':return self.reply(200,app.snapshot()[1])
                     if route=='api/plugin':
                         from api_plugin import status
@@ -241,8 +243,12 @@ class WorkbenchServer:
                 try:
                     route=self.route(write=True)
                     if app.plugin_mode:
-                        allowed={'api/plugin/genesis','api/plugin/desktop','api/plugin/storage','api/plugin/update','api/plugin/settings','api/plugin/internal-api','api/plugin','api/plugin/memory','api/plugin/aesthetics','api/plugin/aesthetics/upload','api/plugin/pause','api/plugin/concurrency','api/model-settings','api/model-settings/catalog','api/model-settings/check','api/model-service-settings','api/model-service-settings/check','api/plugin/presence','api/plugin/open-folder'}
+                        allowed={'api/plugin/director','api/plugin/genesis','api/plugin/storage','api/plugin/update','api/plugin/settings','api/plugin/internal-api','api/plugin','api/plugin/memory','api/plugin/aesthetics','api/plugin/aesthetics/upload','api/plugin/pause','api/plugin/concurrency','api/model-settings','api/model-settings/catalog','api/model-settings/check','api/model-service-settings','api/model-service-settings/check','api/plugin/presence','api/plugin/open-folder'}
                         if route not in allowed and route != 'api/plugin/image-visible' and not route.startswith('api/plugin/manual-canvas/'):return self.reply(404,dict(error='该操作不属于 API 插件；需求与修改请在宿主 Agent 中描述。'))
+                    if route=='api/plugin/director':
+                        # 沿用工作台的令牌、来源和启用状态，禁止网页直接指定文件、后端或回图。
+                        from studio_director import dispatch
+                        return self.reply(200,dispatch(app.core,self.body()) if app.plugin_mode else dict(disabled=True))
                     if route=='api/plugin/genesis':
                         # 复用本机工作台的来源与令牌校验，不接受外部文件路径和派发参数。
                         from api_plugin import status as plugin_status
@@ -286,9 +292,6 @@ class WorkbenchServer:
                                 return self.reply(200,export(app.core.store,*parts[:2],revision,data))
                             return self.reply(200,import_image(app.core.store,*parts[:2],data))
                         raise ValueError('合成画布路径无效。')
-                    if route=='api/plugin/desktop':
-                        from desktop_settings import operate
-                        return self.reply(200,operate(app.core,**self.body()))
                     if route=='api/plugin/storage':
                         from local_library import overview,open_local,memory_view
                         value=self.body()
@@ -596,7 +599,8 @@ class WorkbenchServer:
                     if route=='api/presence':app.core.presence(value['client_id']);return self.reply(200,dict(connected=True))
                     return self.reply(404,dict(error='此操作不存在。'))
                 except PermissionError as exc:return self.reply(403,dict(error=str(exc)))
-                except (BrokenPipeError,ConnectionResetError):return
+                # 已发回响应时刷新工作台可能关闭浏览器连接（Windows 10053），不可再向同一套接字补发错误。
+                except (BrokenPipeError,ConnectionResetError,ConnectionAbortedError):return
                 except (OSError,ValueError,KeyError,TypeError) as exc:return self.reply(400,dict(error=str(exc)))
                 except Exception:return self.reply(500,dict(error='操作未完成，请检查任务状态；不会自动重发生图。'))
         self.server=LoopbackHTTPServer(('127.0.0.1',self.port),Handler);self.server.daemon_threads=True

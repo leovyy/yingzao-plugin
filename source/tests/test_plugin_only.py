@@ -34,4 +34,4 @@ class PluginOnlyTests(unittest.TestCase):
 
     def test_launcher_rejects_retired_desktop_and_mascot_modes(self):
         from launcher import main
-        for args in ([],['--detach'],['--plugin-mascot','x'],['--production-mcp']):self.assertEqual(main(args),2)
+        for args in ([],['--api-plugin-desktop','x'],['--detach'],['--plugin-mascot','x'],['--production-mcp']):self.assertEqual(main(args),2)

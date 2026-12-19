@@ -32,7 +32,7 @@ class NativeSecureSettingsTests(unittest.TestCase):
         saved=(self.root/'api-settings.json').read_bytes()
         with self.assertRaises(ValueError):self.bridge.plugin_settings_connection(action='save',revision=result['revision'],values={'OPENAI_API_KEY':'plaintext-forbidden'})
         self.assertEqual(saved,(self.root/'api-settings.json').read_bytes())
-        self.bridge.plugin_settings_update({'api_image_model':'replacement','desktop_size':220})
+        self.bridge.plugin_settings_update({'api_image_model':'replacement','desktop_analysis_concurrency':4})
         self.assertEqual(load_api_settings(self.root/'api-settings.json')['OPENAI_API_KEY'],'fixture-private-native-key')
     def test_native_model_service_is_available_without_borrowing_image_keys(self):
         from model_service_settings import private_settings
@@ -46,14 +46,14 @@ class NativeSecureSettingsTests(unittest.TestCase):
         self.assertEqual(private_settings(self.root)['api_key'],'fixture-separate-3d-key')
     def test_invalid_batch_does_not_partially_change_other_controls(self):
         before=self.bridge.plugin_settings_read()['values']
-        for update in ({'desktop_size':230,'api_base':'file:///forbidden'}, {'desktop_size':230,'model_texture':'512'}, {'api_relay':1}, {'desktop_size':230,'api_image_model':'bad\nmodel'}):
+        for update in ({'desktop_analysis_concurrency':6,'api_base':'file:///forbidden'}, {'desktop_analysis_concurrency':6,'model_texture':'512'}, {'api_relay':1}, {'desktop_analysis_concurrency':6,'api_image_model':'bad\nmodel'}):
             with self.assertRaises(ValueError):self.bridge.plugin_settings_update(update)
             self.assertEqual(self.bridge.plugin_settings_read()['values'],before)
     def test_host_settings_cover_all_features_and_exclude_aesthetic_navigation(self):
         result=self.bridge.plugin_settings_read();catalog={t['name']:t for t in tools(plugin_mode=True)}
         actions=[r['tool'] for g in result['layout'] for r in g['items'] if r['kind']=='tool']
         self.assertEqual(len(actions),len(set(actions)))
-        self.assertEqual(set(actions),{'plugin_settings_open','plugin_settings_reset_desktop'})
+        self.assertEqual(set(actions),{'plugin_settings_open'})
         self.assertEqual(catalog['plugin_settings_connection']['_meta']['ui']['visibility'],['app'])
         self.assertNotIn('openai/ui',catalog['plugin_open'].get('_meta',{}))
         self.assertTrue({'api_image_model','api_assistant_protocol','model_geometry','model_texture','desktop_analysis_concurrency'}<=result['values'].keys())

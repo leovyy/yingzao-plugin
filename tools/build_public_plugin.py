@@ -100,6 +100,16 @@ def build(root,data,out,compiled,blender_python):
  for p in (source/'third_party').rglob('*'):
   if p.is_file() and (p.suffix.lower() in ('.txt','.md','.json') or p.name.upper() in ('LICENSE','COPYING','NOTICE')):
    dest=legal/p.relative_to(source/'third_party');dest.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(p,dest)
+ # 本地画布仅随包携带已审核的前景与点选模型，缺失或不符时停止构建。
+ sys.path.insert(0,str(source))
+ from efficient_sam import MODEL_SHA256
+ from cutout_engine import SHA256 as fg_hash
+ checks={'efficient_sam/'+name:sha for name,sha in MODEL_SHA256.items()}
+ checks['rembg/u2netp.onnx']=fg_hash
+ for rel,sha in checks.items():
+  weight=source/'third_party'/rel
+  if hashlib.sha256(weight.read_bytes()).hexdigest()!=sha:raise ValueError('Object model mismatch: '+rel)
+  shutil.copy2(weight,legal/rel)
  # This adapter is explicitly GPL source-available; other application code is native/PYZ.
  if png_binary:shutil.copy2(png_binary,legal/'oxipng'/'oxipng.exe')
  (runtime/'_internal/PNG_OPTIMIZER.json').write_text(json.dumps(dict(mode='locked-oxipng' if png_binary else 'opencv-libpng-filter-search',opencv_version=cv2.__version__,binary_sha256=png_lock['binary_sha256'] if png_lock else None),indent=2),encoding='utf-8')

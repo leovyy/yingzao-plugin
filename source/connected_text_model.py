@@ -20,15 +20,21 @@ RPC_STAGES = {
 }
 
 
+class WorkspaceRoutingTimeout(ProviderError):
+    """只标记登录前的路由发现超时。权限、登录拒绝与模型错误均不可自动恢复。"""
+
+
 def rpc_failure(method,error,sent):
     # Upstream messages can contain prompts, credentials, or local paths.
     # Classify them locally and save only a known stage and a generic reason.
     message=str(error.get('message','')).lower()
+    failure=ProviderError
     if any(token in message for token in ('not logged in','unauthorized','authentication required','login required')):
         reason='请在 Codex 中重新登录。'
     elif 'provider' in message and ('switch' in message or 'mismatch' in message):
         reason='当前服务配置与连接不一致，请在映造中重新连接模型。'
     elif 'workspace routing discovery timed out' in message:
+        if method=='account/read' and not sent:failure=WorkspaceRoutingTimeout
         reason='Codex 工作区网络路由发现超时，请检查本机网络或代理。'
     elif any(token in message for token in ('permission denied','access is denied','sandbox')):
         reason='连接权限受限，请检查 Codex 的运行权限。'
@@ -37,7 +43,7 @@ def rpc_failure(method,error,sent):
     else:
         reason='请检查 Codex 连接后再试。' if not sent else '结果尚未确认，请先核对。'
     stage=RPC_STAGES.get(method,'连接模型')
-    return ProviderError(f'{stage}时请求被拒绝。{reason}',code='codex_capability_unsupported' if error.get('code')==-32601 and not sent else 'codex_rpc_rejected',
+    return failure(f'{stage}时请求被拒绝。{reason}',code='codex_capability_unsupported' if error.get('code')==-32601 and not sent else 'codex_rpc_rejected',
                          stage=method,outcome='unknown' if sent else 'not_sent')
 
 
@@ -80,9 +86,13 @@ def executable():
 
 
 class Client:
-    def __init__(self,root,*,use_https=False,agent=None,reference_analysis=False):
+    def __init__(self,root,*,use_https=False,agent=None,reference_analysis=False,studio_image=False):
         from execution_policy import require_connected_model
-        if not reference_analysis:require_connected_model()
+        # 编辑器只能使用隔离的宿主图像通道，保持通用聊天与外部 API 关闭。
+        if studio_image and (agent is not None or use_https or reference_analysis or os.getenv('YINGZAO_EMBEDDED_HOST')):
+            raise ValueError('当前环境无法启动局部重绘。')
+        self.studio_image=studio_image
+        if not reference_analysis and not studio_image:require_connected_model()
         if reference_analysis and (agent is not None or use_https):raise ValueError('参考提炼只使用当前 Codex 的只读图像输入通道。')
         self.reference_analysis=reference_analysis
         self.agent=agent
@@ -92,6 +102,9 @@ class Client:
         args=[exe,'app-server']
         # These overrides apply only to this process, never the user's settings.
         disabled=('computer_use',) if agent else ('apps','shell_tool','unified_exec','browser_use','computer_use','view_image','code_mode','code_mode_host','multi_agent','skill_search')
+        if studio_image:
+            # 新宿主通过 Code Mode 暴露内置生图。沿用用户原有的宿主配置，保持 shell、MCP 和其他插件关闭。
+            disabled=tuple(k for k in disabled if k not in ('code_mode','code_mode_host'))
         if os.environ.get('YINGZAO_EMBEDDED_HOST')=='mozhou':disabled=()
         for key in disabled:
             args+=['-c','features.'+key+'=false']
@@ -106,7 +119,7 @@ class Client:
                 '-c', f'model_providers.{HTTP_PROVIDER}.supports_websockets=false',
             ]
         env=None
-        if reference_analysis and os.environ.get('YINGZAO_EMBEDDED_HOST')!='mozhou':
+        if (reference_analysis or studio_image) and os.environ.get('YINGZAO_EMBEDDED_HOST')!='mozhou':
             from local_http_proxy import reference_model_environment
             env=reference_model_environment()
         self.process=subprocess.Popen(args,cwd=cwd,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,env=env,
@@ -174,9 +187,14 @@ class Client:
             return row['result']
 
     def models(self):
-        if self.reference_analysis and hasattr(self,'_reference_models'):return self._reference_models
+        if (self.reference_analysis or self.studio_image) and hasattr(self,'_reference_models'):return self._reference_models
         account=self.rpc('account/read',{'refreshToken':False})
         if not account.get('account'):raise ProviderError('请先在 Codex 中登录，原图保留等待。',code='codex_login_required',outcome='not_sent')
+        if self.studio_image:
+            # 看图是模型输入能力，生图是服务端工具能力。缺少后者时不领取任何选区票据。
+            capabilities=self.rpc('modelProvider/capabilities/read',{})
+            if capabilities.get('imageGeneration') is not True:
+                raise ProviderError('本机 Codex 当前未提供生图，请检查宿主配置。',code='image_unsupported',outcome='not_sent')
         rows=self.rpc('model/list',{'limit':100}).get('data',[])
         result={'models':[r['model'] for r in rows if r.get('model')],
                 'vision_models':[r['model'] for r in rows if r.get('model') and 'image' in (r.get('inputModalities') or [])],
@@ -185,10 +203,11 @@ class Client:
                     if r.get('model') and isinstance(r.get('supportedReasoningEfforts'),list)},
                 'vision_capabilities_known':{r['model']:isinstance(r.get('inputModalities'),list) for r in rows if r.get('model')},
                 'default_model':self.config.get('model') or next((r['model'] for r in rows if r.get('isDefault') and r.get('model')),None)}
-        if self.reference_analysis:self._reference_models=result
+        if self.reference_analysis or self.studio_image:self._reference_models=result
         return result
 
     def generate(self,model,payload,*,image=None,on_retry=None):
+        if getattr(self,'studio_image',False):raise ValueError('局部重绘不接受通用对话。')
         available=self.models()
         if model not in available['models']:raise ProviderError('所选模型当前不可用，请在映造中重新选择；未替换成其他模型。',outcome='not_sent')
         if image is not None and model not in available['vision_models']:

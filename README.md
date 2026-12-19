@@ -1,4 +1,11 @@
-# 映造 · 创世纪 0.8.0
+# 映造 · 创世纪 0.8.1
+
+## 0.8.1 · 视觉导演与对象编辑
+
+- 工作台在画面上显示对象之间的空间、光影和叙事关系，可点选查看依据。
+- 支持局部重绘和两处联动预览。对推测相关的第二处，先选范围再提交。原作独立保存。
+- 导演可以建议保留原作、局部调整或另开构图。全幅灵感可独立重开，保留局部文字草稿。存下灵感不会自动生图。
+- 可按项目选择值得延续的视觉关系，原文直出保持输入内容。移除旧桌面形象及旧版工作流界面。
 
 映造是面向 Codex 的视觉创作插件。在对话里描述场景，在工作台浏览候选构图、比较细节和记录取舍。
 
@@ -18,7 +25,7 @@ codex plugin marketplace upgrade yingzao-plugin
 codex plugin add yingzao@yingzao-plugin
 ```
 
-重新加载插件后，检查运行时版本是否为 **0.8.0**。保留原来的本地数据目录。创世纪使用独立签名清单和公钥，旧插件读取的更新清单仍指向 0.7.42。
+重新加载插件后，检查运行时版本是否为 **0.8.1**。保留原来的本地数据目录。创世纪使用独立签名清单和公钥，旧插件读取的更新清单仍指向 0.7.42。
 
 ## 灵感场
 
@@ -50,6 +57,12 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-build.lock.txt
 .\.venv\Scripts\python.exe -B -X utf8 tools/check.py
 node --test source/production_panel_frontend/*.test.mjs
+```
+
+官方 Windows 包内含已核对指纹的 EfficientSAM 和 U²-Net 模型。社区构建前，先在仓库根目录用以下命令从本版官方 ZIP 提取所需的三个模型。脚本只读取列出的模型文件，按仓库内记录逐个核对 SHA-256，不下载任何内容。
+
+```powershell
+.\.venv\Scripts\python.exe tools/import_object_models.py .\yingzao-plugin-0.8.1-windows-x64.zip
 ```
 
 构建还需 MSVC C++ 工具和 Blender 5.3 自带的 Python 3.13。使用全新的输出目录。

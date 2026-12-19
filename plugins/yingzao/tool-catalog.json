@@ -208,23 +208,6 @@
       "title": "工作流库"
     },
     {
-      "name": "plugin_settings_reset_desktop",
-      "description": "找回丫鸭 · 重置位置",
-      "inputSchema": {
-        "type": "object",
-        "properties": {},
-        "required": [],
-        "additionalProperties": false
-      },
-      "_meta": {
-        "ui": {
-          "visibility": [
-            "app"
-          ]
-        }
-      }
-    },
-    {
       "name": "plugin_api_preferences",
       "description": "非密钥服务配置；密钥只在本机设置页输入，不自动调用模型。",
       "inputSchema": {
@@ -264,7 +247,7 @@
     },
     {
       "name": "plugin_settings_update",
-      "description": "保存启用、内部 API 权限、自动分析与丫鸭设置，不接收密钥。",
+      "description": "保存启用、内部 API 权限、自动分析设置，不接收密钥。",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -287,31 +270,6 @@
                 "minimum": 0,
                 "maximum": 64,
                 "description": "所有项目共用。0 按本机资源自动计算，1–64 手动设置。达到上限的节点等待名额，各作品准备齐备后可独立入队。"
-              },
-              "desktop_visible": {
-                "type": "boolean",
-                "title": "显示桌面丫鸭",
-                "description": "隐藏时保留位置；启用映造后生效。"
-              },
-              "desktop_size": {
-                "type": "integer",
-                "title": "丫鸭大小（px）",
-                "minimum": 96,
-                "maximum": 320
-              },
-              "desktop_opacity": {
-                "type": "integer",
-                "title": "丫鸭不透明度（%）",
-                "minimum": 30,
-                "maximum": 100
-              },
-              "desktop_topmost": {
-                "type": "boolean",
-                "title": "保持置顶"
-              },
-              "desktop_locked": {
-                "type": "boolean",
-                "title": "锁定丫鸭位置"
               },
               "desktop_feed_enabled": {
                 "type": "boolean",
@@ -605,30 +563,6 @@
           "project_id",
           "pack_id"
         ],
-        "additionalProperties": false
-      }
-    },
-    {
-      "name": "plugin_desktop",
-      "description": "丫鸭本地桌面设置，实时调整显示、大小、透明度、位置锁定与喂图；不调用模型。",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "action": {
-            "enum": [
-              "read",
-              "update",
-              "reset_position"
-            ]
-          },
-          "values": {
-            "type": "object"
-          },
-          "expected_revision": {
-            "type": "integer"
-          }
-        },
-        "required": [],
         "additionalProperties": false
       }
     },
@@ -1268,6 +1202,138 @@
               "observation": {
                 "type": "string"
               },
+              "regions": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  },
+                  "minItems": 4,
+                  "maxItems": 4
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "fine": {
+                "type": "boolean"
+              },
+              "matte_floor": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 96
+              },
+              "focal_box": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                },
+                "minItems": 4,
+                "maxItems": 4
+              },
+              "subject": {
+                "type": "string"
+              },
+              "scope": {
+                "type": "string",
+                "enum": [
+                  "whole",
+                  "part"
+                ]
+              },
+              "points": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  },
+                  "minItems": 3,
+                  "maxItems": 3
+                },
+                "maxItems": 6
+              },
+              "strokes": {
+                "type": "array",
+                "maxItems": 96,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "path": {
+                      "type": "array",
+                      "items": {
+                        "type": "array",
+                        "items": {
+                          "type": "integer"
+                        },
+                        "minItems": 2,
+                        "maxItems": 2
+                      }
+                    },
+                    "radius": {
+                      "type": "number"
+                    },
+                    "keep": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "path",
+                    "radius",
+                    "keep"
+                  ]
+                }
+              },
+              "layers": {
+                "type": "array",
+                "maxItems": 24,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "source": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "x": {
+                      "type": "number"
+                    },
+                    "y": {
+                      "type": "number"
+                    },
+                    "angle": {
+                      "type": "number"
+                    },
+                    "scale": {
+                      "type": "number"
+                    },
+                    "opacity": {
+                      "type": "number"
+                    },
+                    "visible": {
+                      "type": "boolean"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    },
+                    "flip": {
+                      "type": "boolean"
+                    },
+                    "color": {
+                      "type": "string"
+                    },
+                    "tint": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "source"
+                  ]
+                }
+              },
               "verdict": {
                 "type": "string",
                 "enum": [
@@ -1416,6 +1482,25 @@
                 },
                 "maxItems": 64
               },
+              "shape": {
+                "type": "string",
+                "enum": [
+                  "rect",
+                  "radial"
+                ]
+              },
+              "blend": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "tint"
+                ]
+              },
+              "strength": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100
+              },
               "feather": {
                 "type": "integer",
                 "minimum": 0,
@@ -1457,11 +1542,14 @@
                   "compare",
                   "cut",
                   "detail",
+                  "directions",
                   "export",
                   "focus",
                   "forget",
+                  "grade",
                   "handoff",
                   "inspect",
+                  "isolate",
                   "letter",
                   "lineup",
                   "next",
@@ -1475,12 +1563,15 @@
                   "recall",
                   "receive",
                   "record",
+                  "redraw",
                   "remember",
                   "retype",
                   "screening",
                   "select",
+                  "separate",
                   "shelve",
                   "spark",
+                  "stack",
                   "stage",
                   "taste",
                   "unfocus",
@@ -1508,7 +1599,7 @@
               }
             },
             "additionalProperties": false,
-            "description": "直接生图可用宿主原生工具，不要求计划、联网、精修或登记。studio.op=propose 可只给 requirement，默认逐字保留。taste 可按 attribute 查项目审美和相关案例，按保留、避开、探索分开，不自动采用。remember 可带 intent=keep/avoid/explore 和原像素 box，value 只描述这一处；经选取后 assist 可用 choices 带入，禁止将历史意见视为本次硬约束。inspect 查看项目来源和版本。lineup 用 versions 保存有序系列对照，不改变当前稿。写入带 request_id 与 expected_revision。focus 用 base、attribute 和原像素 box 标记可跨稿对照的同名细节，unfocus 移除该稿标记。仅供看图。recall 查已固定的项目参考。capture 附回图预览。实际看图后可 observe 附 sights，每项为 name、原图 box、reason。同名自动对照。burst 用 ideas 记录任意创意，每项有 title、direction，可附 parents（版本或已有创意编号）。pick 用 idea 和 chosen 记录意向。stage 在 assist 下采用 idea 方向；direct 只绑定分支与显式 references，逐字传入本次 requirement，不追加旧构思或参考规则。revision_of 表示本次修改所参考的版本。arrange 用 positions 存画布坐标。inspect 的 spark 是画布选择的发散起点，不授权派发。继续探索时可将其 id 传给 burst 的 spark，未指定 parents 的方向继承起点。record 以 source 登记项目图片，apply 以 base 和 box 或 mask 局部换色或合成，可用 protect 保护矩形列表及 feather 向内羽化，preview 按 box 选区和 size 上限看图，letter 以 box/font/px/rgb/value 新建单行字层，retype 仅改 value。select 切换版本，compare 比较，remember/recall/forget 管理项目选择，export 另存 PNG。不发模型，不自动带入私有素材，不代替受管任务的对账、授权和验收。可选宿主联调。open 以 request_id 和外层 requirement 建独立项目。stage 带 label 和 tool，返回文字生图参数，不调用工具。宿主自行生成后，按 stage 的 request_id 用 receive 传原图，offset 为原始字节偏移，data 为每段独立 Base64，sha256 是整份原件的哈希，final 标记末段。arrival 查进度。capture 用 ticket 和 sha256 登记为候选。observe 按 preview 的 base、box、size 和 preview_sha256 记录实际看图后的 finding 和 next_step。stage 在 assist 模式可以指定该 base 与 preview_sha256 借用最新一条对应建议。next 查各分支看图、修正及待核对事项。world 按同名 sights 读取本项目视觉记忆。stage 可选 borrow 数组，逐项给 base、observation、name，按序在 references 后借用明确指定的图像区域。direct 也可携带 base、observation、preview_sha256 做迭代对账，不拼入任何文字。可选导演操作 screening 查看候选和探索线索。audition 按 versions 和单幅 size 并排试映，可用 attribute 复查同名细节。cut 用 base 和 observation 绑定看图证据，写 composition、reason、可选 discovery 和 verdict（keep 推荐、explore 再试、pass_over 暂放），可附 ideas 自由延伸。shelve 用 ticket、reason 搁置未回图的草案，不撤销外部请求。不会替人定稿。pin 用 base、box、attribute、value、exclude 保存本项目参考区，detail 以 choice 看区域，unpin 撤回。stage 在 assist 模式显式按顺序给 references（区域编号）。特殊工具可用 adapter 映射参数。有区域或自定义映射的草案需核对送出内容与权限，handoff 带 ticket、tool、sha256 和新修订号，只取一次参数。observe 可附 checks，plan_fix 以 base 和 observation 查未通过项，不自动返工。capabilities 查能力。"
+            "description": "直接生图可用宿主原生工具，不要求计划、联网、精修或登记。studio.op=propose 可只给 requirement，默认逐字保留。taste 可按 attribute 查项目审美和相关案例，按保留、避开、探索分开，不自动采用。remember 可带 intent=keep/avoid/explore 和原像素 box，value 只描述这一处；经选取后 assist 可用 choices 带入，禁止将历史意见视为本次硬约束。inspect 查看项目来源和版本。lineup 用 versions 保存有序系列对照，不改变当前稿。写入带 request_id 与 expected_revision。focus 用 base、attribute 和原像素 box 标记可跨稿对照的同名细节，unfocus 移除该稿标记。仅供看图。recall 查已固定的项目参考。capture 附回图预览。实际看图后可 observe 附 sights，每项为 name、原图 box、reason。同名自动对照。burst 用 ideas 记录任意创意，每项有 title、direction，可附 parents（版本或已有创意编号）。pick 用 idea 和 chosen 记录意向。stage 在 assist 下采用 idea 方向；direct 只绑定分支与显式 references，逐字传入本次 requirement，不追加旧构思或参考规则。revision_of 表示本次修改所参考的版本。arrange 用 positions 存画布坐标。inspect 的 spark 是画布选择的发散起点，不授权派发。继续探索时可将其 id 传给 burst 的 spark，未指定 parents 的方向继承起点。record 以 source 登记项目图片，apply 以 base 和 box 或 mask 局部换色或合成，可用 protect 保护矩形列表及 feather 向内羽化，box 支持 shape=radial 椭圆渐变，rgb 支持 blend=tint 保留明暗，strength 为 1 到 100，preview 按 box 选区和 size 上限看图，letter 以 box/font/px/rgb/value 新建单行字层，retype 仅改 value。select 切换版本，compare 比较，remember/recall/forget 管理项目选择，export 另存 PNG。不发模型，不自动带入私有素材，不代替受管任务的对账、授权和验收。可选宿主联调。open 以 request_id 和外层 requirement 建独立项目。stage 带 label 和 tool，返回文字生图参数，不调用工具。宿主自行生成后，按 stage 的 request_id 用 receive 传原图，offset 为原始字节偏移，data 为每段独立 Base64，sha256 是整份原件的哈希，final 标记末段。arrival 查进度。capture 用 ticket 和 sha256 登记为候选。observe 按 preview 的 base、box、size 和 preview_sha256 记录实际看图后的 finding 和 next_step。stage 在 assist 模式可以指定该 base 与 preview_sha256 借用最新一条对应建议。next 查各分支看图、修正及待核对事项。world 按同名 sights 读取本项目视觉记忆。stage 可选 borrow 数组，逐项给 base、observation、name，按序在 references 后借用明确指定的图像区域。direct 也可携带 base、observation、preview_sha256 做迭代对账，不拼入任何文字。可选导演操作 screening 查看候选和探索线索。audition 按 versions 和单幅 size 并排试映，可用 attribute 复查同名细节。cut 用 base 和 observation 绑定看图证据，写 composition、reason、可选 discovery 和 verdict（keep 推荐、explore 再试、pass_over 暂放），可附 ideas 自由延伸。shelve 用 ticket、reason 搁置未回图的草案，不撤销外部请求。不会替人定稿。pin 用 base、box、attribute、value、exclude 保存本项目参考区，detail 以 choice 看区域，unpin 撤回。stage 在 assist 模式显式按顺序给 references（区域编号）。特殊工具可用 adapter 映射参数。有区域或自定义映射的草案需核对送出内容与权限，handoff 带 ticket、tool、sha256 和新修订号，只取一次参数。observe 可附 checks，plan_fix 以 base 和 observation 查未通过项，不自动返工。capabilities 查能力。directions 在本机识别主体并返回三个可预览调色方案，grade 用 choice 应用。isolate 预览主体，可选 scope=whole 整体或 part 局部，可带 box、前景和排除点 points=[[x,y,1或0]]、修边 strokes；separate 携同样参数和 mask 的 sha256 拆层。可用 target 选择本项目同尺寸补底版本。isolate 和 separate 同传 fine=true 时，指定 target 用同机位干净底片精抠，不传 target 则在轮廓内估算底色分离细丝。matte_floor 取 0 至 96。stack 用 base 的 layers 列表按底到顶重排，每项 source 为该稿图层 id 或项目版本 id，坐标 x/y 是原像素中心，scale 为百分比。redraw 在独立项目用 base、box 或 subject 图层 id、value 原意建局部重绘草案。可传 regions 两张原图矩形联动重绘，此时 box 必须是两框的最小外接框，只发该裁片，回图限制在两框的并集。inspect.redraws 查看待办，核对意图与参考后 handoff 单次领取，receive、capture 自动生成选区保护的独立候选，不主动派发。"
           },
           "use_library": {
             "type": "boolean",
@@ -1902,7 +1993,7 @@
     },
     {
       "name": "plugin_configure",
-      "description": "打开或关闭映造 API 插件。启用映造工作流、资产服务和桌面丫鸭；内部API另由独立开关控制。关闭不取消已接受任务，可用plugin_pause暂停。不会调用模型。",
+      "description": "打开或关闭映造 API 插件。启用映造工作流、资产服务；内部API另由独立开关控制。关闭不取消已接受任务，可用plugin_pause暂停。不会调用模型。",
       "inputSchema": {
         "type": "object",
         "properties": {

@@ -1,6 +1,14 @@
 import argparse,pathlib,subprocess,sys
 root=pathlib.Path(__file__).resolve().parent.parent
 modules=['test_genesis_studio','test_compression_pipeline','test_workflow_composition','test_title_theme_motion','test_creative_quality','test_creative_research','test_mozhou_integration','test_native_settings_views','test_model_texture','test_library_preferences','test_host_routing_policy','test_reference_reanalysis','test_reference_recognition_v2','test_host_image_prompt','test_feed_migration','test_external_recovery','test_plugin_ui_lifetime','test_reference_grounding','test_agent_request','test_feed_integrity','test_settings_consolidation','test_model_workflow','test_model_delivery_files','test_blender_command_queue','test_blender_recovery','test_blender_live_session','test_native_action_update','test_rework_state','test_layout_first','test_remote_model_service','test_production_benchmark','test_unified_contracts','test_plugin_only', 'test_api_plugin', 'test_plugin_settings', 'test_plugin_aesthetics', 'test_plugin_memory', 'test_local_library', 'test_desktop_settings', 'test_plugin_desktop_feed', 'test_automatic_reference_analysis', 'test_native_plugin_host', 'test_design_self_review', 'test_production_guidance', 'test_path_identity', 'test_plugin_bootstrap', 'test_reference_extraction', 'test_agent_design_review', 'test_configured_mcp', 'test_layout_first_workflow', 'test_api_plugin_review', 'test_api_plugin_review_v2', 'test_plugin_artifacts', 'test_plugin_distribution', 'test_aesthetic_library', 'test_aesthetic_review', 'test_aesthetic_direction']
+# 覆盖工作台渐变蒙版、保护区与保留明暗调色。
+# 独立图层、区域回图与本地视觉方案回归。
+modules.insert(0,'test_studio_layers')
+# 原图关系分析、局部观察坐标与双区保护。
+modules.insert(0,'test_studio_scene')
+# 网络发现采用模拟监听和 TLS 响应，回归无须外部账号。
+modules.insert(0,'test_studio_connection')
+modules.insert(0,'test_studio_color')
 modules.insert(0,'test_process_lifetime_stdin')
 modules.insert(0,'test_native_settings_secure')
 modules.insert(0,'test_plugin_protocol_fallback')

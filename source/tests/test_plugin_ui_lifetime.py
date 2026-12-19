@@ -15,7 +15,7 @@ class UILifetimeTests(unittest.TestCase):
         from plugin_surface import snapshot
         from task_review import _file_hash
         with tempfile.TemporaryDirectory() as folder:
-            root=Path(folder).resolve();update(root,{'auto_analyze':False,'visible':False});bridge=ProductionBridge(root)
+            root=Path(folder).resolve();update(root,{'auto_analyze':False});bridge=ProductionBridge(root)
             try:
                 pid=bridge.store.create('Synthetic timeline payload regression')['id'];app=_app(bridge)
                 operate(bridge.store,pid,'create','preview-only',capabilities=['code_implementation'])
@@ -44,7 +44,7 @@ class UILifetimeTests(unittest.TestCase):
     def test_readonly_workbench_remains_available_during_long_composition_lock(self):
         import threading
         with tempfile.TemporaryDirectory() as folder:
-            root=Path(folder).resolve();update(root,{'auto_analyze':False,'visible':False});bridge=ProductionBridge(root)
+            root=Path(folder).resolve();update(root,{'auto_analyze':False});bridge=ProductionBridge(root)
             locked=threading.Event();release=threading.Event();worker=None
             try:
                 from configured_mcp import _app
@@ -63,7 +63,7 @@ class UILifetimeTests(unittest.TestCase):
 
     def test_restart_preserves_old_browser_url_and_project(self):
         with tempfile.TemporaryDirectory() as folder:
-            root=Path(folder).resolve();update(root,{'auto_analyze':False,'visible':False})
+            root=Path(folder).resolve();update(root,{'auto_analyze':False})
             first=ProductionBridge(root);second=None
             try:
                 pid=first.store.create('原任务不重建')['id']
@@ -148,7 +148,7 @@ invalid=false;assert.equal((await context.call('api/plugin/state')).saved,true);
             self.assertIsNone(retained_endpoint(root))
     def test_detached_plugin_page_survives_originating_bridge_close(self):
         with tempfile.TemporaryDirectory() as folder:
-            root=Path(folder).resolve();update(root,{'auto_analyze':False,'visible':False})
+            root=Path(folder).resolve();update(root,{'auto_analyze':False})
             bridge=ProductionBridge(root);bridge.plugin_configure(False);bridge._persistent_ui=True
             children=[];real_popen=subprocess.Popen;endpoint_pid=None
             def spawn(*args,**kwargs):

@@ -324,11 +324,6 @@ def _snapshot(app, project_id=None, *, compact_prompts=False):
 
 # Native controls are deliberately credential-free; the single manager owns images and secrets.
 DESKTOP_FIELDS={
- 'visible':dict(type='boolean',title='显示桌面丫鸭',description='隐藏时保留位置；启用映造后生效。'),
- 'size':dict(type='integer',title='丫鸭大小（px）',minimum=96,maximum=320),
- 'opacity':dict(type='integer',title='丫鸭不透明度（%）',minimum=30,maximum=100),
- 'topmost':dict(type='boolean',title='保持置顶'),
- 'locked':dict(type='boolean',title='锁定丫鸭位置'),
  'feed_enabled':dict(type='boolean',title='允许拖入喂图'),
  'auto_analyze':dict(type='boolean',title='喂图后自动分析',description='默认由 Codex Agent 看图提炼；结果只写入本地库，不推定喜欢。'),
  'analysis_concurrency':dict(type='integer',title='不同图片同时分析数',minimum=1,maximum=8,description='默认3；同图只发一次，未知结果单独隔离，不阻塞其他图片。'),
@@ -364,8 +359,6 @@ def settings_read(app):
           group('图片 API 与模型',tuple(key for key in API_NATIVE if key!='api_image_stream')),
           group('审美库 · 喂图与分析',tuple('desktop_'+k for k in ('feed_enabled','auto_analyze','analysis_backend','analysis_concurrency','open_after_feed'))),
           group('独立 3D 服务',tuple(MODEL_NATIVE)),
-          group('丫鸭桌面入口',tuple('desktop_'+k for k in ('visible','size','opacity','topmost','locked')),
-                (dict(kind='tool',tool='plugin_settings_reset_desktop',title='找回丫鸭'),)),
           group('完整设置',(),(dict(kind='tool',tool='plugin_settings_open',title='打开完整设置页',
                 description='在浏览器标签页管理密钥、审美库、工作流、工作记忆与本地资料。'),))])
 
@@ -404,7 +397,4 @@ def settings_update(app,values):
         save_settings(app,model)
     if 'use_internal_api' in values:configure_internal_api(app,values['use_internal_api'])
     if 'enabled' in values:configure(app,values['enabled'])
-    if desktop and getattr(app,'_plugin_live',False):
-        from plugin_desktop import ensure
-        ensure(app.root)
     return dict(values=settings_read(app)['values'])

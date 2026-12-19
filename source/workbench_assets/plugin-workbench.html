@@ -1,61 +1,32 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>映造 · 制作工作台</title><link rel="stylesheet" href="plugin-workbench.css"><link rel="stylesheet" href="workbench-shell.css"><link rel="stylesheet" href="genesis-gallery.css"></head>
-<body><header class="app-header"><div class="brand"><strong>映造</strong><span>制作工作台</span></div><span class="header-note">需求在 Agent，制作在这里</span><div id="workflow-top-tools" hidden><button id="workflow-task-picker" aria-expanded="false">任务</button><button id="workflow-extra-picker" aria-expanded="false">视图</button></div><span id="connection" role="status" aria-live="polite">正在读取本机任务</span></header>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>映造 · 制作工作台</title><link rel="icon" href="sigil.png"><link rel="stylesheet" href="plugin-workbench.css"><link rel="stylesheet" href="workbench-shell.css"><link rel="stylesheet" href="genesis-gallery.css"><link rel="stylesheet" href="studio-layers.css"><link rel="stylesheet" href="studio-scene.css"><link rel="stylesheet" href="studio-cinema.css"></head>
+<body class="opening">
+<section id="studio-arrival" aria-live="polite">
+ <div><img src="sigil.png" alt=""><strong>映造</strong></div>
+ <h1 id="arrival-title">正在打开工作台</h1>
+ <p id="arrival-info">连接本机作品库</p>
+ <button type="button" id="arrival-retry" hidden>重新连接</button>
+ <button type="button" id="arrival-projects" hidden>查看可用项目</button>
+</section><header class="app-header"><div class="brand"><strong>映造</strong><span>制作工作台</span></div><span class="header-note">需求在 Agent，制作在这里</span><span id="connection" role="status" aria-live="polite">正在读取本机任务</span></header>
 <div class="layout"><aside class="sidebar"><div class="section-title"><h2>任务空间</h2><span id="task-count">0</span></div><label class="search-box"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8" cy="8" r="5"/><path d="m12 12 5 5"/></svg><span class="sr-only">筛选任务</span><input id="search" type="search" placeholder="查找任务"></label><div id="tasks" class="task-list"></div><div class="sidebar-bottom"><div class="section-title"><span>全局生图</span><strong id="capacity">—</strong></div><p id="queue">正在读取执行状态</p><small>各任务独立记录，已保存的产物始终保留。</small></div></aside>
 <main><div class="task-header"><div><p class="breadcrumb">任务空间 / 制作现场</p><h1 id="title">等待制作任务</h1><p id="stage" class="muted">在 Agent 中描述需求，制作过程会显示在这里。</p></div><button id="focus-canvas" aria-pressed="false" class="quiet-button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 3H3v4 M13 3h4v4 M3 13v4h4 M17 13v4h-4"/></svg><span>聚焦画布</span></button></div>
 <nav class="tabs" aria-label="任务视图"><button data-tab="process" aria-pressed="true">制作现场</button><button data-tab="artifacts" aria-pressed="false">产物版本 <span id="artifact-count">0</span></button><button data-tab="checks" aria-pressed="false">检查证据</button><button data-tab="brief" aria-pressed="false">需求与参考</button></nav>
 <button id="gs-launch" hidden>打开画廊</button>
-<details id="genesis" hidden>
-<summary>创世纪　<span>作品对照与局部修改</span></summary>
-<div class="gs-tools"><label>项目原图 <select id="gs-source"></select></label><button id="gs-import">保存为新底稿</button><span id="gs-status" role="status"></span></div>
- <div id="gs-gallery" hidden>
-  <div class="gs-heading"><strong>候选作品</strong><span id="gs-count"></span><button id="gs-series" type="button" hidden>系列对照</button><button id="gs-keep" type="button">加入系列</button><button id="gs-all" type="button">放大对照</button></div>
-  <div id="gs-shelf" aria-label="候选作品列表"></div>
-  <div id="gs-observation" hidden></div>
- </div>
-<div class="gs-body" id="gs-body" hidden>
-<div class="gs-preview"><canvas width="1" height="1" id="gs-canvas" aria-label="在图上框选要修改的区域，也可以输入边界坐标"></canvas></div>
-<div class="gs-side">
-<label>当前分支 <select id="gs-history"></select></label>
-<div class="gs-tools"><button id="gs-undo">回到上版</button><button id="gs-compare">看上版</button><button id="gs-diff">看差异</button></div>
-<fieldset><legend>局部换色</legend><p>在图上框选，或填写原图坐标。右、下边界不含端点。</p>
-<div class="gs-box"><label>左<input type="number" id="gs-x" min="0"></label><label>上<input type="number" id="gs-y" min="0"></label><label>右<input type="number" id="gs-r" min="1"></label><label>下<input type="number" id="gs-b" min="1"></label></div>
-<div class="gs-tools"><input type="color" id="gs-color" value="#29c4cf" aria-label="填充颜色"><button id="gs-apply">填色并另存版本</button></div><p>选区内替换为纯色，保留透明度。不会调用模型。</p></fieldset>
-<fieldset><legend>单行字层</legend>
-<p id="gs-text-hint">在干净底稿上框选排字区域，使用上方坐标。</p>
-<input id="gs-text" placeholder="例如 12 月 21 日" aria-label="字层内容" maxlength="120">
-<div class="gs-tools" id="gs-type-settings"><select id="gs-font" aria-label="字体"><option value="msyh">微软雅黑</option><option value="msyh-bold">微软雅黑粗体</option><option value="simsun">宋体</option></select>
-<label>字号 <input type="number" min="6" max="512" value="32" id="gs-px"></label>
-<input type="color" id="gs-ink" value="#fff1c9" aria-label="字色"></div>
-<button id="gs-letter">创建字层</button></fieldset>
-<fieldset><legend>只借这个特征</legend><input id="gs-attr" placeholder="特征，例如光向" aria-label="借用特征"><input id="gs-value" placeholder="具体描述，例如从右向左" aria-label="具体描述"><input id="gs-exclude" placeholder="不要带入什么" aria-label="排除内容"><div class="gs-tools"><button id="gs-remember">仅存描述</button><button id="gs-pin">保存选区参考</button></div><p>保存选区不会自动发送，创作时可单独指定用途。</p><div id="gs-pins"></div><div id="gs-choices"></div></fieldset>
-<fieldset><legend>另存 · <span id="gs-size"></span></legend>
-<div class="gs-tools"><input type="number" id="gs-width" min="1" aria-label="导出宽度" placeholder="宽">×<input type="number" id="gs-height" min="1" aria-label="导出高度" placeholder="高"><button id="gs-export">另存 PNG</button></div>
-<p>留空使用原尺寸。填入宽高将缩放到指定尺寸。</p></fieldset>
-</div></div></details>
+
 <p id="error" class="notice error" role="alert" hidden></p><div id="job-notice" class="notice" hidden></div>
 <section id="process" class="pane"><div id="workflow-overview" class="workflow-overview" aria-label="本次制作步骤概览"></div><section id="work-swarm" class="work-swarm" hidden aria-label="任务指针可视化"><header><strong>制作协作</strong><span id="work-swarm-status"></span></header><div id="work-agents" class="work-agents"></div></section><div class="production-space">
 <section id="layout-studio" class="layout-studio" hidden><div class="studio-toolbar"><div class="view-switch" role="group" aria-label="画布显示方式"><button data-canvas-view="blueprint" aria-pressed="false">布局尺寸</button><button data-canvas-view="assembly" aria-pressed="true">素材拼装</button><button data-canvas-view="compare" aria-pressed="false">布局对照</button></div><div class="studio-controls"><button id="replay-layout" aria-pressed="false" title="用多指针回放已有布局的绘制过程；不生成图片，不改变真实任务状态">绘制回放</button><span id="canvas-spec"></span><label><span class="sr-only">控件状态</span><select id="layout-state" aria-label="控件状态"><option value="normal">默认状态</option><option value="hover">悬停状态</option><option value="pressed">按下状态</option><option value="disabled">禁用状态</option></select></label></div></div><p id="swarm-replay-note" class="swarm-replay-note">实时指针跟随制作记录；绘制回放仅演示已有布局。</p><div class="studio-surface"><div class="canvas-ruler" aria-hidden="true"></div><aside id="blueprint-mini" class="blueprint-mini" hidden><header><strong>布局蓝图</strong><span>同一坐标</span></header><div id="mini-viewport"><div id="mini-canvas"></div></div></aside><div id="canvas-viewport"><div id="work-cursors" class="work-cursors" aria-hidden="true"></div><div id="layout-canvas" role="group" aria-label="按原始坐标拼装的制作画布"></div></div><p id="layout-empty" hidden>等待带尺寸和素材槽位的布局。</p><span class="canvas-caption">按布局原坐标拼装 · 预览适合窗口</span></div><div class="studio-footer"><p id="assembly-status"></p><a id="layout-download" class="download-button">下载布局与素材 ↓</a></div><div class="materials-heading"><h2>独立素材</h2><span>点选查看对应位置</span></div><div id="slot-strip" class="slot-strip" aria-label="逐件素材制作状态"></div></section>
-<section class="output-stage"><button id="workflow-close-output" hidden>返回工作流</button><div class="studio-toolbar"><h2>制作画布</h2><span>显示已保存的真实产物</span></div><section id="animation-studio" class="animation-studio" hidden aria-label="序列帧制作与动画预览">
+<section class="output-stage"><div class="studio-toolbar"><h2>制作画布</h2><span>显示已保存的真实产物</span></div><section id="animation-studio" class="animation-studio" hidden aria-label="序列帧制作与动画预览">
 <div class="animation-heading"><strong id="animation-progress" role="status"></strong><select id="animation-version" aria-label="动画版本"></select></div><div id="animation-steps" class="animation-steps"></div>
 <div class="animation-tools"><label>视图 <select id="animation-mode"><option value="playback">动画与逐帧</option><option value="atlas">精灵图集</option></select></label><label>背景 <select id="animation-background"><option value="dark">深色</option><option value="checker">透明棋盘</option><option value="light">浅色</option></select></label><span id="animation-spec"></span></div>
 <div id="animation-screen" class="animation-screen" data-background="dark"><canvas id="animation-canvas" aria-label="真实序列帧播放画布"></canvas><img id="animation-atlas" alt="真实精灵图集" hidden></div>
 <div class="animation-controls"><button id="animation-prev" aria-label="上一帧">上一帧</button><button id="animation-play" aria-pressed="false">播放动画</button><button id="animation-next" aria-label="下一帧">下一帧</button><input id="animation-seek" type="range" min="0" value="0" aria-label="逐帧定位"><output id="animation-frame"></output></div>
 <div id="animation-frames" class="animation-frames" aria-label="已保存序列帧"></div><p id="animation-error" role="alert"></p><div id="animation-downloads" class="animation-downloads"></div></section><div id="live-preview" class="gallery"></div><div class="output-footer">原始产物与历史版本保存在「产物版本」中</div></section>
-<section id="workflow-panel" class="workflow-panel" hidden aria-label="当前拼接工作流">
-<div class="workflow-dock-body"><header><div class="workflow-graph-header"><button id="workflow-back" hidden>‹ 任务总图</button><strong id="workflow-breadcrumb"></strong><span id="workflow-dock-status"></span><span id="workflow-graph-status" role="status" aria-live="polite"></span></div><div class="workflow-graph-controls"><button id="workflow-nav-toggle" type="button" aria-expanded="false" aria-controls="workflow-navigator">节点与队列</button><button id="workflow-focus-step" type="button">定位当前步骤</button><button id="workflow-show-preview" type="button">产物预览</button><label><input id="workflow-show-history" type="checkbox">显示返工历史</label><label>视图<select id="workflow-zoom"><option value="fit">全图总览</option><option value="1" selected>100%</option><option value="0.85">85%</option><option value="0.7">70%</option><option value="0.5">50%</option><option value="1.2">120%</option></select></label></div></header>
-<div class="workflow-legend"><span data-status="completed">已完成</span><span data-status="running">执行 / 待审</span><span data-status="queued">等待上游</span><span data-status="needs_evidence">需要处理</span><span>点击节点查看产物与证据</span></div>
-<div class="workflow-graph-space">
-<aside id="workflow-navigator" aria-label="节点与队列" hidden>
-<label for="workflow-search">查找节点</label><input id="workflow-search" type="search" placeholder="节点、作品或状态">
-<div id="workflow-nav-results"></div></aside>
-<div class="workflow-graph-surface"><div id="workflow-graph-viewport" tabindex="0" aria-label="工作流画布，可拖动平移，按 Ctrl 转动滚轮缩放"><div id="workflow-graph-sizing"><div id="workflow-graph-canvas"></div></div></div>
-<button id="workflow-minimap" type="button" aria-label="工作流缩略地图，按方向键平移" hidden><canvas aria-hidden="true"></canvas></button></div>
-<aside id="workflow-node-detail" class="workflow-node-detail" aria-label="节点详情" hidden></aside></div></div></section><aside class="production-rail"><div class="rail-heading"><h2>制作进程</h2><span class="live-dot" aria-hidden="true"></span></div><div id="current-step" class="current-step" role="status" aria-live="polite"></div><ol id="step-flow" class="step-flow" aria-label="已记录制作步骤"></ol><div id="node-inspector" class="node-inspector"><strong>制作信息</strong><span>选中画布中的素材，查看尺寸、坐标与检查证据。</span></div><section class="folder-rail"><h2>文件保存位置</h2><div id="current-folder"></div></section><div class="metrics"><div><span>完成 / 步骤</span><strong id="step-count">0 / 0</strong></div><div><span>产物版本</span><strong id="saved-count">0</strong></div><div><span>待核对</span><strong id="unknown-count">0</strong></div></div><p class="chat-note">修改与审阅，在对应 Agent 聊天中继续。</p></aside></div>
+<aside class="production-rail"><div class="rail-heading"><h2>制作进程</h2><span class="live-dot" aria-hidden="true"></span></div><div id="current-step" class="current-step" role="status" aria-live="polite"></div><ol id="step-flow" class="step-flow" aria-label="已记录制作步骤"></ol><div id="node-inspector" class="node-inspector"><strong>制作信息</strong><span>选中画布中的素材，查看尺寸、坐标与检查证据。</span></div><section class="folder-rail"><h2>文件保存位置</h2><div id="current-folder"></div></section><div class="metrics"><div><span>完成 / 步骤</span><strong id="step-count">0 / 0</strong></div><div><span>产物版本</span><strong id="saved-count">0</strong></div><div><span>待核对</span><strong id="unknown-count">0</strong></div></div><p class="chat-note">修改与审阅，在对应 Agent 聊天中继续。</p></aside></div>
 <div class="evidence-shelf"><details class="parallel-map"><summary>并行任务 <span>查看真实执行状态</span></summary><div id="parallel-map" class="parallel-columns" aria-label="并行制作任务状态"></div></details><details class="event-log" open><summary>执行时间线 <span>步骤回执与任务事件</span></summary><div id="runs" class="timeline"></div><div id="events"></div></details><details class="context-drawer"><summary>任务记录 <span>调用、费用与原始证据</span></summary><div class="context-grid"><section><h2>当前任务</h2><dl id="context"></dl><button id="copy-task" disabled>复制任务编号</button></section><section><h2>调用记录</h2><dl id="budget"></dl></section><section><h2>审查记录</h2><p id="review-summary" class="muted">尚未选择任务</p><details><summary>原始任务回执</summary><pre id="receipt">尚无回执</pre></details></section></div></details></div></section>
 <section id="artifacts" class="pane" hidden><section class="saved-locations"><h2>保存位置</h2><div id="artifact-folders"></div></section><div id="gallery" class="gallery"></div><div id="empty" class="empty"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="10" width="44" height="44" rx="8"/><circle cx="24" cy="24" r="4"/><path d="m14 46 13-13 10 9 7-6 8 10"/></svg><h2>等待实际产物</h2><p>任务返回的真实产物会显示在这里。</p></div></section><section id="checks" class="pane" hidden><h2>交付检查</h2><div id="check-list"></div></section><section id="brief" class="pane" hidden><h2>本次需求</h2><p id="requirement" class="preserve"></p><h2>输入约束</h2><dl id="inputs"></dl><h2>生图提示词</h2><div id="visual-prompts"></div><h2>参考文件</h2><div id="references" class="gallery"></div></section>
 </main></div><dialog id="manual-canvas-dialog" aria-label="画布合成"></dialog>
-<dialog id="gy" aria-label="映造画廊">
+<section id="gy" hidden aria-label="映造工作台">
   <dialog id="gy-taste" aria-labelledby="gt-heading">
   <section class="gt-art"><div id="gt-image"></div><div id="gt-strip"></div></section>
   <section class="gt-inside">
@@ -72,15 +43,15 @@
  </dialog>
 
 <div class="gy-head">
-  <div class="gy-name"><img src="fold.png" alt=""><b>映造</b><span id="gy-title"></span></div>
+  <div class="gy-name"><img src="sigil.png" alt=""><b>映造</b><span id="gy-title"></span></div>
   <div class="gy-modes" role="group" aria-label="看图方式">
-   <button data-mode="flight">灵感场</button><button data-mode="exhibit" hidden>审片</button>
-   <button data-mode="space"><img src="orbit.png" alt="">无限画布</button>
-   <button data-mode="art"><svg viewBox="0 0 20 20"><rect x="2" y="3" width="16" height="14" rx="2"/><path d="m2 14 5-5 5 5 3-3 3 3"/></svg>看图</button>
-   <button data-mode="wipe"><svg viewBox="0 0 20 20"><path d="M10 1v18M7 4H2v12h5m6-12h5v12h-5"/></svg>划动对比</button>
-   <button data-mode="wall"><svg viewBox="0 0 20 20"><path d="M2 2h6v6H2zM12 2h6v6h-6zM2 12h6v6H2zM12 12h6v6h-6z"/></svg>作品墙</button>
+   <button data-mode="flight"><i class="pl pl0" aria-hidden="true"></i>灵感场</button><button data-mode="exhibit" hidden><i class="pl pl5" aria-hidden="true"></i>审片</button>
+   <button data-mode="space"><i class="pl pl1" aria-hidden="true"></i>无限画布</button>
+   <button data-mode="art"><i class="pl pl2" aria-hidden="true"></i>看图</button>
+   <button data-mode="wipe"><i class="pl pl3" aria-hidden="true"></i>划动对比</button>
+   <button data-mode="wall"><i class="pl pl4" aria-hidden="true"></i>作品墙</button>
   </div>
-  <div class="gy-exit"><button id="gy-library"><img src="star.png" alt="">记住这处</button><button id="gy-clean" aria-label="纯看图" title="纯看图 (F)"><svg viewBox="0 0 20 20"><path d="M2 7V2h5m6 0h5v5M2 13v5h5m6 0h5v-5"/></svg></button><button id="gy-close">制作记录 <span>↗</span></button></div>
+  <div class="gy-exit"><button id="gy-library" aria-label="记住这处" title="记住这处"><i class="pl pl6" aria-hidden="true"></i>记住这处</button><button id="gy-clean" aria-label="纯看图" title="纯看图 (F)"><i class="pl pl7" aria-hidden="true"></i></button><button id="gy-tune" aria-label="编辑" title="编辑当前画面"><i class="pl pl8" aria-hidden="true"></i>编辑</button><button id="gy-close"><i class="pl pl9" aria-hidden="true"></i>制作记录</button></div>
  </div>
  <div id="gy-flight" hidden></div><div id="gy-exhibit" aria-label="按灵感浏览作品" hidden></div>
  <div id="gy-space" hidden>
@@ -105,7 +76,7 @@
     <input id="gy-slide" type="range" min="0" max="100" value="50" aria-label="左侧对比稿占比" hidden>
    </div>
    <div id="gy-info" role="status"></div>
-   <button id="gy-back" hidden>退出纯看图</button>
+   <button id="gy-back" hidden>退出纯看图</button><button id="gy-revise" hidden>编辑及回退</button>
   </div>
   <div id="gy-rail">
    <div class="gy-row"><b id="gy-count"></b><button id="gy-board" hidden></button><button id="gy-scope"></button></div>
@@ -123,5 +94,264 @@
  <div id="gy-edit" hidden><input id="gy-field" placeholder="焦点名称，例如光线" maxlength="40" aria-label="焦点名称"><button id="gy-save">保存焦点</button><button id="gy-remove">移除此标记</button><button id="gy-cancel">取消</button></div>
  <div id="gy-toast" role="status" hidden></div>
  <dialog id="gy-story" aria-label="灵感全文"><h2></h2><p></p><button id="gy-story-close">回到画布</button></dialog>
+</section>
+<dialog id="studio-editor" class="studio-panel" aria-labelledby="edit-heading">
+<div class="studio-top">
+ <h2 id="edit-heading"><img src="sigil.png" alt="">画面编辑</h2>
+ <div class="ed-history">
+  <button id="gs-undo" title="撤销本次修改 (Ctrl+Z)"><i class="ed-icon e0"></i>撤销</button>
+  <button id="gs-redo" title="重做 (Ctrl+Shift+Z)"><i class="ed-icon e1"></i>重做</button>
+  <button id="gs-remove" title="删除选区或移除当前修改，保留历史 (Delete)"><i class="ed-icon e2"></i><span>删除修改</span></button>
+ </div>
+ <button id="objects-open">对象与图层</button><button id="edit-return">返回作品　×</button>
+</div>
+<details id="genesis" hidden>
+<summary hidden>编辑画面</summary>
+<div class="gs-tools"><label>项目原图 <select id="gs-source"></select></label><button id="gs-import">保存为新底稿</button><span id="gs-status" role="status"></span></div>
+ <div id="gs-gallery" hidden>
+  <button id="gs-keep">加入系列</button>
+  <div id="gs-observation" hidden></div>
+ </div>
+<div class="gs-body" id="gs-body" hidden>
+<section class="ed-floor">
+ <div class="ed-meta"><strong id="ed-title"></strong><span id="ed-size"></span><button id="ed-choose">设为当前稿</button></div>
+ <div class="gs-preview" id="ed-stage"><canvas width="1" height="1" id="gs-canvas" aria-label="框选范围，拖动选区可移动"></canvas>
+ <input id="ed-split" aria-label="拖动分界线对照修改前后" type="range" min="0" max="100" value="50" hidden><div id="ed-context" hidden><output id="ed-readout"></output>
+ <button id="ed-pick" title="从底图取色 (I)" aria-label="从底图取色"><i class="pl pl12"></i></button>
+ <button id="ed-cancel" title="取消选区" aria-label="取消选区"><i class="ed-icon e2"></i></button>
+ <button id="ed-save" title="保存新版本">保存</button></div></div>
+ <nav class="ed-bar" aria-label="画布操作">
+  <button id="ed-select" title="框选和移动选区 (M)" aria-label="框选"><i class="ed-icon e4"></i></button>
+  <button id="ed-hand" title="平移 (H 或按住空格)" aria-label="平移"><i class="ed-icon e3"></i></button>
+  <button id="ed-less" title="缩小" aria-label="缩小"><i class="ed-icon e7"></i></button>
+  <button id="ed-fit" title="重置视图 (0)">适应</button>
+  <button id="ed-more" title="放大" aria-label="放大"><i class="ed-icon e6"></i></button>
+  <button id="gs-compare" title="对照上一步"><i class="ed-icon e8"></i>对比</button>
+  <button id="gs-diff">差异</button>
+ </nav>
+ <div class="ed-timeline"><div class="ed-caption"><i class="ed-icon e5"></i>版本轨迹<small id="ed-hint"></small></div><div id="ed-reel" aria-label="同一底稿的编辑版本"></div></div>
+</section>
+<div class="gs-side"><nav id="studio-tools" aria-label="编辑工具">
+<button><i class="pl pl12" aria-hidden="true"></i>调色</button><button><i class="pl pl13" aria-hidden="true"></i>文字</button><button><i class="pl pl14" aria-hidden="true"></i>参考</button><button><i class="pl pl15" aria-hidden="true"></i>导出</button></nav>
+<label>切换作品 <select id="gs-history"></select></label>
+<fieldset><legend>局部调色</legend>
+<div class="ed-mode"><button id="ed-tint">保留明暗</button><button id="ed-flat">纯色填充</button></div>
+<div class="ed-mode"><button id="ed-oval">椭圆渐变</button><button id="ed-rect">矩形选区</button></div>
+<div class="ed-swatches"><input id="gs-color" type="color" value="#78bdfc" aria-label="调色色值"><span id="ed-colors"></span></div>
+<label class="ed-range">强度 <output id="ed-opacity"></output><input type="range" id="ed-strength" min="1" max="100" value="76"></label>
+<label class="ed-range" id="ed-softrow">边缘羽化 <output id="ed-soft"></output><input type="range" id="ed-feather" min="0" max="128" value="18"></label>
+<p>在画面上拖出选区，拖动内部移动，四角调整大小。选区外保留原图，羽化预览近似显示。</p>
+<details class="ed-details"><summary>精确坐标</summary>
+<div class="gs-box"><label>左<input type="number" id="gs-x" min="0"></label><label>上<input type="number" id="gs-y" min="0"></label><label>右<input type="number" id="gs-r" min="1"></label><label>下<input type="number" id="gs-b" min="1"></label></div>
+</details>
+<div class="ed-submit"><button id="ed-clear">取消选区</button><button id="gs-apply">保存新版本</button></div></fieldset>
+<fieldset><legend>单行字层</legend>
+<p id="gs-text-hint">在干净底稿上框选排字区域，使用上方坐标。</p>
+<input id="gs-text" placeholder="例如 12 月 21 日" aria-label="字层内容" maxlength="120">
+<div class="gs-tools" id="gs-type-settings"><select id="gs-font" aria-label="字体"><option value="msyh">微软雅黑</option><option value="msyh-bold">微软雅黑粗体</option><option value="simsun">宋体</option></select>
+<label>字号 <input type="number" min="6" max="512" value="32" id="gs-px"></label>
+<input type="color" id="gs-ink" value="#fff1c9" aria-label="字色"></div>
+<button id="gs-letter">创建字层</button></fieldset>
+<fieldset><legend>只借这个特征</legend><input id="gs-attr" placeholder="特征，例如光向" aria-label="借用特征"><input id="gs-value" placeholder="具体描述，例如从右向左" aria-label="具体描述"><input id="gs-exclude" placeholder="不要带入什么" aria-label="排除内容"><div class="gs-tools"><button id="gs-remember">仅存描述</button><button id="gs-pin">保存选区参考</button></div><p>保存选区不会自动发送，创作时可单独指定用途。</p><div id="gs-pins"></div><div id="gs-choices"></div></fieldset>
+<fieldset><legend>另存 · <span id="gs-size"></span></legend>
+<div class="gs-tools"><input type="number" id="gs-width" min="1" aria-label="导出宽度" placeholder="宽">×<input type="number" id="gs-height" min="1" aria-label="导出高度" placeholder="高"><button id="gs-export">另存 PNG</button></div>
+<p>留空使用原尺寸。填入宽高将缩放到指定尺寸。</p></fieldset>
+</div></div></details></dialog>
+<dialog id="atelier" aria-label="映造 · 对象编辑">
+<!-- 沉浸模式只把原图与已保存的观察作镜头展示，不拦截工作台的版本和文件操作。 -->
+<dialog id="at-cinema" aria-label="入画 · 视觉巡游">
+ <div class="ci-backdrop"><canvas id="at-atmosphere"></canvas></div>
+ <div id="at-stage" tabindex="0" aria-label="左右拖动切换镜头，按住查看原画">
+  <canvas id="at-film"></canvas><canvas id="at-glow" aria-hidden="true"></canvas>
+ </div>
+ <header class="ci-head">
+  <div class="ci-brand"><img src="sigil.png" alt=""><b>入画</b><span id="at-format"></span></div>
+  <div class="ci-switch" role="group" aria-label="巡游方式">
+   <button id="at-by-link" aria-pressed="false">关系</button><button id="at-by-route" aria-pressed="false">视线</button>
+  </div>
+  <div class="ci-head-actions">
+   <button id="at-optic" title="放大关系的两个焦点 · F" aria-haspopup="dialog">双点对焦</button>
+   <button id="at-curtain" aria-label="退出入画" title="回到关系页 Esc" autofocus>×</button>
+  </div>
+ </header>
+ <dialog id="at-optics" aria-labelledby="at-focus-label" aria-describedby="at-focus-guide">
+  <header>
+   <div class="ci-brand"><img src="sigil.png" alt=""><b>双点对焦</b></div>
+   <h3 id="at-focus-label"></h3>
+   <button id="at-focus-leave" title="放弃微调，回到放映 · Esc" aria-label="取消对焦">×</button>
+  </header>
+  <div class="op-plates">
+   <div class="op-plate" id="at-focus-a" tabindex="0" role="group" aria-label="起点">
+    <canvas aria-hidden="true"></canvas><div class="op-cross"></div>
+    <div class="op-title"><em>01</em><b></b></div>
+    <div class="op-info"><i></i><span></span><small></small></div>
+   </div>
+   <div class="op-plate" id="at-focus-b" tabindex="0" role="group" aria-label="终点">
+    <canvas aria-hidden="true"></canvas><div class="op-cross"></div>
+    <div class="op-title"><em>02</em><b></b></div>
+    <div class="op-info"><i></i><span></span><small></small></div>
+   </div>
+   <div id="at-focus-metric"></div>
+  </div>
+  <footer>
+   <div class="op-note"><span id="at-focus-guide">拖动原图或用方向键微调，滚轮缩放</span><small>仅用于本次放映，不修改作品或分析记录</small></div>
+   <div class="op-scale"><button id="at-focus-out" aria-label="拉远">−</button><span id="at-focus-scale"></span><button id="at-focus-in" aria-label="放大">＋</button></div>
+   <div class="op-actions"><button id="at-focus-reset">复位</button><button id="at-focus-apply">带回放映</button></div>
+  </footer>
+ </dialog>
+ <div class="ci-story">
+  <div id="at-shot-type"></div>
+  <h2 id="at-shot-name"></h2>
+  <p id="at-shot-text"></p>
+ </div>
+ <footer class="ci-foot">
+  <div id="at-chapters" role="group" aria-label="选择镜头"></div>
+  <div class="ci-controls">
+   <div class="ci-transport">
+    <button id="at-cut-prev" aria-label="上一镜" title="上一镜 ←">‹</button>
+    <button id="at-run" aria-label="播放" title="播放或暂停 · 空格"><i></i></button>
+    <button id="at-cut-next" aria-label="下一镜" title="下一镜 →">›</button>
+   </div>
+   <span id="at-shot-count"></span>
+   <input id="at-seek" type="range" min="0" max="1000" step="1" value="0" aria-label="本镜进度">
+   <button id="at-raw-view" title="按住隐藏标记，松开恢复">看原画</button>
+   <button id="at-land" title="回到关系页，选中当前对象">定位到画布</button>
+  </div>
+ </footer>
 </dialog>
-<script src="manual-canvas.js"></script><script src="animation-workbench.js"></script><script src="composition-canvas.js"></script><script src="workflow-graph.js"></script><script src="genesis-gallery.js"></script><script src="plugin-workbench.js"></script></body></html>
+<header class="at-top"><div class="at-brand"><img src="sigil.png" alt=""><b>映造</b><span>对象编辑</span></div>
+  <div class="at-actions"><button id="at-undo" title="撤销 Ctrl+Z">↶　撤销</button><button id="at-redo" title="重做 Ctrl+Shift+Z">↷　重做</button><button id="at-remove">删除修改</button></div>
+  <div class="at-actions"><button id="at-more">精修与导出</button><button class="at-main" id="at-save">保存新版本</button><button id="at-close" aria-label="返回作品">×</button></div>
+</header>
+<main class="at-floor">
+ <div class="at-info"><select id="at-history" aria-label="切换作品版本"></select><span id="at-size"></span><output role="status" id="at-msg"></output></div>
+ <section id="at-field"><canvas id="at-screen" tabindex="0" aria-label="拖动对象，点选主体或框选重绘范围"></canvas>
+  <!-- 读图标记只覆盖预览。与原图画布共享视口，不进入导出、重绘或主体预览。 -->
+  <div id="at-chart" hidden aria-hidden="true"></div>
+  <div id="at-framing" hidden aria-hidden="true"><span></span></div>
+  <div id="at-busy" hidden></div>
+  <nav id="at-modes" aria-label="画布工具">
+   <button data-mode="move" title="V"><i class="ed-icon e3"></i>移动</button>
+   <button data-mode="pick" title="S"><i class="pl pl14"></i>选主体</button>
+   <button data-mode="area" title="M"><i class="ed-icon e4"></i>框选</button>
+   <button id="at-immerse" hidden title="沉浸观看原图中的关系与视线"><i aria-hidden="true"></i>入画</button>
+   <button id="at-chart-area" hidden aria-pressed="false" title="拖框，单独分析这块画面">框选细看</button>
+   <button id="at-chart-tour" hidden aria-pressed="false" title="沿着视觉动线依次观察对象">跟随视线</button>
+   <button id="at-compare" title="按住查看原稿"><i class="ed-icon e8"></i>原稿</button>
+   <button id="at-zoom" title="滚轮缩放，空格拖动，点击复位">100%</button>
+  </nav>
+ </section>
+ <section class="at-direct"><div class="at-caption"><button id="at-eye" title="查看画面判断与创意选区">AI 导演</button><span id="at-focus" title="本地明暗与构图分析"></span><div id="at-stories"></div><button id="at-reset">恢复画面</button></div>
+  <div id="at-options"></div>
+  <div id="at-reel" hidden>
+   <div id="at-filters" role="group" aria-label="查看对象关系">
+    <button data-spectrum="全部" aria-pressed="true">全部</button><button data-spectrum="空间">空间</button><button data-spectrum="光影">光影</button><button data-spectrum="叙事">叙事</button>
+    <span id="at-filter-info"></span>
+    <button id="at-back-node" aria-label="上一个对象">‹</button><button id="at-next-node" aria-label="下一个对象">›</button>
+   </div>
+   <div id="at-objects" role="group" aria-label="原图中的对象"></div>
+  </div>
+  <div id="at-cuts" hidden aria-label="导演建议的三个原图区域"></div>
+ </section>
+</main>
+<aside class="at-side">
+ <div class="at-tabs"><button data-tab="layers">图层</button><button data-tab="cut">主体分离</button><button data-tab="paint">局部重绘</button><button data-tab="director">导演</button><button data-tab="map" title="探索画面中的对象、光影与故事">关系</button></div>
+ <section id="at-map" hidden>
+  <div class="sc-tools">
+   <h3>画面关系</h3>
+   <select id="at-areas" hidden aria-label="已分析的区域"></select>
+   <button id="at-understand" class="at-main">读懂画面</button>
+  </div>
+  <div id="at-chosen-zone" hidden>
+   <div id="at-zone-note"></div>
+   <button id="at-cancel-zone">取消</button><button id="at-zone-send" class="at-main">只看选区</button>
+  </div>
+  <div id="at-scene-status" role="status"></div>
+  <div id="at-scene-focus"></div>
+  <div id="at-scene-note"></div>
+ </section>
+ <section id="at-director" hidden>
+  <div class="at-row"><h3>画面判断</h3><button id="at-read" class="at-main">看图提案</button></div>
+  <!-- 两个开关按项目独立保存，已处理的画面不会因切换审图范围重新提交。 -->
+  <div class="at-review-options">
+   <label class="at-switch" title="仅自动审阅此项目中打开的、尚未看过的已保存画面"><input id="at-auto-read" type="checkbox">自动审阅</label>
+   <label class="at-switch" title="下次审阅已核验的重绘时，另发同一选区的改前和改后两张局部给 Codex"><input id="at-paired" type="checkbox" aria-describedby="at-paired-tip">前后对照</label>
+  </div>
+  <div id="at-paired-tip" hidden>下次审阅重绘时，Codex 会同时看成片和改动前后的同一区域。缺少已核验的裁片时只看成片。</div>
+  <button id="at-explore" hidden>探索画面关系</button>
+  <div id="at-byline"></div>
+  <div id="at-notes" aria-live="polite"></div>
+  <p>Codex 查看当前已保存的全图。已核验的重绘会对照当次指令。每张图只审阅一次，点击建议仅预填选区和文字。</p>
+ </section>
+ <section id="at-layers">
+  <div class="at-row"><b>画面对象</b><span id="at-count"></span><select id="at-add" aria-label="从作品添加图层"></select></div>
+  <section id="at-check" hidden aria-label="重绘前后对照">
+   <div class="at-row"><b>重绘前后</b><button id="at-fit-change">放大这一处</button></div>
+   <div id="at-zones" class="at-row" role="group" aria-label="选择联动对比区域" hidden></div>
+   <div class="at-inspect">
+    <canvas id="at-duel" aria-label="左侧为上版，右侧为本次回图"></canvas>
+    <input id="at-wipe" type="range" min="0" max="100" value="43" aria-label="向左拖看回图，向右拖看上版">
+    <span>上版</span><span>回图</span>
+   </div>
+   <p id="at-impact"></p>
+  </section>
+  <div id="at-list"></div>
+  <div class="at-row at-tools"><button id="at-copy">复制</button><button id="at-up">上移</button><button id="at-down">下移</button><button id="at-mirror">翻转</button><button id="at-drop">删除</button></div>
+  <div id="at-props"><div class="at-row"><b>变换</b><button id="at-focus-layer" title="聚焦此图层，点击画布缩放百分比复位">聚焦</button><input id="at-name" maxlength="48" aria-label="图层名称"></div>
+  <div class="at-row at-xy"><label>X<input id="at-x" type="number" step="1"></label><label>Y<input id="at-y" type="number" step="1"></label></div>
+  <div class="at-row at-xy at-wh" title="按原图层宽高等比缩放，不含旋转。输入数值后回车确认。">
+   <label>宽<input id="at-width" type="number" min="0" step="any" aria-label="图层宽度，像素">px</label>
+   <label>高<input id="at-height" type="number" min="0" step="any" aria-label="图层高度，像素">px</label>
+  </div>
+  <div id="at-ranges"></div><div class="at-row"><label for="at-color">染色</label><input type="color" id="at-color"><button id="at-clear">复原参数</button></div></div>
+  <button class="at-wide at-main" id="at-auto">智能分离主体</button>
+ </section>
+ <section id="at-cut" hidden>
+  <div class="at-row"><b>主体蒙版</b><button id="at-find">自动识别</button></div>
+  <div class="at-pair at-level"><button id="at-whole" aria-pressed="true" title="检查整体形态和相连的细节">完整主体</button><button id="at-part" aria-pressed="false" title="保留点选或框选中的局部">局部细节</button></div>
+  <p id="at-level-tip">点选或框住主体，自动检查容易遗漏的细节。</p>
+  <div class="at-pair"><button data-mode="pick">＋ 保留点</button><button data-mode="exclude">− 排除点</button><button data-mode="brush">补回画笔</button><button data-mode="erase">擦除画笔</button></div>
+  <label class="at-range">笔刷<input id="at-radius" type="range" min="2" max="120" value="24"><output>24</output></label>
+  <label class="at-range">羽化<input id="at-soft" type="range" min="0" max="24" value="1"><output>1</output></label>
+  <div class="at-row"><button id="at-last">退一笔</button><button id="at-empty">清除标记</button></div>
+  <div class="at-row at-plate"><label for="at-plate">补底来源</label><select id="at-plate"></select></div>
+  <div id="at-fine-tools">
+   <div class="at-matting">
+    <button id="at-estimate" aria-pressed="false" aria-describedby="at-fine-tip">无底片精抠</button>
+    <button id="at-fine" aria-pressed="false" aria-describedby="at-fine-tip">底片精抠</button>
+   </div>
+   <p id="at-fine-tip">分离细丝、烟雾或轻纱。可用原底片，或从周围估算背景。</p>
+   <label id="at-threshold" class="at-range" hidden>去杂色<input id="at-noise" type="range" min="0" max="96" value="16"><output>16</output></label>
+  </div>
+  <div class="at-matte"><img id="at-mask" hidden alt="透明主体预览"><button id="at-inspect-cut" title="在画布检查原尺寸细节">放大主体</button><button id="at-ground" title="在透明格、白底和暗底之间切换">换底检查</button></div>
+  <p id="at-model"></p>
+  <div class="at-cut-apply">
+   <input id="at-label" aria-label="新对象名称" value="主体" maxlength="48">
+   <button id="at-split" class="at-main" disabled>分离到独立图层</button>
+  </div>
+  <p>原稿保留。移开主体后可单独修整补底层。</p>
+ </section>
+ <section id="at-paint" hidden>
+  <h3>想改变哪里？</h3>
+  <div class="at-pair at-scope"><button id="at-smart">自动定位</button><button id="at-rect">框选区域</button><button id="at-obj">当前对象</button></div>
+  <p id="at-target"></p>
+  <!-- 描述、羽化与提交共用一块输入区，窄侧栏无需滚动寻找执行按钮。 -->
+  <div class="at-command">
+   <textarea id="at-brief" aria-label="重绘描述" aria-describedby="at-target at-brief-help" rows="4" maxlength="2400" placeholder="想改变哪里？比如，把船下的倒影画成一只水母。"></textarea>
+   <div class="at-command-actions">
+    <label class="at-range">羽化<input id="at-edge" type="range" min="0" max="96" value="8"><output>8</output></label>
+    <button class="at-main" id="at-submit">开始重绘　↵</button>
+   </div>
+  </div>
+  <p id="at-brief-help">回车提交，Shift + 回车换行。手动选区只发送外接矩形。回图存为独立版本。</p>
+  <div id="at-jobs" aria-live="polite"></div>
+  <details id="at-log" hidden><summary></summary><div id="at-older"></div></details>
+ </section>
+ <footer id="at-tip"></footer>
+</aside>
+</dialog>
+<dialog id="studio-log" class="studio-panel" aria-labelledby="journal-heading">
+<div class="studio-top"><h2 id="journal-heading">制作记录</h2><button id="log-return">返回作品　×</button></div>
+<section class="studio-summary"><span id="log-name"></span><p id="log-state"></p><select id="log-project" aria-label="切换项目"></select></section>
+<div id="log-items"></div></dialog>
+<script src="manual-canvas.js"></script><script src="animation-workbench.js"></script><script src="composition-canvas.js"></script><script src="genesis-gallery.js"></script><script src="studio-cinema.js"></script><script src="studio-scene.js"></script><script src="studio-layers.js"></script><script src="plugin-workbench.js"></script></body></html>

@@ -1,0 +1,285 @@
+#atelier .at-plate{margin:12px 0;font-size:12px;color:#acbfd3}
+#atelier #at-plate{max-width:68%}
+#atelier #at-stories{display:flex;gap:4px;margin-left:auto;overflow:auto;scrollbar-width:none;flex-shrink:0;max-width:48%}
+#atelier #at-stories button{color:#c6e7ff;background:#28394c85;font-size:12px;min-height:23px;padding:3px 9px}
+#atelier #at-stories:empty{display:none}
+#atelier #at-stories:not(:empty)+#at-reset{margin-left:0}
+#atelier .at-caption #at-focus{flex-shrink:3}
+/* 编辑器占据整块视口。所有样式限定在本对话框，保持原项目和精修页独立。 */
+#atelier[open]{--ink:#f3f6fb;--muted:#a0b0c3;--rim:#93b0cf26;--mist:#b4e2ff;--panel:#101721;position:fixed;inset:0;display:grid;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border:0;border-radius:0;padding:0;grid-template-columns:minmax(0,1fr) clamp(323px,24vw,393px);grid-template-rows:65px minmax(0,1fr);background:#090d13;color:var(--ink);font:13px/1.55 "Microsoft YaHei UI","PingFang SC",sans-serif;overflow:hidden;color-scheme:dark;isolation:isolate;text-align:left}
+#atelier::backdrop{background:#090d13}
+#atelier *{box-sizing:border-box;min-width:0;scrollbar-width:thin;scrollbar-color:#384958 transparent}
+#atelier [hidden]{display:none!important}
+#atelier :is(h3,p,nav,header,main,aside,footer){margin:0;position:static;max-width:none;max-height:none;background:none;border:0;border-radius:0}
+#atelier h3,#atelier b{font-weight:600;color:#e9f3fc;font-size:14px}
+#atelier :is(button,select,input,textarea){font:inherit;line-height:1.35;color:#e0eaf6;box-shadow:none;letter-spacing:0;min-height:0;height:auto;margin:0;outline-offset:3px}
+#atelier :is(select,input,textarea){border-radius:8px;background:#070c15a6;border:1px solid var(--rim);padding:8px 10px;accent-color:var(--mist);width:auto}
+#atelier button{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;min-height:34px;padding:7px 11px;border:1px solid transparent;border-radius:9px;background:none;color:#bac7d6;cursor:pointer;transition:background .22s,color .22s,border-color .22s,transform .2s}
+#atelier button:is(:hover,:focus-visible):enabled{background:#accfff1c;color:white;border-color:#d2eaff33}
+#atelier button:active:enabled{transform:scale(.965)}
+#atelier button:disabled,#atelier input:disabled{opacity:.42;cursor:default}
+#atelier button[aria-pressed=true]{background:#b0ddff20;color:#dcf4ff;border-color:#9bd8ff4d}
+#atelier button.at-main{background:linear-gradient(125deg,#f1faff,#bcdfff);color:#112236;font-weight:600;box-shadow:0 4px 16px #6faee516}
+#atelier button.at-main:enabled:hover{color:#020d1f;background:white;box-shadow:0 0 23px #86cff337}
+#atelier .at-top{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 20px 0 24px;border-bottom:1px solid var(--rim);background:#0b1018;z-index:3}
+#atelier :is(.at-brand,.at-actions,.at-row,.at-info,.at-caption,.at-tabs){display:flex;align-items:center;gap:8px}
+#atelier .at-brand{gap:12px;white-space:nowrap}
+#atelier .at-brand img{width:38px;height:36px;object-fit:contain}
+#atelier .at-brand b{font-family:SimSun,serif;font-size:21px;letter-spacing:.12em}
+#atelier .at-brand span{padding-left:16px;border-left:1px solid var(--rim);color:#b1bfd0}
+#atelier #at-close{font-size:23px;padding:0 10px;margin-left:3px}
+#atelier #at-remove:enabled{color:#f4bfaf}
+#atelier .at-floor{grid-column:1;display:grid;grid-template-rows:48px minmax(180px,1fr) auto;overflow:hidden;min-height:0;padding:0;background:radial-gradient(ellipse at 52% 50%,#152235 0%,#080d14 73%)}
+#atelier .at-info{padding:6px 22px;gap:16px;color:var(--muted);font-size:12px;white-space:nowrap}
+#atelier #at-history{max-width:38%;padding:5px 20px 5px 2px;font-size:14px;font-weight:600;background:transparent;border:0;color:white;text-overflow:ellipsis}
+#atelier option{background:#111d2d}
+#atelier #at-size{font-variant-numeric:tabular-nums}
+#atelier #at-msg{margin-left:auto;overflow:hidden;text-overflow:ellipsis;color:#bae6ff;white-space:normal;line-height:1.45}
+#atelier #at-field{position:relative;isolation:isolate;min-height:0;overflow:hidden}
+#atelier #at-screen{display:block;position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;background:transparent;border:none;padding:0;outline:none;touch-action:none;cursor:move}
+#atelier #at-busy{position:absolute;left:50%;top:40%;translate:-50% -50%;background:#060d18da;backdrop-filter:blur(18px);border:1px solid #88c9fa57;border-radius:20px;padding:10px 18px;pointer-events:none;color:#f3faff}
+#atelier #at-busy:before{content:"";display:inline-block;width:10px;height:10px;margin-right:10px;border:2px solid #a0d7ff;border-right-color:transparent;vertical-align:-2px;border-radius:50%;animation:at-spin .75s linear infinite}
+@keyframes at-spin{to{transform:rotate(360deg)}}
+#atelier #at-modes{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:3px;padding:5px;border:1px solid #a4c8fa36;border-radius:16px;background:linear-gradient(160deg,#1c2939df,#0f1723e6);box-shadow:0 5px 20px #0005,inset 0 1px #ffffff0d;backdrop-filter:blur(24px)}
+#atelier #at-modes button{font-size:12px;gap:7px}
+#atelier #at-zoom{border-left-color:var(--rim);border-radius:2px;font-variant-numeric:tabular-nums}
+#atelier .at-direct{padding:12px 20px 17px;border-top:1px solid var(--rim);background:#0c121b}
+#atelier .at-caption{margin-bottom:10px;gap:14px}
+#atelier .at-caption h3{white-space:nowrap}
+#atelier #at-focus{color:#9bb1c6;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#atelier #at-reset{padding:0;min-height:20px;margin-left:auto;color:#abdfff;font-size:12px}
+#atelier #at-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;min-height:119px}
+#atelier .at-look{isolation:isolate;position:relative;overflow:hidden;border-radius:11px;background:#0c141d;border:1px solid #b5c6dd33;animation:at-in .45s both}
+#atelier .at-look:nth-child(2){animation-delay:.06s}
+#atelier .at-look:nth-child(3){animation-delay:.12s}
+#atelier .at-look.chosen{border-color:#abdfff}
+#atelier .at-look button:first-child{position:absolute;inset:0;width:100%;height:100%;padding:0;border:none;display:block;text-align:left}
+#atelier .at-look img{width:100%;height:100%;display:block;object-fit:cover;object-position:center;transition:transform .55s}
+#atelier .at-look:hover img{transform:scale(1.065)}
+#atelier .at-look span{display:block;position:absolute;inset:auto 0 0;padding:30px 12px 10px;background:linear-gradient(transparent,#060e19ed);pointer-events:none;text-shadow:0 1px 4px #000}
+#atelier .at-look b{font-size:16px;font-weight:500;letter-spacing:.04em}
+#atelier .at-look small{display:block;font-size:11px;color:#d2deee;overflow:hidden;text-overflow:ellipsis;line-height:1.6}
+#atelier .at-look button:not(:first-child){position:absolute;z-index:1;top:6px;right:6px;background:#050b13cd;border:1px solid #fff3;padding:3px 7px;font-size:11px;min-height:24px;color:white}
+#atelier .at-look button:nth-child(3){right:auto;left:6px;opacity:0}
+#atelier .at-look:is(:hover,:focus-within,.chosen) button:nth-child(3){opacity:1}
+@keyframes at-in{from{transform:translateY(9px);opacity:0}to{opacity:1;transform:none}}
+#atelier .at-side{grid-column:2;display:flex;flex-direction:column;min-height:0;border-left:1px solid var(--rim);background:var(--panel);overflow:auto;padding:0 17px 14px}
+#atelier .at-tabs{position:sticky;top:0;background:var(--panel);z-index:4;gap:4px;padding:14px 0;border-bottom:1px solid var(--rim);margin-bottom:15px}
+#atelier .at-tabs button{flex:1;padding:8px 5px;font-size:14px}
+#atelier .at-row{gap:6px;justify-content:space-between}
+#atelier #at-count{margin-right:auto;color:#93a8c0;font-size:12px}
+#atelier #at-add{width:104px;font-size:12px;padding:5px 3px}
+#atelier #at-list{margin:12px 0 4px;max-height:clamp(123px,23vh,275px);overflow-y:auto}
+#atelier .at-layer{display:flex;align-items:center;margin-bottom:5px;border:1px solid transparent;border-radius:10px;padding:3px;transition:background .2s}
+#atelier .at-layer.chosen{border-color:#99cdec44;background:#233349}
+#atelier .at-layer button{padding:4px 6px;font-size:12px}
+#atelier .at-layer .at-lock{font-size:11px;color:#aabacf}
+#atelier .at-layer .at-select{flex:1;justify-content:flex-start;overflow:hidden;gap:10px;color:white;font-size:13px}
+#atelier .at-layer img{width:58px;height:37px;object-fit:contain;background:#080f19;border:1px solid #ffffff12;border-radius:5px}
+#atelier .at-tools{padding:4px 0 12px;border-bottom:1px solid var(--rim);margin-bottom:15px}
+#atelier .at-tools button{padding:4px;min-height:26px;font-size:12px;flex:1}
+#atelier #at-name{max-width:62%;min-width:0;font-size:12px;padding:6px}
+#atelier #at-focus-layer{font-size:12px;padding:5px 10px;background:#81ceff0e;color:#b9dcfa;border:1px solid #81ceff35;white-space:nowrap}
+#atelier .at-xy{margin:13px 0;gap:10px}
+#atelier .at-xy label{display:flex;align-items:center;gap:9px;flex:1;padding:5px 9px;background:#0a101a;border:1px solid var(--rim);border-radius:8px;color:#9eb0c5}
+#atelier .at-xy input{width:100%;padding:3px 0;background:none;border:0;font-variant-numeric:tabular-nums}
+#atelier .at-range{display:grid;grid-template-columns:62px 1fr 46px;align-items:center;color:#b2c0d1;gap:10px;font-size:12px;margin:12px 0}
+#atelier .at-range output{text-align:right;font-variant-numeric:tabular-nums}
+#atelier input[type=range]{width:100%;height:21px;margin:0;padding:0;cursor:pointer;border:0}
+#atelier #at-color{width:48px;height:29px;padding:1px 4px;margin-right:auto}
+#atelier #at-clear{font-size:12px}
+#atelier .at-wide{width:100%;margin-top:15px;min-height:40px}
+#atelier p,#atelier #at-tip{font-size:12px;color:#9aafc6;line-height:1.8;white-space:normal;margin:11px 0}
+#atelier #at-tip{margin:auto 0 0;padding-top:18px}
+#atelier .at-pair{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0}
+#atelier .at-pair button,#atelier #at-jobs button,#atelier #at-find{background-color:#bacce80c;border-color:var(--rim)}
+#atelier .at-matte{background:repeating-conic-gradient(#192637 0 25%,#111b29 25% 50%) 0/18px 18px;display:grid;place-items:center;height:clamp(100px,18vh,210px);border-radius:10px;padding:9px;margin-top:8px}
+#atelier #at-mask{max-width:100%;width:100%;height:100%;object-fit:contain;min-height:0}
+#atelier :is(#at-label,textarea){width:100%;padding:12px;resize:vertical;line-height:1.7}
+#atelier textarea:focus{border-color:#96dbff}
+@media(max-width:1040px){
+ #atelier .at-brand span,#atelier #at-modes i,#atelier #at-size{display:none}
+ #atelier .at-top{padding:0 10px;gap:2px}#atelier .at-actions{gap:1px}#atelier .at-top button{padding:5px 7px;font-size:12px}
+ #atelier .at-look small{display:none}#atelier .at-direct{padding:10px}#atelier #at-options{gap:6px;min-height:91px}
+}
+@media(max-width:800px){
+ #atelier[open]{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(300px,55dvh) minmax(0,1fr)}
+ #atelier .at-floor{grid-row:2;grid-template-rows:34px minmax(146px,1fr) auto}
+ #atelier .at-side{grid-column:1;grid-row:3;border:0;border-top:1px solid var(--rim)}
+ #atelier .at-brand{display:none}#atelier .at-top{padding:6px;flex-wrap:wrap;justify-content:center}
+ #atelier .at-tabs{margin-bottom:7px;padding:6px 0}
+ #atelier #at-modes{bottom:6px;padding:3px;gap:1px}
+ #atelier #at-modes button{padding:4px 7px;font-size:11px}
+ #atelier .at-info{padding:2px 10px;gap:8px}
+ #atelier .at-look b{font-size:12px}#atelier #at-options{min-height:68px}
+ #atelier .at-look span{padding:19px 6px 6px}
+ #atelier .at-caption{margin-bottom:4px}#atelier .at-direct{padding:6px 10px}
+ #atelier .at-look button:nth-child(3){display:none}
+ #atelier #at-history{max-width:47%}
+}
+@media(max-height:685px) and (min-width:801px){#atelier #at-options{min-height:78px}#atelier .at-look small{display:none}#atelier .at-direct{padding:6px 18px 8px}#atelier[open]{grid-template-rows:50px minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){#atelier *,#atelier *:before{animation:none!important;transition:none!important}}
+
+
+/* 导演意见与画布保持并排，实际发送前可以检查建议框和原文。 */
+#atelier #at-eye{color:#ecd5aa;border:1px solid #ceae7057;padding:4px 10px;background:#251f19;white-space:nowrap;flex-shrink:0}
+#atelier .at-tabs button{font-size:13px;padding:7px 2px;white-space:nowrap}
+#atelier #at-director h3{font-size:17px;font-weight:550;margin:4px 0}
+#atelier #at-notes p{font-size:13px;color:#d3dfe9;margin:14px 0;line-height:1.8}
+#atelier #at-notes b{color:#e6c08a;margin-right:12px;font-weight:500}
+#atelier #at-notes .at-idea{width:100%;text-align:left;border-bottom:1px solid var(--rim);border-radius:0;padding:13px 5px;display:grid;gap:6px;white-space:normal;overflow-wrap:anywhere;transition:padding-left .23s,background .2s}
+#atelier #at-notes .at-idea:is(:hover,:focus-visible){background:#9edbff0d;padding-left:12px}
+#atelier #at-notes strong{color:#bde4ff;font-size:14px}
+#atelier #at-notes span{font-size:12px;line-height:1.68;color:#bbc9d8}
+#atelier .at-switch{display:flex;align-items:center;gap:7px;margin-top:22px;font-size:12px;cursor:pointer}
+#atelier .at-switch input{width:16px;height:16px;accent-color:#eaca96}
+#atelier #at-paint textarea{font-size:14px;line-height:1.75;padding:12px}
+#atelier #at-jobs p{color:#bfd4e3;line-height:1.8;overflow-wrap:anywhere}
+#atelier .at-working::before{content:'';display:inline-block;width:7px;height:7px;background:#edce98;border-radius:50%;margin:0 8px 1px 0;animation:at-pulse 1.35s ease-in-out infinite alternate}
+@keyframes at-pulse{from{opacity:.38}to{opacity:1;box-shadow:0 0 11px #efc58d88}}
+@media(max-width:800px){#atelier .at-caption{gap:6px}#atelier #at-stories{max-width:35%}#atelier #at-eye{font-size:12px}}
+
+/* 不挤压窄屏的手选入口。 */
+#atelier .at-scope{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#atelier .at-scope button{padding:7px 2px;font-size:13px}
+
+/* 场景提示在预览的坐标系中移动，不影响作品和导出的原件。 */
+#atelier #at-framing{position:absolute;pointer-events:none;z-index:1;border:1px solid #ffd798e6;box-shadow:0 0 0 1px #160e0b80,0 0 0 4000px #02071169,inset 0 0 22px #edaf4c1a;border-radius:3px;transition:left .32s cubic-bezier(.18,.8,.21,1),top .32s cubic-bezier(.18,.8,.21,1),width .32s ease,height .32s ease;animation:at-in .23s ease-out}
+#atelier #at-framing span{display:block;position:absolute;left:-1px;bottom:calc(100% + 5px);padding:3px 9px;border-radius:5px;background:#f1d7aa;color:#261e13;font-size:12px;line-height:1.6;white-space:nowrap;max-width:min(42vw,285px);overflow:hidden;text-overflow:ellipsis}
+#atelier #at-framing.inside span{bottom:auto;top:0;border-top-left-radius:0}
+#atelier #at-framing.working{animation:at-live 2s ease-in-out infinite alternate}
+#atelier :is(#at-modes,#at-busy){z-index:2}
+/* 提案随作品变化，不为凑齐卡片而填空；长序列横移查看。 */
+#atelier #at-cuts{display:grid;grid-auto-flow:column;grid-auto-columns:max(min(165px,100%),calc((100% + 13px) / var(--take,3) - 13px));overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;gap:13px;height:119px}
+#atelier #at-notes .at-verdict{display:block;margin:12px 0;color:#f1d9ab;font-size:16px}
+#atelier #at-notes .at-transfer{padding:13px 14px;background:#93c3f20c;border-left:2px solid #85bde59c;margin:12px 0;line-height:1.75}
+#atelier #at-notes .at-transfer small{display:block;color:#b5c8d6;margin-bottom:8px}
+#atelier #at-notes .at-transfer button{margin-top:6px}
+#atelier #at-cuts .at-shot{min-width:0}
+#atelier .at-shot{position:relative;background:#060e17;padding:0;overflow:hidden;display:block;text-align:left;border:1px solid #baa78742;animation:at-in .4s both}
+#atelier .at-shot:nth-child(2){animation-delay:.055s}
+#atelier .at-shot:nth-child(3){animation-delay:.11s}
+#atelier .at-shot canvas{display:block;position:static;width:100%;height:100%;object-fit:cover;opacity:.93;transition:transform .5s cubic-bezier(.17,.76,.17,1)}
+#atelier .at-shot.at-in-view canvas{transform:scale(1.055)}
+#atelier .at-shot span{position:absolute;inset:auto 0 0;padding:32px 14px 11px;background:linear-gradient(transparent,#080c15ef);color:#fff1d9;font-size:14px;text-overflow:ellipsis;overflow:hidden}
+#atelier .at-shot.at-in-view,#atelier #at-notes .at-idea.at-in-view{background:#ecbf770e;border-color:#ebc88e85}
+#atelier #at-notes .at-idea.at-in-view strong{color:#ffdea9}
+#atelier #at-byline{color:#96b0c5;font-size:12px;letter-spacing:.03em}
+#atelier .at-matte{position:relative}
+#atelier .at-matte[data-base="1"]{background:#fcfcfa}
+#atelier .at-matte[data-base="2"]{background:#030508}
+#atelier #at-ground{position:absolute;right:6px;bottom:6px;border:1px solid #b3c7df42;background:#080f19c9;color:white;font-size:11px;padding:4px 9px;min-height:22px}
+#atelier #at-ground:disabled{display:none}
+#atelier .at-level{margin:10px 0}
+#atelier #at-check{margin:10px 0 14px;border-bottom:1px solid var(--rim);padding-bottom:11px;animation:at-in .38s both}
+#atelier #at-check .at-row b{font-size:12px;font-weight:500;color:#bdd0df}
+#atelier #at-fit-change{font-size:12px;color:#bae1ff;min-height:26px;padding:3px 9px}
+#atelier .at-inspect{position:relative;background:#040810;aspect-ratio:640/300;min-height:62px;overflow:hidden;border:1px solid #abc8e82a;border-radius:8px;margin:6px 0;isolation:isolate}
+#atelier #at-duel{width:100%;height:100%;display:block;position:static}
+#atelier .at-inspect span{position:absolute;bottom:6px;left:6px;background:#03080fc7;color:#d1ddec;border-radius:4px;padding:2px 6px;font-size:10px;pointer-events:none}
+#atelier .at-inspect span+span{left:auto;right:6px;color:#f9d7ac}
+#atelier #at-wipe{appearance:none;position:absolute;inset:0;cursor:ew-resize;inline-size:100%;height:100%;margin:0;background:none;padding:0;border:0;border-radius:0}
+#atelier #at-wipe::-webkit-slider-thumb{appearance:none;width:13px;height:28px;border-radius:9px;background:#fff4dd;box-shadow:0 2px 12px #0009}
+#atelier #at-wipe:focus-visible{outline:2px solid #ffeac9;outline-offset:-2px}
+#atelier #at-impact{margin:0;color:#a4bcce;font-size:11px}
+#atelier #at-impact.subtle{color:#f0c489}
+#atelier #at-log{color:#9db5cc;margin-top:18px;padding-top:13px;border-top:1px solid var(--rim)}
+#atelier #at-log summary{cursor:pointer;font-size:12px}
+#atelier .at-receipt{padding:8px 0;font-size:13px}
+#atelier .at-receipt p{margin:6px 0}
+/* 中断时仍能辨认原句，过长的提案保留前两行和完整悬停文本。 */
+#atelier #at-jobs .at-unsent{margin:12px 0 4px;padding:10px 14px 14px;border-left:2px solid #edbd75;background:#e5b26a09}
+#atelier #at-jobs .at-draft{color:#fff1da;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#atelier #at-jobs .at-unsent button{color:#ffe1ae;margin-top:3px;border-color:#edbd755e}
+#atelier #at-jobs .at-unsent button:hover{background-color:#e5b26a17}
+#atelier #at-older .at-receipt{border-bottom:1px solid var(--rim);font-size:12px}
+#atelier #at-older button{background:#ffffff0a;font-size:12px}
+#atelier .at-progress{display:flex;gap:6px}
+#atelier .at-progress span{flex:1;color:#8295a8;font-size:11px;line-height:2.1;border-top:2px solid #2c3e4f}
+#atelier .at-progress span.now{color:#fcd69e;border-color:#dcb373;animation:at-pulse 1.55s ease-in-out infinite alternate}
+#atelier .at-progress span.passed{color:#8fdadb;border-color:#73b8c7}
+@keyframes at-live{to{box-shadow:0 0 0 1px #160e0b80,0 0 0 4000px #0207112e,inset 0 0 30px #ecb45933}}
+@media(max-width:1040px),(max-height:685px){#atelier #at-cuts{gap:6px;height:87px}#atelier .at-shot span{padding:22px 7px 7px;font-size:12px}}
+@media(max-width:800px){#atelier #at-cuts{height:68px}#atelier .at-shot span{font-size:11px;padding-inline:5px}#atelier #at-focus{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}}
+@media(prefers-reduced-motion:reduce){#atelier :is(#at-framing,.at-shot,.at-shot canvas,.at-progress span,#at-check){animation:none!important;transition:none!important}}
+
+/* 判断卡的观察框只作用于预览。琥珀色与冷色的可编辑选区区分。 */
+#atelier #at-notes .at-match{margin:14px 0 19px;padding:10px 12px 11px;background:linear-gradient(110deg,#d99c4511,#e7ba6702);border-left:2px solid #e7bc8094;line-height:1.78;font-size:13px;color:#e1e7ec;white-space:normal;overflow-wrap:anywhere}
+#atelier #at-observe{display:block;margin-top:8px;font-size:12px;color:#f7d7a0;border:1px solid #cca05c42;padding:5px 8px;white-space:normal}
+#atelier #at-observe:is(:hover,:focus-visible,[aria-pressed=true]){background:#ebc38820;color:#fff0d2;border-color:#e4c89e9e}
+#atelier :is(.at-level,.at-scope) button[aria-pressed=true]{color:#edf8ff;background:#92caff23;border-color:#a4d8ff68}
+#atelier canvas[data-mode=smart]{cursor:crosshair}
+
+/* 预览用黑白背景复查毛边，按钮不改变实际素材。 */
+#atelier .at-pair button[aria-pressed=true]{border-color:#91caff85;background:#88caff24;color:#e3f7ff}
+/* 只有一张图片时仍能直接精抠，真实底片和局部估算分开标识。 */
+#atelier .at-matting{display:flex;gap:6px}
+#atelier .at-matting button{flex:1;min-width:0;color:#f5d9af;border:1px solid #ebc3864a;background:#e9b9680b;padding:9px 3px}
+#atelier .at-matting button:hover:not(:disabled){background:#e9b96819}
+#atelier .at-matting button[aria-pressed=true]{border-color:#f2c581a1;background:#e9b96820}
+#atelier #at-estimate{color:#abdcf2;background:#5cbcf00a;border-color:#74c9ed47}
+#atelier #at-estimate:hover:not(:disabled){background:#5cbcf019}
+#atelier #at-estimate[aria-pressed=true]{border-color:#7bd7ff97;background:#5cbcf021}
+#atelier #at-fine-tip{margin:6px 0 8px}
+#atelier #at-inspect-cut{position:absolute;left:6px;bottom:6px;border:1px solid #b3c7df42;background:#080f19cc;color:white;font-size:11px;padding:4px 9px;min-height:22px}
+#atelier #at-inspect-cut:disabled{display:none}
+
+/* 细节按同一缩放比并排。横向长条改成两行，避免细线在窄侧栏里消失。 */
+#atelier .at-review-options{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin:12px 0 10px}
+#atelier .at-review-options .at-switch{margin:0;color:#c4d0dd}
+#atelier .at-review-options .at-switch:has(input:checked){color:#ffe0aa}
+#atelier #at-paired-tip{line-height:1.6;font-size:12px;color:#bdd1df;margin:0 0 12px}
+#atelier #at-notes .at-decision{margin:15px 0 8px;padding-top:10px;border-top:1px solid var(--rim)}
+#atelier #at-notes .at-decision strong{font-size:14px;font-weight:550;color:#f6ddb3}
+#atelier #at-notes .at-decision p{margin:8px 0 12px}
+#atelier #at-pair-strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;width:100%;padding:0;overflow:hidden;border-radius:7px;border:1px solid #284057;background:#0b1320;margin-top:9px;cursor:zoom-in;white-space:normal;line-height:1.3}
+#atelier #at-pair-strip:empty{display:none}
+#atelier #at-pair-strip.wide{grid-template-columns:minmax(0,1fr)}
+#atelier #at-pair-strip:hover{border-color:#cca86f}
+#atelier #at-pair-strip div{background:#060a11;position:relative;min-width:0;display:grid;align-items:center}
+#atelier #at-pair-strip canvas{width:100%;height:auto;display:block;max-height:144px;object-fit:contain;position:static}
+#atelier #at-pair-strip span{font-size:11px;color:#f5f7fa;letter-spacing:.08em;line-height:1.4;position:absolute;left:4px;top:4px;padding:2px 5px;background:#070e17c9;border-radius:3px}
+#atelier #at-pair-strip.wide div{display:flex;gap:6px;padding-right:6px;flex-direction:row-reverse}
+#atelier #at-pair-strip.wide span{position:static;flex:none;white-space:nowrap;background:none}
+#atelier #at-pair-strip.wide canvas{flex:1;min-width:0;width:auto;max-height:105px}
+/* 尺寸按素材原始宽高计算。小窗口内把确认按钮和名称放在一行，让遮罩可看、可保存。 */
+#atelier .at-wh{margin-top:-6px;font-size:12px;font-variant-numeric:tabular-nums}
+#atelier .at-xy :is(label,input){min-width:0;white-space:nowrap}
+#atelier .at-cut-apply{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:8px 0;background:var(--panel)}
+#atelier .at-cut-apply #at-label{min-width:0;padding:8px 10px}
+#atelier #at-split{padding:9px 16px;min-height:40px}
+#atelier #at-model{margin:9px 0 0;font-size:12px;font-variant-numeric:tabular-nums}
+#atelier .at-observation-tools{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+#atelier .at-observation-tools #at-observe{margin:0;flex:1 0 auto;font-size:12px}
+#atelier #at-lift-observed{color:#b8e5ff;border:1px solid #74c9ed47;padding:5px 7px;font-size:12px}
+#atelier #at-lift-observed:is(:hover,:focus-visible){background:#80cff324}
+@media(min-width:801px) and (min-height:530px){
+ #atelier .at-side{scroll-padding-block:68px 64px}
+ #atelier .at-cut-apply{position:sticky;bottom:-14px;z-index:3;box-shadow:0 -10px 14px -9px #07111dd4}
+}
+/* 保持重绘输入、边缘控制与提交为同一视觉单元。缩小侧栏时优先收起重复标题。 */
+#atelier .at-command{border:1px solid #97bde53b;border-radius:14px;background:#08121e;overflow:hidden}
+#atelier .at-command:focus-within{border-color:#9ad6ff8c;box-shadow:0 0 0 3px #81ceff0a,0 10px 28px #03091045}
+#atelier #at-paint #at-brief{display:block;width:100%;margin:0;resize:vertical;min-height:58px;max-height:40dvh;border:0;background:none;box-shadow:none;outline:none}
+#atelier .at-command-actions{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:6px 8px 8px;gap:16px}
+#atelier .at-command .at-range{grid-template-columns:auto minmax(26px,1fr) 23px;gap:6px;margin:0 0 0 4px}
+#atelier #at-edge{min-width:0;width:100%;margin:0}
+#atelier #at-submit{margin:0;width:auto;min-height:36px;padding:7px 15px;white-space:nowrap}
+#atelier #at-brief-help{margin:10px 0;font-size:12px;line-height:1.6}
+@media(prefers-reduced-motion:no-preference){#atelier .at-command{transition:border-color .2s,box-shadow .2s}}
+@media(max-width:800px){
+ #atelier #at-paint h3{display:none}
+ #atelier #at-paint .at-scope{margin:0}
+ #atelier #at-target{font-size:12px;line-height:1.45;margin:5px 0;overflow-wrap:anywhere}
+ #atelier #at-paint #at-brief{height:clamp(60px,9.5dvh,98px);padding:8px 10px;line-height:1.5}
+ #atelier #at-submit{min-height:34px;padding:6px 12px}
+ #atelier .at-command-actions{padding:3px 6px 6px;gap:11px}
+}
+@media(max-width:800px) and (max-height:736px){
+ #atelier[open][data-atelier-tab="paint"]{grid-template-rows:auto minmax(246px,calc(100dvh - 310px)) minmax(0,1fr)}
+}
+
+/* 两端使用同一拖杆，切换局部不覆盖整幅比对。 */
+#atelier #at-zones:not([hidden]){display:grid;grid-template-columns:1.23fr 1fr 1fr;gap:4px;margin:9px 0 7px}
+#atelier #at-zones button{font-size:12px;white-space:nowrap;padding:4px 3px}
+#atelier #at-zones button[aria-pressed=true]{color:#d3f6ff;border-color:#88c6e07c;background:#1e394a}

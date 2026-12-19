@@ -1,0 +1,196 @@
+/* 取景以作品为底，左右留白只从原图取色，所有控制与注记独立于画布。 */
+#at-cinema:not([open]){display:none}
+#atelier #at-cinema[open]{--light:#d0e9fc;--frame:clamp(22px,4.5vw,92px);--foot:142px;--title:clamp(27px,min(4vw,6.4vh),68px);position:fixed;inset:0;display:block;isolation:isolate;max-width:none;max-height:none;width:100vw;height:100dvh;margin:0;background:#020509;color:#f6f9fe;border:none;border-radius:0;padding:0;overflow:hidden;box-sizing:border-box;color-scheme:dark}
+#at-cinema::backdrop{background:#06080d}
+#at-cinema #at-stage,#at-cinema .ci-backdrop,#at-cinema #at-stage canvas,#at-cinema #at-atmosphere{position:absolute;inset:0;display:block;width:100%;height:100%;padding:0;margin:0;background:none;border:none;outline:none;max-width:none;max-height:none;touch-action:none;border-radius:0}
+/* 虚化底片的过扫描只在背景内裁切，避免小屏获得额外的可滚动区域。 */
+#at-cinema .ci-backdrop{overflow:hidden;pointer-events:none}
+#at-cinema #at-stage{cursor:grab}
+#at-cinema #at-stage:active{cursor:grabbing}
+#at-cinema #at-stage:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(2,5,10,.8),transparent 17%,transparent 54%,#03061024 60%,#030711db 87%,#02060cf5),radial-gradient(ellipse 70% 55% at left bottom,#010610cf,transparent)}
+#at-cinema #at-atmosphere{filter:blur(40px) saturate(1.6);transform:scale(1.28);opacity:.55;pointer-events:none}
+#at-cinema #at-film{mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent)}
+#at-cinema #at-glow{z-index:1;pointer-events:none}
+#atelier #at-cinema .ci-head,#atelier #at-cinema .ci-foot,#at-cinema .ci-story{position:absolute;left:var(--frame);right:var(--frame);display:flex;align-items:center;z-index:2;margin:0;padding:0;pointer-events:none}
+#atelier #at-cinema .ci-head{top:max(20px,3.2vh);justify-content:space-between;height:41px}
+#at-cinema :is(button,input,.ci-switch,#at-chapters){pointer-events:auto;touch-action:manipulation}
+#at-cinema .ci-brand,#at-cinema .ci-transport,#at-cinema .ci-controls,#at-cinema .ci-switch{display:flex;align-items:center;gap:10px}
+#at-cinema .ci-brand img{width:37px;height:auto;background:transparent}
+#at-cinema .ci-brand b{font:600 19px/1.3 "STSong","SimSun",serif;color:#fff;letter-spacing:.18em}
+#at-cinema #at-format{color:#d8e4ebae;letter-spacing:.2em;border-left:1px solid #becbd463;padding:0 0 0 14px;font-size:12px}
+#at-cinema .ci-switch{position:absolute;left:50%;transform:translateX(-50%);background:#121a2873;border:1px solid #b0cfe333;border-radius:32px;gap:0;padding:3px;backdrop-filter:blur(20px)}
+#at-cinema .ci-switch button{font-weight:500;letter-spacing:.12em;min-height:31px;padding:6px 19px;border-radius:20px}
+#at-cinema .ci-switch button[aria-pressed=true]{background:#ebf4ffed;color:#0b1723}
+#at-cinema #at-curtain,#at-cinema #at-run{font:300 25px/1 Arial, sans-serif;height:42px;width:42px;border:1px solid #dcebf34a;border-radius:50%;color:#f6fbff;background:#10182780;backdrop-filter:blur(14px);outline-offset:4px}
+#at-cinema #at-curtain:hover,#at-cinema #at-run:hover{background:#ffffff30}
+#at-cinema .ci-story{bottom:calc(var(--foot) + clamp(20px,4vh,62px));flex-direction:column;align-items:flex-start;right:auto;max-width:min(680px,67vw);gap:12px;text-shadow:0 2px 18px #020508cc,0 1px 4px #030812cc}
+#at-cinema #at-shot-type{display:flex;gap:14px;align-items:center;font-size:13px;font-weight:500;letter-spacing:.24em;color:var(--light)}
+#at-cinema #at-shot-type:before{content:'';height:1px;width:56px;background:linear-gradient(to right,transparent,var(--light));box-shadow:0 0 18px var(--light)}
+#at-cinema #at-shot-name{font:600 var(--title)/1.22 "STSong","Songti SC","SimSun","Microsoft YaHei",serif;letter-spacing:.055em;background:none;color:#fff;margin:0;border:0;padding:0;text-align:left;text-wrap:balance;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#at-cinema #at-shot-text{color:#ecf1f7e8;font:400 clamp(14px,1.13vw,19px)/1.72 "Microsoft YaHei UI","PingFang SC",sans-serif;letter-spacing:.04em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#at-cinema .ci-foot{bottom:max(16px,3vh);flex-direction:column;gap:13px}
+#at-cinema #at-chapters{position:relative;display:flex;gap:6px;align-self:stretch;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x}
+#at-cinema #at-chapters button{position:relative;display:block;flex:1 0 75px;min-width:0;padding:0;overflow:hidden;height:54px;border-radius:6px;border:1px solid #d3e2fa18;background:#050914}
+#at-cinema #at-chapters canvas{position:absolute;width:100%;height:100%;inset:0;border-radius:0;object-fit:cover;border:none;background:none;opacity:.57;padding:0;pointer-events:none}
+#at-cinema #at-chapters span{position:absolute;font:500 11px/1.2 Georgia,serif;bottom:4px;left:7px;color:#fff;text-shadow:0 1px 3px #000,0 0 7px #000}
+#at-cinema #at-chapters button[aria-pressed=true]{flex-grow:1.75;flex-basis:112px;border-color:var(--ink)}
+#at-cinema #at-chapters button[aria-pressed=true] canvas,#at-cinema #at-chapters button:is(:hover,:focus-visible) canvas{opacity:1}
+#at-cinema .ci-controls{gap:clamp(10px,1.8vw,30px);width:100%;color:#fff}
+#at-cinema .ci-transport{gap:4px}
+#at-cinema .ci-transport button{font:300 27px/1 Georgia,serif;padding:0;width:34px;height:34px}
+#at-cinema #at-run{height:40px;width:40px}
+#at-cinema #at-run i{width:10px;height:14px;display:block;border-inline:3px solid #f1f6ff;box-sizing:border-box}
+#at-cinema #at-run[aria-pressed=false] i{width:0;height:0;border:7px solid transparent;border-right:0;border-left:11px solid #f1f6ff;transform:translateX(2px)}
+#at-cinema #at-shot-count{font:16px/1.3 Georgia,serif;white-space:nowrap;letter-spacing:.03em;font-variant-numeric:tabular-nums}
+#at-cinema #at-seek{appearance:none;flex:1;min-width:12px;border:0;border-radius:0;background:linear-gradient(to right,var(--light) var(--amount,0%),#dee9ff45 var(--amount,0%)) center/100% 2px no-repeat;padding:0;height:28px;cursor:ew-resize;touch-action:none}
+#at-cinema #at-seek::-webkit-slider-thumb{appearance:none;width:8px;height:8px;border-radius:50%;background:var(--light);box-shadow:0 0 18px var(--light)}
+#at-cinema #at-land{border:1px solid #d2edff52;background:#c9e3ff18;color:#ecf4ff;padding:9px 17px;border-radius:25px}
+#at-cinema #at-land:hover{color:#0a101c;background:var(--light)}
+#at-cinema #at-raw-view{touch-action:none;user-select:none}
+#atelier #at-cinema[data-clean=true] :is(.ci-story,.ci-head,.ci-foot,#at-glow){opacity:0}
+#atelier #at-cinema[data-clean=true] #at-stage:after{opacity:0}
+#at-cinema[data-clean=true] #at-film{mask-image:none}
+@media(prefers-reduced-motion:no-preference){
+ #at-cinema[open]{animation:ciOpen .48s cubic-bezier(.18,.78,.2,1) both}
+ @keyframes ciOpen{from{opacity:.05;transform:scale(.985)}}
+ #at-cinema :is(.ci-head,.ci-story,.ci-foot,#at-glow),#at-cinema #at-stage:after{transition:opacity .19s ease}
+ #at-cinema #at-chapters canvas{transition:opacity .3s ease,transform .6s cubic-bezier(.24,.87,.2,1)}
+ #at-cinema #at-chapters button:hover canvas{transform:scale(1.1)}
+}
+@media(max-width:720px),(max-height:640px){
+ #atelier #at-cinema[open]{--frame:18px;--foot:110px;--title:clamp(23px,6.5vw,39px)}
+ #atelier #at-cinema .ci-head{top:12px}
+ #at-cinema #at-curtain{width:34px;height:34px}
+ #at-cinema .ci-brand img{width:28px}
+ #at-cinema .ci-brand b{font-size:15px}
+ #at-cinema #at-format{display:none}
+ #at-cinema .ci-switch button{padding:4px 11px;font-size:12px;min-height:26px}
+ #at-cinema .ci-story{max-width:calc(100% - 2 * var(--frame));gap:8px}
+ #at-cinema #at-shot-type{font-size:11px;gap:7px}
+ #at-cinema #at-shot-type:before{width:26px}
+ #at-cinema #at-shot-text{font-size:13px;line-height:1.6}
+ #at-cinema #at-chapters button{height:39px;flex-basis:57px}
+ #at-cinema #at-chapters button[aria-pressed=true]{flex-basis:83px}
+ #at-cinema .ci-foot{gap:8px;bottom:12px}
+ #at-cinema .ci-controls{gap:6px}
+ #at-cinema .ci-transport{gap:1px}
+ #at-cinema .ci-transport button{width:25px;font-size:22px}
+ #at-cinema #at-run{width:32px;height:32px}
+ #at-cinema #at-land,#at-cinema #at-raw-view{padding:6px;font-size:11px}
+ #at-cinema #at-shot-count{font-size:13px}
+}
+@media(max-width:540px){#at-cinema #at-shot-count{display:none}}
+@media(max-height:520px){#at-cinema #at-shot-text{display:none}#at-cinema .ci-story{bottom:99px;gap:4px}}
+
+/* 字幕根据两端的位置靠边，避免盖住灯火、瞳孔等小而亮的标记。 */
+#at-cinema[data-caption=right] .ci-story{left:auto;right:var(--frame);align-items:flex-end;text-align:right;max-width:48vw}
+#at-cinema[data-caption=right] .ci-story #at-shot-name{text-align:right}
+#at-cinema #at-shot-type span{font-size:12px;color:#dce7f3c9;letter-spacing:.035em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40vw}
+#at-cinema #at-shot-type{white-space:nowrap;max-width:100%}
+#at-cinema #at-film{mask-image:none}
+#at-cinema[data-caption=right] #at-stage:after{transform:scaleX(-1)}
+#at-cinema #at-chapters.ci-few b{position:relative;font:500 12px/1.5 "Microsoft YaHei UI",sans-serif;display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;text-align:left;padding:0 16px 0 84px;color:#dce7f1}
+#at-cinema #at-chapters.ci-few button{flex:1 0 171px;background:#131d2899;min-width:0}
+#at-cinema #at-chapters.ci-few canvas{mask-image:linear-gradient(90deg,#000 52%,transparent);width:95px}
+#at-cinema #at-chapters.ci-few button[aria-pressed=true]{background:color-mix(in srgb,var(--ink) 14%,#0b121c)}
+#at-cinema #at-chapters.ci-few button[aria-pressed=true] b{color:var(--ink)}
+@media(max-width:720px){
+ #at-cinema #at-shot-type span{display:none}
+ #at-cinema #at-chapters.ci-few button{flex-basis:130px}
+ #at-cinema #at-chapters.ci-few b{font-size:11px;padding:0 7px 0 49px}
+ #at-cinema #at-chapters.ci-few canvas{width:60px}
+}
+
+/* 竖图中的原海报标题常落在字幕位置，留住原画且给小屏文字一个干净的底色。 */
+@media(max-width:720px){
+ #at-cinema #at-stage:after{background:linear-gradient(180deg,#02060dcc,transparent 15%,transparent 55%,#050a1294 67%,#030811f5 77%,#030810fa)}
+}
+
+/* 以两张同倍率的原画取景对读亮部、材质和干涉处。中央十字留空，避免遮住目标像素。 */
+#at-cinema .ci-head-actions{display:flex;align-items:center;gap:18px}
+#at-cinema #at-optic{padding:9px 15px;background:#10182599;border:1px solid #ccdced47;border-radius:24px;color:#edf5ff;backdrop-filter:blur(18px);letter-spacing:.08em}
+#at-cinema #at-optic:hover{color:#131822;background:var(--light)}
+#at-cinema :is(#at-optic[hidden],#at-optics:not([open])){display:none}
+#at-optics::backdrop{background:#05080fcf;backdrop-filter:blur(36px) saturate(.65)}
+#atelier #at-optics[open]{--gap:clamp(16px,4vw,72px);display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(12px,3vh,48px);background:none;color:#f2f6fa;width:100vw;height:100dvh;position:fixed;inset:0;box-sizing:border-box;margin:0;padding:clamp(16px,4vh,54px) var(--gap);border:0;max-width:none;max-height:none;overflow:hidden;isolation:isolate;box-shadow:none}
+#at-optics header,#at-optics footer{position:relative;display:flex;justify-content:space-between;align-items:center;gap:16px;width:100%;margin:0;background:none;padding:0;border:none}
+#at-optics #at-focus-label,#at-optics .op-scale{position:absolute;left:50%;transform:translateX(-50%)}
+#at-optics #at-focus-label{font:500 clamp(18px,2.1vw,32px)/1.32 "STSong","SimSun",serif;letter-spacing:.09em;max-width:50%;margin:0;color:var(--light);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#at-optics :is(.op-actions,.op-scale){display:flex;align-items:center;gap:12px;white-space:nowrap}
+#at-optics :is(#at-focus-leave,.op-scale button){font:300 22px/1 Arial,sans-serif;padding:0;width:38px;height:38px;display:grid;place-items:center;border:1px solid #c4d1e33d;background:#23314263;color:#ecf7ff;border-radius:50%}
+#at-optics .op-scale button{width:32px;height:32px;font-size:17px}
+#at-optics #at-focus-scale{text-align:center;min-width:51px;color:#e5f2ff;font:17px/1.5 Georgia,serif}
+#at-optics .op-note{display:grid;gap:5px;text-align:left;font-size:14px;letter-spacing:.05em}
+#at-optics .op-note small{font-size:12px;color:#9cafc4}
+#at-optics .op-plates{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr);gap:4px;border-radius:20px;overflow:hidden;border:1px solid #e6edff32;background:#e6edff27;isolation:isolate}
+#at-optics .op-plate{position:relative;background:#090d14;cursor:grab;touch-action:none;overflow:hidden;user-select:none;outline-offset:-4px}
+#at-optics .op-plate:active{cursor:grabbing}
+#at-optics .op-plate:focus-visible{outline:2px solid var(--light)}
+#at-optics .op-plate canvas,#at-optics .op-plate:after{display:block;position:absolute;inset:0;margin:0;padding:0;width:100%;height:100%;max-height:none;max-width:none;pointer-events:none;background:none;border:0;border-radius:0}
+#at-optics .op-plate:after{content:'';background:linear-gradient(180deg,#040812c9,transparent 27%,transparent 67%,#030711ea)}
+#at-optics :is(.op-title,.op-info){position:absolute;z-index:1;left:clamp(21px,2.6vw,48px);right:clamp(21px,2.6vw,48px);display:flex;align-items:center;gap:13px;pointer-events:none;text-align:left;color:#fff;text-shadow:0 1px 9px #020507bb}
+#at-optics .op-title{top:clamp(24px,4vh,65px)}
+#at-optics .op-title em{color:var(--light);font:italic 24px Georgia,serif;padding-right:16px;border-right:1px solid #fffb}
+#at-optics .op-title b{font-weight:500;font-size:clamp(15px,1.3vw,20px);letter-spacing:.055em;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#at-optics .op-info{bottom:clamp(20px,4vh,65px);font:15px/1.5 Consolas,"Microsoft YaHei UI",monospace;font-variant-numeric:tabular-nums}
+#at-optics .op-info i{width:24px;height:24px;border:1px solid #ffffffbd;box-shadow:0 2px 9px #03091159;border-radius:50%}
+#at-optics .op-info small{margin-left:auto;font-size:13px;color:#e5eaf6}
+#at-optics .op-cross{position:absolute;top:50%;left:50%;width:33px;height:33px;transform:translate(-50%,-50%);display:grid;place-items:center;pointer-events:none;border-radius:50%;border:1px solid #fff9;box-shadow:0 0 0 1px #03071149;z-index:1}
+#at-optics .op-cross:after,#at-optics .op-cross:before{content:'';position:absolute;height:1px;width:68px;background:linear-gradient(90deg,transparent,#fff 41%,transparent 41% 59%,#fff 59%,transparent);filter:drop-shadow(0 1px 1px #030810)}
+#at-optics .op-cross:after{transform:rotate(90deg)}
+#at-optics #at-focus-metric{position:absolute;left:50%;bottom:clamp(16px,3.2vh,48px);transform:translateX(-50%);padding:9px 18px;background:#070c14d9;backdrop-filter:blur(16px);border-radius:36px;color:var(--light);border:1px solid #dae3ff42;font-size:13px;letter-spacing:.05em;white-space:nowrap;pointer-events:none;font-variant-numeric:tabular-nums}
+#at-optics #at-focus-apply{border-radius:32px;background:var(--light);font-weight:600;color:#07131f;padding:11px 22px}
+#at-optics #at-focus-reset{color:#e1edf8;padding:10px}
+#at-optics :is(#at-focus-leave,.op-scale button,#at-focus-reset):hover{background:#dfedff29}
+#at-optics button:disabled{opacity:.48;cursor:default}
+@media(prefers-reduced-motion:no-preference){
+ #at-optics[open] .op-plate{animation:opUnfold .66s cubic-bezier(.2,.85,.2,1)}
+ #at-optics[open] .op-plate:nth-child(2){animation-duration:.84s}
+ #at-optics[open] :is(.op-info,.op-title,#at-focus-metric){animation:opShow .36s .34s both}
+ @keyframes opUnfold{from{opacity:.15;clip-path:inset(8% 10% round 34px)}to{opacity:1;clip-path:inset(0 round 0)}}
+ @keyframes opShow{from{opacity:0}to{opacity:1}}
+}
+@media(max-width:1050px){
+ #at-optics .op-info small{display:none}
+ #at-optics .op-note{font-size:12px;letter-spacing:0}
+ #at-optics .op-note small{font-size:11px}
+}
+@media(max-width:820px){
+ #at-optics .op-info{font-size:12px;gap:9px}
+ #at-optics .op-info i{width:18px;height:18px}
+ #at-optics .op-scale{position:static;transform:none;gap:6px}
+ #at-optics .op-note{max-width:33%}
+ #at-optics #at-focus-metric{bottom:67px;font-size:12px}
+}
+@media(max-width:620px){
+ #at-cinema .ci-head-actions{gap:7px}
+ #at-cinema #at-optic{font-size:11px;letter-spacing:0;padding:6px 8px}
+ #at-cinema .ci-switch{left:46%}
+ #at-cinema .ci-switch button{padding-inline:8px}
+ #at-cinema .ci-brand b{letter-spacing:.02em}
+ #at-optics .op-plates{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(2,minmax(0,1fr));border-radius:15px}
+ #at-optics #at-focus-metric{top:50%;bottom:auto;transform:translate(-50%,-50%);padding:6px 12px}
+ #at-optics :is(.op-info,.op-title){left:15px;right:15px}
+ #at-optics .op-title{top:15px}
+ #at-optics #at-focus-b .op-title{top:25px}
+ #at-optics .op-info{bottom:14px}
+ #at-optics #at-focus-a .op-info{bottom:25px}
+ #at-optics .op-info small{display:block;font-size:11px}
+ #at-optics .op-title em{font-size:18px;padding-right:10px}
+ #at-optics #at-focus-label{left:53%;max-width:39%;font-size:17px}
+ #at-optics footer{flex-wrap:wrap;gap:12px 3px}
+ #at-optics .op-note{max-width:100%;width:100%;text-align:center;gap:2px}
+ #at-optics .op-actions{gap:3px}
+ #at-optics #at-focus-apply{padding:9px 12px}
+ #at-optics #at-focus-reset{padding:8px}
+ #at-optics .op-scale{gap:2px}
+ #at-optics .ci-brand img{display:none}
+}
+@media(max-height:570px){
+ #atelier #at-optics[open]{padding-block:8px;gap:8px}
+ #at-optics .op-note{display:none}
+ #at-optics .op-title{top:10px}
+ #at-optics .op-info{bottom:10px}
+ #at-optics .op-info small{display:none}
+}
+@media(max-width:370px){#at-cinema .ci-brand img{display:none}#at-cinema .ci-switch{left:42%}}

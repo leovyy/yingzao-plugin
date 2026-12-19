@@ -1,6 +1,6 @@
 {
   "name": "yingzao",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "description": "映造创世纪 · 在 Codex 内探索生图、对照候选、按项目记录视觉取舍。旧审美库按需查阅。",
   "author": {
     "name": "映造"
@@ -9,7 +9,7 @@
   "interface": {
     "displayName": "映造",
     "shortDescription": "灵感场、无限画布与视觉记忆",
-    "longDescription": "Codex编排工作流和领域技能，映造管理内部API、审美与资产过程；丫鸭支持拖入喂图和审美库。真实执行、审查与交付分别记录。",
+    "longDescription": "Codex编排工作流和领域技能，映造管理内部API、审美与资产过程；可在设置页导入参考图。真实执行、审查与交付分别记录。",
     "developerName": "映造",
     "category": "Design",
     "defaultPrompt": [

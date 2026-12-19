@@ -1,16 +1,17 @@
 import tempfile,unittest
 from pathlib import Path
-from desktop_settings import read,update,operate
+from desktop_settings import read,update
 from types import SimpleNamespace
 class DesktopSettingsTests(unittest.TestCase):
- def test_immediate_settings_validation_and_position_reset_do_not_touch_data(self):
+ def test_old_visibility_is_never_exposed_or_reactivated(self):
+  # 即使老用户开启了角色，迁移也只接受仍有效的参考分析设置。
   with tempfile.TemporaryDirectory() as tmp:
-   root=Path(tmp);data=root/'memory';data.mkdir();(data/'keep').write_bytes(b'user')
-   first=read(root);self.assertTrue(first['feed_enabled'])
-   changed=update(root,dict(size=240,opacity=75,locked=True),expected_revision=0)
-   self.assertEqual(read(root),changed)
-   with self.assertRaises(ValueError):update(root,dict(size=20))
-   with self.assertRaises(ValueError):update(root,dict(opacity=100),expected_revision=0)
-   (root/'desktop-position.json').write_text('{"x":-10000,"y":400}')
-   operate(SimpleNamespace(root=root),'reset_position')
-   self.assertFalse((root/'desktop-position.json').exists());self.assertEqual((data/'keep').read_bytes(),b'user')
+   root=Path(tmp)
+   (root/'desktop-settings.json').write_text('{"visible":true,"size":170,"analysis_concurrency":5,"revision":2}')
+   first=read(root)
+   self.assertNotIn('visible',first)
+   self.assertEqual(first['analysis_concurrency'],5)
+   with self.assertRaises(ValueError):update(root,dict(visible=True))
+   with self.assertRaises(ValueError):update(root,dict(analysis_concurrency=9))
+   with self.assertRaises(ValueError):update(root,dict(auto_analyze=True),expected_revision=0)
+   self.assertEqual(update(root,dict(auto_analyze=False),2),read(root))

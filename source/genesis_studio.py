@@ -1,4 +1,5 @@
 """创世纪：可独立使用的宿主创作辅助与本地版本，不接管外部派发。"""
+import studio_layers as layers
 import genesis_native as native
 import genesis_references as refs
 import base64
@@ -18,12 +19,14 @@ PARAMS={
     'focus':'base attribute box', 'unfocus':'base attribute',
     'arrange':'positions','burst':'ideas spark','pick':'idea chosen','spark':'parents',
     'record':'source', 'select':'base', 'compare':'base target', 'preview':'base box size',
-    'apply':'base box mask rgb target protect feather', 'export':'base size', 'remember':'base attribute value exclude box intent', 'taste':'attribute',
+    'apply':'base box mask rgb target protect feather blend strength shape', 'export':'base size', 'remember':'base attribute value exclude box intent', 'taste':'attribute',
     'forget':'choice', 'letter':'base box font px value rgb', 'retype':'base value',
 }
 WRITES.update(('cut','shelve'))
 PARAMS.update(native.PARAMS)
 PARAMS.update(refs.PARAMS)
+PARAMS.update(layers.PARAMS)
+WRITES.update(layers.WRITES)
 OPS=sorted(PARAMS)
 HELP = ('直接生图可用宿主原生工具，不要求计划、联网、精修或登记。'
         'studio.op=propose 可只给 requirement，默认逐字保留。'
@@ -33,9 +36,9 @@ HELP = ('直接生图可用宿主原生工具，不要求计划、联网、精�
         'capture 附回图预览。实际看图后可 observe 附 sights，每项为 name、原图 box、reason。同名自动对照。'
         'burst 用 ideas 记录任意创意，每项有 title、direction，可附 parents（版本或已有创意编号）。pick 用 idea 和 chosen 记录意向。stage 在 assist 下采用 idea 方向；direct 只绑定分支与显式 references，逐字传入本次 requirement，不追加旧构思或参考规则。revision_of 表示本次修改所参考的版本。arrange 用 positions 存画布坐标。'
         'inspect 的 spark 是画布选择的发散起点，不授权派发。继续探索时可将其 id 传给 burst 的 spark，未指定 parents 的方向继承起点。'
-        'record 以 source 登记项目图片，apply 以 base 和 box 或 mask 局部换色或合成，可用 protect 保护矩形列表及 feather 向内羽化，'
+        'record 以 source 登记项目图片，apply 以 base 和 box 或 mask 局部换色或合成，可用 protect 保护矩形列表及 feather 向内羽化，box 支持 shape=radial 椭圆渐变，rgb 支持 blend=tint 保留明暗，strength 为 1 到 100，'
         'preview 按 box 选区和 size 上限看图，letter 以 box/font/px/rgb/value 新建单行字层，retype 仅改 value。select 切换版本，compare 比较，remember/recall/forget 管理项目选择，export 另存 PNG。'
-        '不发模型，不自动带入私有素材，不代替受管任务的对账、授权和验收。'+native.HELP+refs.HELP)
+        '不发模型，不自动带入私有素材，不代替受管任务的对账、授权和验收。'+native.HELP+refs.HELP+layers.HELP)
 
 
 def schema():
@@ -46,6 +49,7 @@ def schema():
     fields['intent']=dict(type='string',enum=['keep','avoid','explore'])
     fields.update(versions=dict(type='array',items=text,uniqueItems=True))
     fields.update(refs.fields())
+    fields.update(layers.fields())
     fields.update(verdict=dict(type='string',enum=['keep','explore','pass_over']),
                   discovery=text,composition=text,reason=text)
     def rows(required,**props):
@@ -56,6 +60,9 @@ def schema():
                   positions=rows(['id','x','y'],id=text,x=dict(type='number'),y=dict(type='number')),
                   sights=rows(['name','box','reason'],name=text,box=fields['box'],reason=text))
     fields.update(protect=dict(type='array',items=fields['box'],maxItems=64),
+                  shape=dict(type='string',enum=['rect','radial']),
+                  blend=dict(type='string',enum=['solid','tint']),
+                  strength=dict(type='integer',minimum=1,maximum=100),
                   feather=dict(type='integer',minimum=0,maximum=128))
     fields.update(transparent=dict(type='boolean'),offset=dict(type='integer',minimum=0),final=dict(type='boolean'))
     fields.update(font=dict(type='string',enum=sorted(FONTS)),px=dict(type='integer',minimum=6,maximum=512),op=dict(type='string',enum=OPS),expected_revision=dict(type='integer',minimum=0),
@@ -100,7 +107,12 @@ def propose(requirement, spec, choices):
             # 负面取舍绝不能作为正面提示重放，探索项也不能变成硬约束。
             if row.get('intent'):
                 lead={'keep':'可以延续','avoid':'请避开','explore':'可以另试'}[row['intent']]
-                notes.append(lead+'（'+row['attribute']+'）'+row['value']+('。不沿用：'+row['exclude'] if row['exclude'] else ''))
+                part=lead+'（'+row['attribute']+'）'+row['value']
+                if row['exclude']:
+                    tail=row['exclude']
+                    if not tail.startswith(('不照搬','不沿用','不复制','避免','不要','不借')):tail='不沿用：'+tail
+                    part+=('' if part.endswith(('。','！','？','.','!','?')) else '。')+tail
+                notes.append(part)
                 continue
             notes.append('仅参考'+row['attribute']+'：'+row['value']+'。排除：'+row['exclude'])
         prompt=original+('\n\n以下仅为可选视觉方向，以本次原文为准。\n'+'\n'.join(notes) if notes else '')
@@ -246,10 +258,21 @@ def lettering(fetch,versions,base,spec):
 def modify(base,spec,fetch):
     if ('box' in spec)==('mask' in spec) or ('rgb' in spec)==('target' in spec):
         raise ValueError('须提供一种选区和一种修改方式。')
+    shape=spec.get('shape','rect')
+    if shape not in ('rect','radial') or ('mask' in spec and 'shape' in spec):
+        raise ValueError('矩形和椭圆渐变只用于框选范围。')
     if 'box' in spec:
         x,y,r,b=bounds(base,spec['box'])
         mask=Image.new('L',base.size)
-        mask.paste(255,(x,y,r,b))
+        if shape=='radial':
+            # 从内圈沿椭圆半径柔和衰减。先生成固定大小的灰度蒙版，缩放后再应用保护区。
+            def fade(i):
+                t=min(1,max(0,(i/180-.32)/.68))
+                return round(255*(1-t*t*(3-2*t)))
+            ramp=Image.radial_gradient('L').point([fade(i) for i in range(256)])
+            mask.paste(ramp.resize((r-x,b-y),Image.Resampling.BILINEAR),(x,y))
+        else:
+            mask.paste(255,(x,y,r,b))
     else:
         mask=fetch(spec['mask']).getchannel('A')
         if mask.size!=base.size:raise ValueError('蒙版尺寸不一致。')
@@ -266,9 +289,27 @@ def modify(base,spec,fetch):
     if not mask.getbbox() or mask.getextrema()[0]>0:
         raise ValueError('精确局部修改需要非空选区和保护区。')
     if 'rgb' in spec:
-        patch=Image.new('RGB',base.size,vector(spec['rgb'],3,255))
+        color=vector(spec['rgb'],3,255)
+        blend=spec.get('blend','solid')
+        strength=spec.get('strength',100)
+        if blend not in ('solid','tint') or type(strength) is not int or not 1<=strength<=100:
+            raise ValueError('请选择纯色或保留明暗，强度须为 1 到 100 的整数。')
+        if blend=='tint':
+            # 将目标色的色差等比收缩到可用范围，保留每个像素的亮度及纹理，避免逐通道截断高光。
+            luma=base.convert('L')
+            center=sum(c*w for c,w in zip(color,(299,587,114)))/1000
+            delta=[c-center for c in color]
+            table=[]
+            for y in range(256):
+                scale=min(1,y/max(1e-6,-min(delta)),(255-y)/max(1e-6,max(delta)))
+                table.append([round(y+d*scale) for d in delta])
+            patch=Image.merge('RGB',tuple(luma.point(list(channel)) for channel in zip(*table)))
+        else:
+            patch=Image.new('RGB',base.size,color)
+        if strength<100:mask=mask.point([round(i*strength/100) for i in range(256)])
         patch.putalpha(base.getchannel('A'))
     else:
+        if 'blend' in spec or 'strength' in spec:raise ValueError('合成目标不接受换色选项。')
         patch=fetch(spec['target'])
         if patch.size!=base.size or patch.info.get('icc_profile')!=base.info.get('icc_profile'):
             raise ValueError('合成需要一致的尺寸与颜色配置。')
@@ -342,12 +383,16 @@ def board_change(state,spec):
     if not isinstance(batch,list) or not batch:raise ValueError('需要创意内容。')
     made=[]
     for item in batch:
-        if not isinstance(item,dict) or set(item)-{'title','direction','parents'}:raise ValueError('无效灵感内容。')
+        if not isinstance(item,dict) or set(item)-{'title','direction','parents','kind'}:raise ValueError('无效灵感内容。')
         parents=item.get('parents',parents_default)
         if not isinstance(parents,list) or any(string(k) not in nodes for k in parents) or len(set(parents))!=len(parents):
             raise ValueError('只能从项目内已有节点延伸。')
         key=uuid.uuid4().hex
         ideas[key]=dict(title=string(item.get('title'),100),direction=string(item.get('direction'),24000),parents=parents,chosen=False)
+        # 工作台保存全幅构思时标记用途。旧灵感不加字段，重开页面后仍能区分局部重绘。
+        if 'kind' in item:
+            if item['kind']!='rethink':raise ValueError('不支持的创作分支。')
+            ideas[key]['kind']='rethink'
         made.append(key)
     return dict(created=made,dispatched=False)
 
@@ -429,7 +474,7 @@ def execute(app,pid,requirement,spec):
     if not pid:raise ValueError('需要项目编号。')
     doc=app.store.get(pid)
     if doc.get('deleted_at'):raise ValueError('项目不可用。')
-    if (op in native.PARAMS or op in ('handoff','plan_fix')) and not doc.get('api_plugin',{}).get('studio_only'):
+    if (op in native.PARAMS or op in ('handoff','plan_fix','redraw')) and not doc.get('api_plugin',{}).get('studio_only'):
         raise ValueError('自由创作回执只属于独立项目，不能改变既有受管任务。')
     inputs=sources(doc)
     with app.connection() as db:
@@ -470,12 +515,17 @@ def execute(app,pid,requirement,spec):
             item=versions[key]
             return load_image(app.store.file(pid,item['file']),item['sha256'])
         if op in ('receive','arrival'):return native.transfer(db,pid,state,spec,attrs,string)
+        def save_card(pic):
+            return save(app.store,pid,pic)[0]
         if op=='inspect':
             summary={k:{f:r.get(f) for f in ('label','status','version','prompt_sha256','ingested','shelved')} for k,r in tickets.items()}
             # 早期采集记录的 base 仅表示当时选稿，不能推断它参与了新图生成。
             for v in versions.values():
                 if v.get('ticket') and not tickets[v['ticket']].get('feedback_preview'):v['derived_from']=None
-            return dict(attrs,taste_count=len(choices),versions=versions,lineup=state.get('lineup',[]),tickets=summary,sources={k:v['sha256'] for k,v in inputs.items()},instruction=HELP,
+            redraws={k:dict(base=v['redraw']['base'],intent=v['redraw']['intent'],box=v['redraw']['box'],
+                            status=v['status'],tool=v['declared_tool'],sha256=refs.seal(v),prompt=v['redraw']['prompt'])
+                     for k,v in tickets.items() if 'redraw' in v and not v.get('shelved') and v['status']!='captured'}
+            return dict(attrs,redraws=redraws,taste_count=len(choices),versions=versions,lineup=state.get('lineup',[]),tickets=summary,sources={k:v['sha256'] for k,v in inputs.items()},instruction=HELP,
                         ideas=state.get('ideas',{}),positions=state.get('positions',{}),spark=state.get('spark'),
                         unseen=[k for k,v in versions.items() if not v.get('observations')])
         if op=='taste':
@@ -498,6 +548,9 @@ def execute(app,pid,requirement,spec):
                     fetch(row['base'])
         if op=='propose':return dict(attrs,**propose(requirement or doc['requirement'],spec,choices))
         base=spec.get('base',state['current'])
+        if op in ('isolate','directions'):
+            im=fetch(string(base))
+            return dict(attrs,local_inference=True,**layers.operation(op,im,versions[base],spec,versions,read_card,save_card,bounds,vector,string))
         if op=='plan_fix':return dict(attrs,**refs.plan(state,base,spec.get('observation'),fetch))
         if op=='preview':
             pic=fetch(base)
@@ -548,6 +601,17 @@ def execute(app,pid,requirement,spec):
             reply['pin']=refs.pin(state,spec,base,key,fetch,bounds,lambda im:save(app.store,pid,im),string)
         elif op=='unpin':
             if not pins.pop(spec.get('choice'),None):raise ValueError('区域不存在或已撤回。')
+        elif op=='redraw':
+            # 页面只创建本地草案；真正领取仍由宿主核对摘要并且只能执行一次。
+            im=fetch(string(base))
+            plan=layers.redraw_plan(im,versions[base],spec,bounds,read_card,string,save_card)
+            plan['base']=base
+            card=refs.pin(state,dict(box=plan['box'],attribute='局部重绘',value='延续边缘和笔触',exclude='选区外像素'),
+                          base,key,fetch,bounds,lambda pic:save(app.store,pid,pic),string)
+            local=dict(tool='image_gen.imagegen',label='局部重绘',mode='direct',references=[card['id']],revision_of=base)
+            draft=propose(plan['prompt'],local,{})
+            reply.update(native.issue(state,doc,plan['intent'],local,draft,string,request,fetch,read_card))
+            tickets[request]['redraw']=plan
         elif op=='handoff':
             reply.update(refs.handoff(state,spec,fetch,read_card,string))
         elif op=='stage':
@@ -568,9 +632,21 @@ def execute(app,pid,requirement,spec):
         elif op=='observe':
             reply['observation']=native.observe(state,base,spec,fetch,preview,string)
             reply['next']=native.next_steps(state,dict(base=base),string)
+        elif op in ('separate','grade','stack'):
+            before=fetch(string(base))
+            out,meta=layers.operation(op,before,versions[base],spec,versions,read_card,save_card,bounds,vector,string)
+            artifact,readback=save(app.store,pid,out)
+            versions[key]=dict(artifact,**meta,parent=base,**compare(before,readback))
+            reply.update(versions[key],version=key,current=key)
         elif op in ('capture','record','apply','letter','retype'):
             if op=='capture':
                 out,meta=native.capture(db,app,pid,state,spec,key,string,load_image)
+                plan=tickets[meta['ticket']].get('redraw')
+                if plan:
+                    # 回图晚于用户操作时仍使用下单时的底稿，不能抢占当前稿。
+                    src=plan['base']
+                    out,details=layers.finish_redraw(versions[src],fetch(src),out,plan,read_card,save_card,compare)
+                    meta.update(details)
             elif op=='record':
                 name=spec.get('source')
                 if name not in inputs:raise ValueError('只能使用本项目登记的原件。')
@@ -586,7 +662,7 @@ def execute(app,pid,requirement,spec):
             else:
                 before=fetch(base)
                 out,mask=modify(before,spec,fetch)
-                meta=dict(parent=base,parameters={k:spec[k] for k in ('mask','box','rgb','target','protect','feather') if k in spec})
+                meta=dict(parent=base,parameters={k:spec[k] for k in ('mask','box','rgb','target','protect','feather','blend','strength','shape') if k in spec})
             artifact,readback=save(app.store,pid,out)
             if op not in ('capture','record'):meta.update(compare(before,readback,mask))
             versions[key]=dict(artifact,**meta)
@@ -649,6 +725,9 @@ def present(app,project,state):
     # 不将原始指令、分段及工具参数送入工作台轮询。
     for item in work['versions'].values():
         if item.get('ticket') and not work['tickets'][item['ticket']].get('feedback_preview'):item['derived_from']=None
+    work['redraws']={k:dict(base=v['redraw']['base'],status=v['status'],version=v.get('version'),
+                              box=v['redraw']['box']) for k,v in work.get('tickets',{}).items()
+                      if 'redraw' in v and not v.get('shelved')}
     work.pop('tickets',None)
     # 画廊只需要最近有效的取舍，避免把整个历史随每次轮询传到前端。
     if work.get('cuts'):work['screening']=native.screening(work)
@@ -657,6 +736,7 @@ def present(app,project,state):
         try:card['preview']=app.register_file(app.store.file(pid,card['file']),expected_sha256=card['sha256'])
         except (OSError,ValueError):continue
     state['genesis']=dict(work,sources=sources_here)
+    layer_refs={}
     for index,(key,row) in enumerate(work['versions'].items(),1):
         p=app.store.file(pid,row['file'])
         if not p.is_file():continue
@@ -665,6 +745,14 @@ def present(app,project,state):
         except (OSError,ValueError):
             # 损坏版本保留元数据，不影响其他项目内容和原始画布。
             continue
+        # 同一素材只注册一次，图层资源不能由浏览器指定文件路径。
+        for layer in row.get('layers',[]):
+            asset=layer['asset']
+            try:
+                if asset['sha256'] not in layer_refs:
+                    layer_refs[asset['sha256']]=app.register_file(app.store.file(pid,asset['file']),expected_sha256=asset['sha256'])
+                layer['preview']=layer_refs[asset['sha256']]
+            except (ValueError,OSError):continue
         row['preview']=ref
         state['models'].append(dict(id=key,candidate_id=key,kind='external_preview',name=f'创世纪 V{index}'+(' · 当前' if work['current']==key else ''),
             input_current=work['current']==key,preview_file=ref,master_file=ref,accepted=False))

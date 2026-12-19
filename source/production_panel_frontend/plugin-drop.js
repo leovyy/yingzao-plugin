@@ -1,5 +1,6 @@
-export function mountMascot({$,run,local,openLibrary}){
- const button=$('yaya-feed'),status=$('yaya-status');
+// 保留设置页本地导入，不需要桌面悬浮窗。
+export function mountReferenceDrop({$,run,local,openLibrary}){
+ const button=$('reference-feed'),status=$('reference-status');
  button.onclick=openLibrary;
  button.addEventListener('dragover',e=>{e.preventDefault();button.classList.add('dragover');e.dataTransfer.dropEffect='copy';});
  button.addEventListener('dragleave',()=>button.classList.remove('dragover'));
@@ -13,6 +14,5 @@ export function mountMascot({$,run,local,openLibrary}){
    const value=await response.json();if(!response.ok)throw Error(value.error||'喂图保存失败');count++;
   }status.textContent=`已保存 ${count} 张参考；分析和整图偏好尚未确认。`;openLibrary();
  });});
- if(new URLSearchParams(location.search).get('embedded')==='mozhou'){button.querySelector('img')?.remove();button.textContent='导入参考原图／打开审美库';button.setAttribute('aria-label','导入参考原图或打开审美库');const area=document.querySelector('.yaya-area');area?.classList.add('mozhou-reference-drop');if(area)area.hidden=false;}
- const image=$('yaya-image');if(image)image.onerror=()=>{image.hidden=true;$('yaya-placeholder').hidden=false;};
+ if(new URLSearchParams(location.search).get('embedded')==='mozhou'){button.querySelector('img')?.remove();button.textContent='导入参考原图／打开审美库';button.setAttribute('aria-label','导入参考原图或打开审美库');const area=document.querySelector('.reference-area');area?.classList.add('mozhou-reference-drop');if(area)area.hidden=false;}
 }

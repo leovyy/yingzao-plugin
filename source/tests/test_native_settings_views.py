@@ -13,7 +13,7 @@ class NativeSettingsViewsTests(unittest.TestCase):
         self.assertEqual(len(names),len(set(names)))
         settings=self.bridge.plugin_settings_read()
         actions={r['tool'] for g in settings['layout'] for r in g['items'] if r['kind']=='tool'}
-        self.assertEqual(actions,{'plugin_settings_open','plugin_settings_reset_desktop'})
+        self.assertEqual(actions,{'plugin_settings_open'})
         rows={r['name']:r for r in catalog}
         self.assertNotIn('resourceUri',rows['plugin_settings_open']['_meta']['ui'])
         self.assertEqual({r['uri'] for r in panel_resources()},{'ui://yingzao/production-panel.html'})
@@ -48,8 +48,11 @@ class NativeSettingsViewsTests(unittest.TestCase):
         for values,rev in [({'OPENAI_API_KEY':'fixture'},revision),({'OPENAI_IMAGE_MODEL':'new'},'stale'),({'IMAGE_ROBOT_BASE_URL':'https://different.test/v1'},revision),({'IMAGE_ROBOT_ALLOW_RELAY':'invalid'},revision)]:
             with self.assertRaises(ValueError):self.bridge.plugin_api_preferences('save',values,rev)
             self.assertEqual(path.read_bytes(),before)
-    def test_reset_is_direct_and_keeps_other_controls(self):
-        before=self.bridge.plugin_settings_read()['values'];self.bridge.plugin_settings_reset_desktop()
+    def test_retired_desktop_settings_are_unavailable(self):
+        before=self.bridge.plugin_settings_read()['values']
+        # 即使旧客户端发送指令，也不创建角色进程。
+        self.assertFalse(hasattr(self.bridge,'plugin_settings_reset_desktop'))
+        with self.assertRaises(ValueError):self.bridge.plugin_settings_update({'desktop_visible':True})
         after=self.bridge.plugin_settings_read()['values'];self.assertEqual(before,after)
 
 if __name__=='__main__':unittest.main()

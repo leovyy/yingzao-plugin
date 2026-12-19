@@ -58,9 +58,6 @@ def configure(app, enabled):
         (resume if enabled else stop)()
     with app.connection() as db:
         db.execute('UPDATE api_plugin_state SET enabled=?,updated=? WHERE id=1', (int(enabled), time.time()))
-    if enabled and getattr(app,'_plugin_live',False):
-        from plugin_desktop import ensure
-        ensure(app.root)
     return status(app)
 
 

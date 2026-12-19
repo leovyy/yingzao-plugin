@@ -567,12 +567,12 @@ class Studio(unittest.TestCase):
         self.assertEqual(report['observation']['changes']['resolved'],['神情'])
         self.assertEqual(self.go('inspect')['current'],base)
 
-    def test_source_mcp_cannot_open_desktop_by_default(self):
-        import plugin_desktop,os,sys
-        # 首次启动甚至没有 settings 文件，也不允许联调自动弹出桌面入口。
-        with patch.dict(os.environ,{'YINGZAO_DEV_DESKTOP':''}),patch.object(sys,'frozen',False,create=True),patch('plugin_desktop.subprocess.Popen') as start:
-            self.assertFalse(plugin_desktop.ensure(self.app.root)['start_requested'])
-            start.assert_not_called()
+    def test_plugin_has_no_desktop_entry(self):
+        # 旧设置、编译版和 MCP 注册表都不应复活桌宠。
+        from production_host_bridge import tools
+        import plugin_desktop
+        self.assertFalse(hasattr(plugin_desktop,'run') or hasattr(plugin_desktop,'ensure'))
+        self.assertFalse({'plugin_desktop','plugin_settings_reset_desktop','desktop_mascot'} & {t['name'] for t in tools(plugin_mode=True)})
 
     def test_returned_preview_size_roundtrip(self):
         # 941×1670 按 810 缩略后，再用返回的实际宽高缩略曾经会少一行。

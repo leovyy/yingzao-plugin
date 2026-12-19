@@ -154,8 +154,6 @@ def serve(root):
     bridge=ProductionBridge(root)
     try:
         app=_app(bridge);app._plugin_live=True;initialize(app)
-        from plugin_desktop import ensure
-        ensure(root)
         workbench(bridge,open_browser=False)
         server=getattr(bridge,'_api_workbench',None)
         if server:
