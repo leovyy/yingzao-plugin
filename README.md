@@ -1,4 +1,11 @@
-# 映造 · 创世纪 0.8.1
+# 映造 · 创世纪 0.8.2
+
+## 0.8.2 · 生图任务统一进入创世纪
+
+- 普通生图与海报从第一张图返回前就显示灵感场。可以查看每幅作品的工序，切换原图，进入对象编辑或展开多稿试映。编辑底稿独立保存，保留原任务回执。
+- 自动任务只向宿主交接工作台地址。回图不再弹出系统浏览器。显式指定系统浏览器仍可使用。
+- 分区首稿保留原始要求和返工意见。项目有参考时，每幅作品都需指定参考范围，明确不传图可填空列表。身份图、风格图按绑定顺序核对，仅供审阅的风格图不发送。
+- 修复快速连续回图时状态刷新滞后的问题。局部重绘核对原件和选区外像素。
 
 ## 0.8.1 · 视觉导演与对象编辑
 
@@ -25,7 +32,7 @@ codex plugin marketplace upgrade yingzao-plugin
 codex plugin add yingzao@yingzao-plugin
 ```
 
-重新加载插件后，检查运行时版本是否为 **0.8.1**。保留原来的本地数据目录。创世纪使用独立签名清单和公钥，旧插件读取的更新清单仍指向 0.7.42。
+重新加载插件后，检查运行时版本是否为 **0.8.2**。保留原来的本地数据目录。创世纪使用独立签名清单和公钥，旧插件读取的更新清单仍指向 0.7.42。
 
 ## 灵感场
 
@@ -62,7 +69,7 @@ node --test source/production_panel_frontend/*.test.mjs
 官方 Windows 包内含已核对指纹的 EfficientSAM 和 U²-Net 模型。社区构建前，先在仓库根目录用以下命令从本版官方 ZIP 提取所需的三个模型。脚本只读取列出的模型文件，按仓库内记录逐个核对 SHA-256，不下载任何内容。
 
 ```powershell
-.\.venv\Scripts\python.exe tools/import_object_models.py .\yingzao-plugin-0.8.1-windows-x64.zip
+.\.venv\Scripts\python.exe tools/import_object_models.py .\yingzao-plugin-0.8.2-windows-x64.zip
 ```
 
 构建还需 MSVC C++ 工具和 Blender 5.3 自带的 Python 3.13。使用全新的输出目录。

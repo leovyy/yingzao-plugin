@@ -113,7 +113,8 @@ class APIPluginTests(unittest.TestCase):
             self.assertEqual(result['status'],'configuration_required')
             self.assertIsNone(result['workbench']['url'])
             self.assertEqual(result['workbench']['display_status'],'no_task')
-            panel.assert_called_once_with(self.bridge,settings=True)
+            # 配置缺失也只返回设置地址，自动任务不得唤起系统浏览器。
+            panel.assert_called_once_with(self.bridge,settings=True,open_browser=False)
             self.assertEqual(self.bridge.store.list(),[]);dispatch.assert_not_called()
 
     @patch('api_plugin.workbench',return_value={'url':'fixture'})

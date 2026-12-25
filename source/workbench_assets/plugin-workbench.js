@@ -531,7 +531,7 @@ const genesisView=(()=>{
   if(signature===logStamp)return;logStamp=signature;
   $('log-name').textContent=state.project?.title||'当前项目';
   $('log-project').replaceChildren(...state.projects.map(p=>new Option(p.title,p.id,false,p.id===pid)));
-  $('log-state').textContent=rows.length+' 张作品'+(work.session?.pending?'　·　'+work.session.pending+' 项待回图':'')+(note.hidden?'':'　'+note.textContent);
+  $('log-state').textContent=(work.session?.managed?work.session.outputs.length+' 张原图　·　'+(work.session.message||'')+'　·　':'')+rows.length+' 张作品'+(work.session?.pending?'　·　'+work.session.pending+' 项待回图':'')+(note.hidden?'':'　'+note.textContent);
   const box=$('log-items');box.replaceChildren();
   for(const [i,[id,v]] of [...rows.entries()].reverse()){
    const btn=el('button',''),img=new Image();img.alt='';img.loading='lazy';
@@ -815,8 +815,24 @@ const genesisView=(()=>{
    for(const i of ['gs-value','gs-attr','gs-exclude','gs-text','gs-width','gs-height'])$(i).value='';
   }
   work=state.genesis;
+  if(work?.session?.managed){
+   // 计划、工具执行和原件返回是三个不同事实。选择了参考不代表已经发送。
+   const stages={host_research:'资料核对',host_design:'构图设计',host_artifact_preflight:'画前检查',
+    host_image:'等待生成',host_artifact_diagnose:'原图检查',host_artifact_refine:'局部精修',
+    host_review:'作品审查',host_export:'导出',host_compress:'压缩'};
+   const phase=d=>{
+    const a=state.workflow?.next_actions?.find(a=>a.deliverable_id===d.id);
+    if(!a)return '';
+    return ({needs_reconciliation:'待核对',failed:'执行失败',needs_evidence:'待补证据',awaiting_review:'待审查'})[a.status]||stages[a.unit]||'';
+   };
+   const plan=state.workflow?.plan,active=state.production_status?.host_images_active||0;
+   work.session={...work.session,enabled:state.plugin.enabled,active,
+    message:!state.plugin.enabled?'插件已暂停':state.job?.error||(currentUnknown()?'原请求待核对，未自动重发':state.project?.activity?.label||state.production_status?.label),
+    items:(plan?.deliverables||[]).map(d=>({id:d.id,name:d.name||d.id,refs:d.reference_sha256?.length||0,
+     stage:phase(d),local:d.local_only,review:d.style_review_only}))};
+  }
   if($('atelier').open)$('atelier').dispatchEvent(new Event('atelier-refresh'));
-  panel.hidden=!work||!state.plugin.enabled;
+  panel.hidden=!work||(!state.plugin.enabled&&!work.session);
   // 浏览稿独立于当前编辑版本，只有明确选择才写回项目。
   window.YingzaoGallery.sync(selected,panel.hidden?null:work,state.project?.title,write,
    // 查询不创建写入回执，当前项目在切换时会关闭审美窗口。
@@ -887,6 +903,7 @@ function render(){
  }
  document.body.classList.remove('opening');
  if(document.body.classList.contains('studio')){
+  document.body.classList.remove('composed-canvas');
   const error=state.job?.error;
   if(error||currentUnknown())window.YingzaoGallery.notice(error||'有待核对的请求，不会自动重发。');
   return;

@@ -6,6 +6,9 @@ modules=['test_genesis_studio','test_compression_pipeline','test_workflow_compos
 modules.insert(0,'test_studio_layers')
 # 原图关系分析、局部观察坐标与双区保护。
 modules.insert(0,'test_studio_scene')
+# 受管任务首屏与回图导入共用创世纪视图。
+modules.insert(0,'test_unified_studio')
+modules.insert(0,'test_studio_selection')
 # 网络发现采用模拟监听和 TLS 响应，回归无须外部账号。
 modules.insert(0,'test_studio_connection')
 modules.insert(0,'test_studio_color')

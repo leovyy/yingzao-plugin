@@ -747,6 +747,155 @@ window.openAtelier=function(bridge){
  });
  bind(panel,'close',()=>{clearTimeout(tick);$('notes').replaceChildren()});
  // 只显示与当前分支有明确父子关系的构思，不能自动使用其他作品的私有指令。
+ // 同一组缩略图只负责选择，评审使用后端复核过的完整原件。暂放不会删除版本。
+ const room=$('room');
+ let beforeVeto=null;
+ let viewing=0,interval=0,round=null,selection=new Map(),focus='',frozen=false;
+ const textNode=(tag,text,cls='')=>{const n=document.createElement(tag);n.textContent=text;n.className=cls;return n};
+ const num=k=>'V'+String(Object.keys(versions()).indexOf(k)+1).padStart(2,'0');
+ const frameName=f=>f.rejected?'已否决':({keep:'导演推荐',explore:'继续探索',pass_over:'本轮暂放'})[f.verdict];
+ function chooseFrame(id,zoom=false){
+  focus=id;
+  const result=round?.result,frame=result?.frames.find(x=>x.id===id),spot=frame?.discovery;
+  const im=$('still'),v=versions()[id];
+  // 缩放坐标用原图比例，避免把竖幅两侧的留白算进发现位置。
+  im.style.setProperty('--still-ratio',String(v.size[0]/v.size[1]));
+  im.src=url(v.preview);im.alt=num(id);im.style.transformOrigin='center';im.style.transform='';
+  const crop=$('spot');
+  crop.hidden=!spot;crop.textContent=zoom?'看全幅':'看发现处';pressed(crop,zoom);
+  if(spot&&zoom){
+   const [l,t,r,b]=spot.box,[w,h]=v.size;
+   // 在原图坐标中计算观察中心，用同一个缩放比例保留细节形状。
+   const scale=clamp(.73/Math.max((r-l)/w,(b-t)/h),1.4,5);
+   const offset=p=>clamp((.5-p)*scale,-(scale-1)/2,(scale-1)/2)*100;
+   im.style.transform='translate('+offset((l+r)/2/w)+'%,'+offset((t+b)/2/h)+'%) scale('+scale+')';
+  }
+  if(!reduced.matches&&!zoom)im.animate([{opacity:.38},{opacity:1}],{duration:260});
+  set('frame-name',num(id)+'　'+v.size.join(' × '));
+  const detail=$('critique');detail.replaceChildren();
+  if(frame){
+   detail.append(textNode('strong',frameName(frame)),textNode('p',frame.reason));
+   if(spot)detail.append(textNode('small','意外发现'),textNode('p',spot.detail));
+   detail.append(textNode('small','画面结构'),textNode('p',frame.composition));
+  }else detail.append(textNode('p','选择候选一起看。已否决的画面只作反例，不参与推荐。'));
+  // 只移动胶片条，避免切换到靠后的推荐稿时把整个编辑器滚走。
+  revealFrame();
+ }
+ function revealFrame(){
+  const rail=$('strips');
+  for(const card of rail.children){
+   const active=card.dataset.id===focus;
+   pressed(card.firstChild,active);
+   if(!active)continue;
+   const item=card.getBoundingClientRect(),view=rail.getBoundingClientRect();
+   if(item.right>view.right-8)rail.scrollLeft+=item.right-view.right+8;
+   else if(item.left<view.left+8)rail.scrollLeft+=item.left-view.left-8;
+  }
+ }
+ function strips(){
+  const el=$('strips'),cur=el.scrollLeft;el.replaceChildren();
+  const ids=round?round.sources.map(f=>f.id):[base,...Object.keys(versions()).reverse().filter(k=>k!==base&&versions()[k].preview)];
+  for(const id of ids){
+   const entry=textNode('div','');entry.dataset.id=id;
+   const image=new Image();image.alt=num(id);image.loading='lazy';image.src=url(versions()[id].preview);
+   const open=btn('',()=>chooseFrame(id),'查看 '+num(id));
+   open.append(image,textNode('span',num(id)));entry.append(open);
+   const active=selection.get(id);
+   if(round){
+    const f=round.result?.frames.find(x=>x.id===id);
+    entry.append(textNode('span',f?frameName(f):active==='no'?'已否决':'候选',f?.verdict==='keep'?'ac-pick':''));
+   }else{
+    const state=active==='no'?'已否决':active?'候选':'加入';
+    const swap=btn(state,()=>{
+     if(!active&&selection.size>=6){set('summary','单次最多并看六张，先移除一张再加入。');return}
+     beforeVeto=null;
+     if(active==='yes')selection.set(id,'no');else if(active==='no'&&id!==base)selection.delete(id);else selection.set(id,'yes');
+     strips();chooseFrame(id);set('summary','点击下方状态切换候选、已否决或移出。当前画面始终参与。');
+    },num(id)+' · 切换参评状态');
+    swap.disabled=frozen;entry.append(swap);
+   }
+   entry.dataset.choice=active||'';el.append(entry);
+  }
+  el.scrollLeft=cur;
+  $('veto-set').disabled=frozen||(!beforeVeto&&![...selection.values()].includes('yes'));
+  set('veto-set',beforeVeto?'撤回整组否决':'这组都不要');
+  $('send-set').disabled=frozen||selection.size<2;
+  set('send-set','同看 '+selection.size+' 幅');
+ }
+ function showRoom(row){
+  round=row;frozen=false;beforeVeto=null;
+  $('prompt-set').hidden=!!row;$('reselect').hidden=!row;
+  $('routes').replaceChildren();
+  $('reselect').disabled=!!row&&!!liveStates[row.state];
+  if(row){
+   selection=new Map(row.sources.map(v=>[v.id,v.rejected?'no':'yes']));
+   $('goal').value=row.intent;
+  }
+  const result=row?.result;
+  set('decision',result?({keep:'值得留下',explore:'还可再试',rethink:'建议推翻重来'})[result.decision]:row?'导演审片':'选择画面');
+  set('summary',result?.comparison||row?.message||(row?'正在一起看原图…':'点击缩略图下的状态切换候选、已否决或移出。当前画面始终参与。'));
+  const first=result?.frames.find(f=>f.verdict==='keep')?.id;
+  strips();chooseFrame(first||base);
+  $('report').scrollTop=0;
+  for(const idea of result?.ideas||[]){
+   const parents=row.sources.map(f=>f.id),block=document.createElement('details');
+   block.append(textNode('summary',idea.title),textNode('p',idea.why),textNode('p',idea.prompt,'ac-prompt'));
+   const saved=Object.values(bridge.snapshot()?.ideas||{}).some(v=>v.kind==='rethink'&&v.direction===idea.prompt&&JSON.stringify(v.parents)===JSON.stringify(parents));
+   const pin=btn(saved?'已存为独立灵感':'存为独立灵感',async()=>{
+    await keepDirection(pin,'burst',{ideas:[{kind:'rethink',title:idea.title,direction:idea.prompt,parents}]},'已存为独立灵感');
+    if(pin.textContent==='已存为独立灵感')set('summary','已保存到项目灵感，原图和手写草稿未变。尚未生图。');
+   });
+   pin.disabled=saved;block.append(pin);$('routes').append(block);
+  }
+  $('next-title').hidden=!result?.ideas?.length;
+ }
+ async function screenGroup(send=false,group=''){
+  const turn=++viewing;clearTimeout(interval);
+  frozen=true;$('send-set').disabled=true;$('goal').disabled=true;
+  if(!round)strips();
+  if(send){set('summary','正在核对所选原件…')}
+  const args=send?{action:'screen',versions:[...selection.keys()],rejected:[...selection].filter(([,v])=>v==='no').map(([k])=>k),intent:$('goal').value.trim()}:{action:'screen_watch',group};
+  try{
+   const response=await bridge.director({base,...args});
+   if(turn!==viewing||!room.open)return;
+   // 本地无记录时服务端可能返回空对象。只对有任务编号的回执轮询。
+   const row=response?.source?response:null;
+   if(!group||row?.state!==round?.state)showRoom(row);
+   if(row&&liveStates[row.state])interval=setTimeout(()=>screenGroup(false,row.source),1600);
+  }catch(e){
+   if(turn===viewing&&room.open){
+    frozen=false;if(!round)strips();$('reselect').disabled=false;set('summary',e.message||'连接中断，关闭后可重新查询记录。');
+   }
+  }finally{if(turn===viewing)$('goal').disabled=false}
+ }
+ on('group',()=>{
+  if(!ready()||dirty||marks.length||sending)return msg('请先完成当前编辑');
+  const ids=Object.keys(versions()).filter(k=>versions()[k].preview);
+  if(ids.length<2)return msg('请先在本项目中保存至少两幅不同画面');
+  const second=ids.reverse().find(k=>versions()[k].sha256!==versions()[base].sha256);
+  selection=new Map([[base,'yes']]);if(second)selection.set(second,'yes');
+  $('goal').value='';room.showModal();showRoom(null);screenGroup();
+ });
+ // 否决整组只改本轮选择。撤回时恢复原有的单张否决，不能重置成全选。
+ on('veto-set',()=>{
+  if(frozen||round)return;
+  if(beforeVeto){selection=beforeVeto;beforeVeto=null}
+  else{beforeVeto=new Map(selection);for(const id of selection.keys())selection.set(id,'no')}
+  strips();set('summary',beforeVeto?'本组只作反例。同看时请导演重新构思，保留全部原件。':'已恢复之前的选择。');
+ });
+ on('send-set',()=>{
+  if(!$('goal').value.trim()){set('summary','请写下这组画想表达什么。');$('goal').focus();return}
+  screenGroup(true);
+ });
+ on('reselect',()=>{++viewing;clearTimeout(interval);showRoom(null)});
+ on('spot',()=>chooseFrame(focus,$('spot').getAttribute('aria-pressed')!=='true'));
+ on('leave-room',()=>room.close());
+ bind(window,'resize',()=>{if(room.open)revealFrame()});
+ bind(room,'keydown',e=>e.stopPropagation());
+ bind(room,'cancel',e=>e.stopPropagation());
+ bind(room,'close',()=>{++viewing;clearTimeout(interval)});
+ bind(panel,'close',()=>{if(room.open)room.close();clearTimeout(interval)});
+
  function stories(){
   const work=bridge.snapshot();if(!work)return;
   const branch=new Set();let id=base;
@@ -1137,7 +1286,7 @@ window.openAtelier=function(bridge){
  bind(canvas,'pointerleave',()=>{hover=null;paint()});
  bind(panel,'keydown',e=>{
   // 沉浸模式只接收放映键，防止用户看图时误改正在编辑的版本。
-  if($('cinema').open)return;
+  if($('cinema').open||room.open)return;
   if(e.isComposing||e.target.closest('input,select,textarea,[contenteditable=true]'))return;
   const cmd=e.ctrlKey||e.metaKey,k=e.key.toLowerCase();
   if(cmd&&['z','y','s'].includes(k)){
@@ -1162,7 +1311,7 @@ window.openAtelier=function(bridge){
  bind(window,'hashchange',()=>{
   const p=new URLSearchParams(location.hash.slice(1)),id=p.get('edit');
   if(!panel.open||new URL(location.href).searchParams.get('project')!==bridge.project||!id||!/^[a-f0-9]{32}$/.test(id)||!versions()[id]?.preview)return;
-  if(!ready()||dirty||marks.length||box||matte||drag||sending||$('brief').value.trim()||$('cinema').open)
+  if(!ready()||dirty||marks.length||box||matte||drag||sending||$('brief').value.trim()||$('cinema').open||room.open)
    return msg('已保留当前操作。结束编辑后可在版本列表查看新画面');
   const name=p.get('view')==='scene'?'map':p.get('view')==='director'?'director':'layers';
   if(id!==base)load(id,false,null,name);

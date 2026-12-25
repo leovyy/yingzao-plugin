@@ -100,17 +100,6 @@ def _save(store, pid, data):
         path.unlink(missing_ok=True)
 
 
-def _show(root, store, pid):
-    from plugin_runtime import open_ui
-    if os.environ.get('YINGZAO_EMBEDDED_HOST') == 'mozhou':
-        return
-    endpoint = open_ui(root, browser=False)
-    if pid in endpoint.get('visible_projects', []):
-        return
-    from api_plugin import open_image_project
-    open_image_project(store, pid, endpoint['url'] + 'workbench.html?project=' + pid)
-
-
 def archive_return(bridge, project_id, step_id, claim_token, request_id, offset, data, final, source_returned_at=None):
     """Receive bounded chunks through the existing 2 MiB MCP transport."""
     from runtime_identity import VERSION
@@ -265,11 +254,9 @@ def observe(root, event):
             source_step_id=matched[0]['id'] if len(matched) == 1 else None))
         if calls[call_key]['arguments_sha256'] != digest(args):
             raise ValueError('相同调用编号的参数已变化。')
-    doc = store.change(pid, start)
-    row = doc['host_image_calls'][call_key]
+    store.change(pid, start)
+    # 前后钩子只登记执行状态。工作台由宿主按任务地址复用，回图不唤起系统浏览器。
     if name == 'PreToolUse':
-        if row['status'] == 'running':
-            _show(root, store, pid)
         return
     result = event.get('tool_response')
     failed = isinstance(result, dict) and (result.get('isError') or result.get('success') is False)
@@ -288,8 +275,6 @@ def observe(root, event):
         if artifact:
             row['artifact'] = artifact
     store.change(pid, finish)
-    if not original:
-        _show(root, store, pid)
 
 
 def present(app, project, state):

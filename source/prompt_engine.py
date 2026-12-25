@@ -92,11 +92,15 @@ def host_prompt(project, direction, tool, arguments, *, frozen_inputs=None, edit
     if project.get('_workflow_methods'):
         from workflow_composition import method_guidance
         final+='\n组合工作流选择的实际工序：\n'+method_guidance(project['_workflow_methods'])
-    if project.get('_workflow_methods') and not edit_inputs:
-        final += '\n参考顺序与用途：' + '、'.join(
+    # 两种首稿共用实际送入的图片次序；仅供审阅的风格图已在上游剔除。
+    roles=''
+    if not edit_inputs and project.get('attachments') and (project.get('_workflow_methods') or project.get('_visual_brief')):
+        roles = '参考顺序与用途：' + '、'.join(
             f"图{i}={ref.get('role') or 'reference'}" for i, ref in enumerate(project.get('attachments',[]), 1))
-        final += ('。style 仅借光影、材质、色彩和笔触。identity 确定主体身份。'
+        roles += ('。style 仅借光影、材质、色彩和笔触。identity 确定主体身份。'
                   'layout 确定位置比例。target 才是编辑底图。reference 按当前作品要求提供内容证据。')
+        final += '\n'+roles
+    if project.get('_workflow_methods') and not edit_inputs:
         final += '\n首稿制作约束：依据每张参考的用途安排构图、身份与风格。人物先确定关节、重心、指节和握持接触；遮挡与投影同向。区分金属、皮革和皮肤的高光宽度。天空、暗部和远景保留平滑色阶，只在焦点保留清晰纹理；抑制白边、噪点、重复纹样及全图过锐。文字与实机界面按目标展示尺寸保留可读性。仅应用与本作品有关的约束。'
     if project.get('_workflow_methods') and not edit_inputs:
         final += ('\n若画面有可见的手，先选符合任务的低遮挡姿势和相机角度。'
@@ -134,8 +138,12 @@ def host_prompt(project, direction, tool, arguments, *, frozen_inputs=None, edit
         feedback = project.get('_workflow_feedback','').strip()
         if feedback and feedback not in '\n'.join(sections):
             sections.append('本款有效修订：'+feedback)
-        if project.get('api_plugin',{}).get('kind')!='posters' and original not in '\n'.join(sections):
-            sections.append('原始交付要求：'+original)
+        # 分区说明决定当前一幅的主体与文字，不能吞掉原文中的材质、否定项和修订。
+        if original not in '\n'.join(sections):
+            sections.append('原始交付要求（同系列只画当前作品，不混入其他款的主体与题字）：'+original)
+        if repair and repair not in '\n'.join(sections):
+            sections.append('本轮定向完成度修复（明确的创作意图优先）：'+repair)
+        if roles:sections.append(roles)
         if project.get('_style_review_only'):
             sections.append('独立构图和形象，以本说明的材质、用光和笔触作为风格依据。')
         grounding = reference_prompt(project).strip()
@@ -149,10 +157,19 @@ def host_prompt(project, direction, tool, arguments, *, frozen_inputs=None, edit
     from pathlib import Path
     refs=[dict(path=str(Path(project['_directory'])/a['file']),sha256=a['sha256'],role=a.get('role')) for a in list(project.get('attachments',[]))+list(frozen_inputs or [])+list(edit_inputs or [])]
     from composed_image_route import TOOL
-    if tool == TOOL:
+    # 只为已选款、已过滤参考范围的宿主计划补齐原生图片参数。自由创作与其他工具仍保留原参数约定。
+    native_host=tool=='image_gen.imagegen' and bool(project.get('_workflow_name'))
+    if tool == TOOL or native_host:
         if 'referenced_image_paths' in arguments and (not isinstance(arguments['referenced_image_paths'], list)
                 or any(not isinstance(path, str) for path in arguments['referenced_image_paths'])):
             raise ValueError('referenced_image_paths 须为路径列表。')
+        if native_host and refs and 'num_last_images_to_include' in arguments:
+            raise ValueError('已绑定文件参考，不能同时引用对话最近图片。')
+        if native_host and refs and 'referenced_image_paths' in arguments:
+            # 编号决定哪张提供身份或构图，不能让反序、缺图或其他字段冒充图像参数。
+            ordered=[str(Path(p)) for p in arguments['referenced_image_paths']]
+            if ordered[:len(refs)]!=[r['path'] for r in refs]:
+                raise ValueError('参考图须按本款登记的图片顺序传入，补充图放在末尾。')
         if refs and 'referenced_image_paths' not in arguments:
             arguments = dict(arguments, referenced_image_paths=[ref['path'] for ref in refs])
     if edit_inputs:final+='\n本款父候选为edit_target：仅修复本轮明确失败项，保护已满足项；不把其他作品作为编辑底图。'

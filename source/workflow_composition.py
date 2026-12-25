@@ -176,7 +176,8 @@ def compose(app, pid, specification):
             raise ValueError(f'作品 {position}：' + '；'.join(issues) + '。可用字段：' + ', '.join(sorted(allowed)))
         item=copy.deepcopy(value)
         item.setdefault('canvas',[1920,832]);item.setdefault('display_size',[188,88])
-        if (staged or route == 'configured_api' and references) and not item.get('local_only') and 'reference_sha256' not in item:
+        # 宿主和配置路线同样要求逐款选择参考。省略与明确不传图必须可区分。
+        if (staged or references) and not item.get('local_only') and 'reference_sha256' not in item:
             raise ValueError(f"作品 {item['id']} 须填写 reference_sha256，使用本款参考图的 SHA256 列表。明确无参考时填 []。")
         item.setdefault('reference_sha256',[])
         if not isinstance(item['reference_sha256'],list) or any(not isinstance(sha,str) for sha in item['reference_sha256']):

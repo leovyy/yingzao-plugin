@@ -335,6 +335,59 @@ window.YingzaoGallery=(()=>{
  function fly(k,wide=false){
   spot=k;key=k;spread=wide;part='';flightStamp='';render();
  }
+ // 原图只预览。显式进入编辑才登记底稿；重复查看同一原图复用已有版本。
+ let inbox=false,chosenOutput='';
+ by('inbox').onclick=()=>{
+  inbox=!inbox;clean=spread=false;mode='flight';flightStamp='';render();
+ };
+ function arrivalView(make,btn,art,info){
+  const {items,outputs,active,message,enabled}=work.session;
+  const output=outputs.find(o=>o.source===chosenOutput)||outputs.at(-1);
+  const title=o=>items.find(i=>i.id===o.deliverable_id)?.name||'原图';
+  info.append(make('small','',active?'创作中  /  '+active+' 项执行中':output?'原图  /  '+outputs.length+' 张':'创世纪  /  灵感场'),
+   make('h1','',by('title').textContent),make('p','',message||'已连接工作台'));
+  const list=make('div','gf-queue');
+  for(const [i,item] of items.entries()){
+   const count=outputs.filter(o=>o.deliverable_id===item.id||(!o.deliverable_id&&items.length===1)).length;
+   const line=make('div','');
+   const ref=item.refs?(item.review?'仅审阅 ':'已选参考 ')+item.refs+' 张':'';
+   // 钩子可能比流程回执先到，已经可见的原图不能仍写成等待生成。
+   const step=count&&item.stage==='等待生成'?'待登记回执':item.stage;
+   line.append(make('small','',String(i+1).padStart(2,'0')),make('span','',item.name),
+    make('span','',[ref,step,count?count+' 张原图':item.local?'本地制作':step?'':'暂无原图'].filter(Boolean).join(' · ')));
+   list.append(line);
+  }
+  if(items.length)info.append(list);
+  if(!output)return;
+  const image=make('img','gf-original');image.alt=title(output);
+  image.src=new URL('api/file/'+encodeURIComponent(output.preview),location.href);
+  image.onerror=()=>{image.alt='无法读取原图，请核对文件';enter.disabled=true};
+  const strip=make('div','gf-originals');
+  for(const [i,o] of outputs.entries()){
+   const tab=btn('',title(o)+' / '+(i+1),()=>{
+    chosenOutput=o.source;flightStamp='';premiere();
+    flight.querySelector('.gf-originals [aria-pressed=true]')?.focus();
+   });
+   tab.setAttribute('aria-pressed',o===output);strip.append(tab);
+  }
+  art.append(image);
+  if(outputs.length>1)art.append(strip);
+  const existing=keys.find(k=>version(k).source===output.source&&version(k).preview);
+  const enter=btn('gf-action',existing?'打开已有底稿':'进入编辑',async()=>{
+   const project=pid;enter.disabled=true;
+   try{
+    const id=existing||(await write('record',{source:output.source}))?.version;
+    if(pid!==project||!work||!id||!version(id)?.preview)return;
+    inbox=false;window.YingzaoGallery.showVersion(id);
+    window.dispatchEvent(new CustomEvent('studio-edit',{detail:id}));
+   }finally{enter.disabled=false}
+  });
+  enter.disabled=!enabled||!output.editable;
+  const controls=make('div','gf-controls'),link=make('a','','下载原图');
+  link.href=image.src;link.download='';
+  controls.append(enter,link);info.append(controls);
+  if(!output.editable)info.append(make('p','','此格式仅供预览和下载，精确编辑需要 RGB 或 RGBA 的 PNG 原图。'));
+ }
  function premiere(){
   const pool=keys.filter(k=>version(k).preview),rows=groups(),fresh=pool.length>lastCount&&lastCount>0;
   const preferred=Object.values(work.choices||{}).filter(v=>v.attribute==='项目首选画面').map(v=>v.base);
@@ -343,7 +396,7 @@ window.YingzaoGallery=(()=>{
   if(!spot&&pool.length)spot=pool[0];
   if(fresh&&!flight.querySelector('.gf-picking')&&!spread&&!document.querySelector('dialog[open]')&&work.current===pool.at(-1)){spot=pool.at(-1)}
   key=spot;lastCount=pool.length;
-  const sig=JSON.stringify([stamp,spot,spread]);if(sig===flightStamp)return;flightStamp=sig;
+  const sig=JSON.stringify([stamp,spot,spread,inbox]);if(sig===flightStamp)return;flightStamp=sig;
   const make=(tag,cls,text)=>{const el=document.createElement(tag);el.className=cls;if(text)el.textContent=text;return el};
   const btn=(cls,txt,fn)=>{const b=make('button',cls,txt);b.type='button';b.onclick=fn;return b};
   const art=make('div','gf-view'),info=make('section','gf-info'),nav=make('div','gf-scenes');
@@ -351,6 +404,13 @@ window.YingzaoGallery=(()=>{
   const glyph=i=>{const el=make('i','pl pl'+i);el.setAttribute('aria-hidden','true');return el};
   flight.replaceChildren(art,info);
   const row=version(spot),idea=work.ideas?.[row?.idea],pending=work.session?.pending||0;
+  const receiving=work.session?.managed&&(!row||inbox);
+  flight.classList.toggle('gf-managed',!!receiving);
+  if(receiving){
+   flight.classList.toggle('gf-empty',!work.session.outputs.length);
+   flight.classList.remove('gf-open','gf-dream','wide-art');
+   arrivalView(make,btn,art,info);return;
+  }
   const versionTitle=idea?.title||row?.label||by('title').textContent;
   flight.classList.toggle('gf-empty',!row);flight.classList.toggle('gf-open',!!row&&spread);
   flight.classList.toggle('gf-dream',!row&&!!(pending||work.session?.receiving));
@@ -538,6 +598,14 @@ window.YingzaoGallery=(()=>{
   if(!others.length&&mode==='wipe')mode='art';
   for(const b of modes){b.setAttribute('aria-pressed',b.dataset.mode===mode);b.disabled=!['space','flight'].includes(b.dataset.mode)&&(!row||b.dataset.mode==='wipe'&&!others.length)}
   const on=mode==='flight';
+  if(!on)inbox=false;
+  // 返回原图时清掉作品试映的视角，避免旧稿控件遮住任务预览。
+  if(inbox)by('clean').hidden=true;
+  const count=work.session?.outputs?.length||0;
+  by('inbox').hidden=!key||!count;
+  by('inbox').textContent=inbox?'返回作品':'原图 · '+count;
+  by('tune').disabled=inbox||(!key&&(work.session?.managed||!Object.keys(work.sources||{}).length));
+  by('library').disabled=inbox||!key;
   flight.hidden=!on;dialog.classList.toggle('flight',on);
   if(on){premiere();return}
   if(show){exhibit();return}
@@ -763,7 +831,7 @@ window.YingzaoGallery=(()=>{
   const changed=pid!==project;
   const hasIdeas=!!Object.keys(data?.ideas||{}).length;
   if(changed||(!data?.current&&!hasIdeas&&!data?.session)){
-   spot='';spread=false;lastCount=0;flightStamp='';flight.replaceChildren();
+   inbox=false;chosenOutput='';spot='';spread=false;lastCount=0;flightStamp='';flight.replaceChildren();
    if(taste.open)taste.close();
    universe.clear();duel=null;eye=true;results=false;motif='';takes.clear();by('exhibit').replaceChildren();
    leaveStudio();
@@ -1006,6 +1074,6 @@ window.YingzaoGallery=(()=>{
  })();
  return {sync,notice,showVersion(k){
   if(!version(k)?.preview)return;
-  clean=false;editing=false;mode='flight';fly(k,false);
+  inbox=false;clean=false;editing=false;mode='flight';fly(k,false);
  }};
 })();

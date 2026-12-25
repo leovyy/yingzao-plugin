@@ -177,46 +177,8 @@ def task_presentation(bridge,project_id,browser_target='host'):
 
 
 def show_task(bridge, project_id):
-    client_name = getattr(bridge, 'client_info', {}).get('name', '').casefold()
-    if 'codex' in client_name:
-        return task_presentation(bridge, project_id, browser_target='host')
-    image_task = bridge.store.get(project_id).get('api_plugin', {}).get('kind') in ('image','posters','novel','game_ui')
-    if image_task and getattr(bridge, '_persistent_ui', False) and __import__('os').environ.get('YINGZAO_EMBEDDED_HOST') != 'mozhou':
-        display = workbench(bridge, project_id, open_browser=False)
-        if display.get('project_visible'):
-            return display
-        launch = open_image_project(bridge.store, project_id, display['url'])
-        display.update(launch)
-        if display['browser_launch_accepted'] or display['browser_launch_pending']:
-            return display
-    return task_presentation(bridge,project_id)
-
-
-def open_image_project(store, pid, url):
-    """Use the pinned project URL. Coalesce simultaneous callbacks for this page."""
-    from plugin_runtime import launch_browser
-    now = time.time()
-    launch = False
-    def reserve(doc):
-        nonlocal launch
-        previous = doc.get('workbench_presentation', {})
-        if previous.get('url') == url and now - previous.get('launch_requested_at', 0) < 30:
-            return
-        launch = True
-        doc['workbench_presentation'] = dict(project_id=pid, url=url, launch_requested_at=now,
-            status='awaiting_frontend', verification='no_project_page_acknowledgement')
-    presentation = store.change(pid, reserve)['workbench_presentation']
-    if not launch:
-        return dict(browser_launch_accepted=False, browser_launch_pending=True, presentation=presentation)
-    result = launch_browser(url)
-    if not result['accepted'] and not result['pending']:
-        def retry(doc):
-            current = doc.get('workbench_presentation', {})
-            if current.get('launch_requested_at') == now:
-                current.pop('launch_requested_at')
-        store.change(pid, retry)
-    return dict(browser_launch_accepted=result['accepted'], browser_launch_pending=result['pending'], presentation=presentation)
-
+    # 自动任务只向宿主交接地址。第三方客户端名或重连都不构成启动系统浏览器的授权。
+    return task_presentation(bridge,project_id,browser_target='host')
 
 
 def _references(files):
@@ -370,13 +332,13 @@ def create(bridge, requirement, request_id, kind='auto', title=None, style='', s
         if saved.get('status')=='not_started' and not saved.get('project_id'):
             from configured_production import readiness
             if not readiness(app,require_review=False)['configured_ready']:
-                saved.update(status='configuration_required',configuration=workbench(bridge,settings=True))
+                saved.update(status='configuration_required',configuration=workbench(bridge,settings=True,open_browser=False))
         return dict(saved,status=saved.get('status','needs_attention'),error=str(exc)[:1200],
                     workbench=display,automatic_replay=False)
     if result.get('status')=='not_started' and not result.get('project_id'):
         from configured_production import readiness
         if not readiness(app,require_review=False)['configured_ready']:
-            result['configuration']=workbench(bridge,settings=True)
+            result['configuration']=workbench(bridge,settings=True,open_browser=False)
             result['status']='configuration_required'
     if result.get('project_id'):
         # Replayed receipts select the original project, never create another.

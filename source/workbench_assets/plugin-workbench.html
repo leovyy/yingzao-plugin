@@ -51,7 +51,7 @@
    <button data-mode="wipe"><i class="pl pl3" aria-hidden="true"></i>划动对比</button>
    <button data-mode="wall"><i class="pl pl4" aria-hidden="true"></i>作品墙</button>
   </div>
-  <div class="gy-exit"><button id="gy-library" aria-label="记住这处" title="记住这处"><i class="pl pl6" aria-hidden="true"></i>记住这处</button><button id="gy-clean" aria-label="纯看图" title="纯看图 (F)"><i class="pl pl7" aria-hidden="true"></i></button><button id="gy-tune" aria-label="编辑" title="编辑当前画面"><i class="pl pl8" aria-hidden="true"></i>编辑</button><button id="gy-close"><i class="pl pl9" aria-hidden="true"></i>制作记录</button></div>
+  <div class="gy-exit"><button id="gy-library" aria-label="记住这处" title="记住这处"><i class="pl pl6" aria-hidden="true"></i>记住这处</button><button id="gy-clean" aria-label="纯看图" title="纯看图 (F)"><i class="pl pl7" aria-hidden="true"></i></button><button id="gy-tune" aria-label="编辑" title="编辑当前画面"><i class="pl pl8" aria-hidden="true"></i>编辑</button><button id="gy-inbox" hidden>任务原图</button><button id="gy-close"><i class="pl pl9" aria-hidden="true"></i>制作记录</button></div>
  </div>
  <div id="gy-flight" hidden></div><div id="gy-exhibit" aria-label="按灵感浏览作品" hidden></div>
  <div id="gy-space" hidden>
@@ -279,6 +279,21 @@
   </div>
   <div id="at-paired-tip" hidden>下次审阅重绘时，Codex 会同时看成片和改动前后的同一区域。缺少已核验的裁片时只看成片。</div>
   <button id="at-explore" hidden>探索画面关系</button>
+  <button id="at-group">多稿试映　↗</button>
+  <dialog id="at-room" aria-label="多稿试映">
+   <header><strong>多稿试映</strong><span id="at-frame-name"></span><button id="at-spot" hidden>看发现处</button><button id="at-leave-room">返回编辑</button></header>
+   <div class="ac-screen"><div><img id="at-still" alt=""></div><nav id="at-strips" aria-label="候选原图"></nav></div>
+   <aside id="at-report">
+    <h2 id="at-decision"></h2><p id="at-summary" aria-live="polite"></p>
+    <div id="at-prompt-set"><label for="at-goal">这组画想表达什么？</label>
+     <textarea id="at-goal" rows="4" maxlength="3200" placeholder="写下创作意图，留出探索空间"></textarea>
+     <button id="at-veto-set">这组都不要</button> <button id="at-send-set">同看</button><small>仅向 Codex 提供所选的 2–6 张原图和本次意图。不会自动生图或删稿。</small>
+    </div>
+    <button id="at-reselect" hidden>重新选片</button>
+    <section id="at-critique"></section>
+    <h3 id="at-next-title" hidden>换个构图</h3><div id="at-routes"></div>
+   </aside>
+  </dialog>
   <div id="at-byline"></div>
   <div id="at-notes" aria-live="polite"></div>
   <p>Codex 查看当前已保存的全图。已核验的重绘会对照当次指令。每张图只审阅一次，点击建议仅预填选区和文字。</p>

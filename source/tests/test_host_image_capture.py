@@ -54,13 +54,15 @@ class HostImageTests(unittest.TestCase):
         self.hook('UserPromptSubmit', prompt='请用映造生成一张图片')
         self.image('PreToolUse')
         pid = self.bridge.plugin_tasks()['projects'][0]['project_id']
-        self.browser.assert_called_once_with(self.server.url+'workbench.html?project='+pid)
+        # 回执只更新已连接的页面，不允许回退到系统浏览器。
+        self.browser.assert_not_called()
         started = self.state(pid)
         self.assertEqual(started['host_image_counts']['images'],1)
         self.assertEqual(started['external_process'][0]['status'],'running')
         self.assertFalse(started['models'])
         self.image('PostToolUse', tool_response=dict(image_url=self.output))
         self.image('PostToolUse', tool_response=dict(image_url=self.output))
+        self.browser.assert_not_called()
         done = self.state(pid)
         self.assertEqual(done['host_image_counts']['images'],0)
         self.assertEqual(done['external_process'][0]['status'],'returned')

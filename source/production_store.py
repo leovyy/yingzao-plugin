@@ -8,6 +8,7 @@ from contextlib import contextmanager
 import hashlib
 import io
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -324,8 +325,10 @@ class ProductionStore:
             if not row:
                 raise ValueError('未找到素材项目。')
             document = self.upgrade_document(json.loads(row[0]))
+            # 同一时钟刻度内可连续收到多张回图。让每次提交都能使工作台的旧快照失效。
+            previous=document.get('updated_at',0)
             operation(document)
-            document['updated_at'] = time.time()
+            document['updated_at'] = max(time.time(), math.nextafter(previous, math.inf))
             connection.execute('UPDATE projects SET updated=?, document=? WHERE id=?',
                                (document['updated_at'], json.dumps(document, ensure_ascii=False), pid))
         return document

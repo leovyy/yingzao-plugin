@@ -15,7 +15,7 @@ from PIL import Image
 
 import studio_scene as maps
 from errors import ProviderError
-from genesis_studio import execute,load_image,string
+from genesis_studio import execute,load_image,string,managed_image
 
 SESSION=uuid.uuid4().hex
 ACTIVE=('connecting','reconnecting','reading','locating','painting','saving')
@@ -38,8 +38,8 @@ def _check(app,pid):
     from api_plugin import status
     if not status(app)['enabled']:raise ValueError('映造未启用。')
     doc=app.store.get(pid)
-    if doc.get('deleted_at') or not doc.get('api_plugin',{}).get('studio_only'):
-        raise ValueError('此功能仅适用于映造独立创作项目。')
+    if doc.get('deleted_at') or not (doc.get('api_plugin',{}).get('studio_only') or managed_image(doc)):
+        raise ValueError('此功能仅适用于映造图像创作项目。')
 
 
 def _digest(data):
@@ -169,7 +169,8 @@ def _render(client,model,args,sha):
 
 
 def _studio(app,pid,op,**data):
-    return execute(app,pid,None,dict(op=op,**data))
+    # 内部标记不接受浏览器或工具传参。只处理编辑器的重绘单。
+    return execute(app,pid,None,dict(op=op,**data),_director=True)
 
 
 def _write(app,pid,op,**data):
@@ -565,8 +566,13 @@ def dispatch(app,value):
     if not isinstance(value,dict):raise ValueError('需要操作。')
     op=value.get('action')
     fields={'watch':set(),'scene':set(),'detail':{'box'},'read':set(),'auto_read':set(),'auto':{'enabled'},'paired':{'enabled'},'paint':{'ticket'},'resume':{'ticket'},'locate':{'ticket','intent','feather'}}
+    fields.update(screen={'versions','rejected','intent'},screen_watch={'group'})
     if not isinstance(op,str) or op not in fields or set(value)!={'pid','action','base'}|fields[op]:
         raise ValueError('无效的编辑请求。')
+    # 多稿独立审片不更改单图结论和重绘票据。
+    if op in ('screen','screen_watch'):
+        import studio_selection
+        return studio_selection.dispatch(app,value)
     pid=string(value['pid'])
     base=string(value['base'])
     _check(app,pid)

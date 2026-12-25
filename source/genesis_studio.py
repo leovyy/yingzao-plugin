@@ -122,12 +122,43 @@ def propose(requirement, spec, choices):
                 instruction='这是本地草案。选择仅供本项目，发送前核对实际工具、内容与授权。')
 
 
+def managed_image(doc):
+    # 按任务种类识别历史项目，不修改旧工程或把模型、动画任务当成静态图。
+    route=doc.get('api_plugin') or {}
+    return not route.get('studio_only') and route.get('kind') in ('image','posters','novel','game_ui','web_ui')
+
+
+def output_sources(doc):
+    # 原件可能同时出现在宿主钩子和流程回执中。同款按指纹合并，不把参考附件算作出图。
+    result={}
+    def add(file,target=None):
+        if not file or not file.get('sha256') or not file.get('file'):return
+        if Path(file['file']).suffix.lower() not in ('.png','.jpeg','.jpg','.webp'):return
+        name='output:'+file['sha256']
+        if name not in result or target:
+            result[name]=dict(file,deliverable_id=target)
+    for row in doc.get('host_image_calls',{}).values():
+        if row.get('status')=='returned' and row.get('revision')==doc['input_revision']:
+            add(row.get('artifact'),row.get('deliverable_id'))
+    for row in doc.get('external_steps',{}).values():
+        if row.get('status')=='returned' and row.get('input_revision')==doc['input_revision']:
+            for file in row.get('files',[]):add(file,row.get('target_profile',{}).get('deliverable_id'))
+    for v in doc.get('design_versions',[]):
+        if v['id']==doc.get('design_version') and v.get('input_revision',doc['input_revision'])==doc['input_revision']:add(v)
+    for asset in doc.get('assets',[]):
+        for v in asset.get('versions',[]):
+            if v['id']==asset.get('current_version') and v.get('input_revision',doc['input_revision'])==doc['input_revision']:
+                add(v,asset.get('deliverable_id'))
+    return result
+
+
 def sources(doc):
     # 只接受项目内已登记的附件和已返回的宿主原件，不暴露任意文件读取接口。
     result={'input:'+r['id']:r for r in doc.get('attachments',[])}
     for key,row in doc.get('host_image_calls',{}).items():
         if row.get('status')=='returned' and row.get('artifact'):
             result['host:'+key]=row['artifact']
+    if managed_image(doc):result.update(output_sources(doc))
     return result
 
 
@@ -454,7 +485,7 @@ def taste(root,pid,choices,query,attribute):
                 instruction='仅作视觉参考。按需用 preview 复看具体版本或选区。相反取舍分支探索，相关案例不代表当前选择。')
 
 
-def execute(app,pid,requirement,spec):
+def execute(app,pid,requirement,spec,*,_director=False):
     if not isinstance(spec,dict) or not isinstance(spec.get('op'),str) or spec.get('op') not in OPS or set(spec)-schema()['properties'].keys():
         raise ValueError('无效的创世纪操作。')
     op=spec['op']
@@ -474,7 +505,12 @@ def execute(app,pid,requirement,spec):
     if not pid:raise ValueError('需要项目编号。')
     doc=app.store.get(pid)
     if doc.get('deleted_at'):raise ValueError('项目不可用。')
-    if (op in native.PARAMS or op in ('handoff','plan_fix','redraw')) and not doc.get('api_plugin',{}).get('studio_only'):
+    # 受管原任务继续使用原来的派发与验收。只有编辑器自己的局部重绘可走导演回执。
+    # 本地读图、审片和草案不派发请求。原生领取和写回仅限经导演校验的同一重绘单。
+    editorial=('redraw','observe','cut','screening','audition','world','next','plan_fix')
+    owned=_director and op in ('handoff','receive','capture')
+    local=managed_image(doc) and (owned or op in editorial)
+    if not local and (op in native.PARAMS or op in ('handoff','plan_fix','redraw')) and not doc.get('api_plugin',{}).get('studio_only'):
         raise ValueError('自由创作回执只属于独立项目，不能改变既有受管任务。')
     inputs=sources(doc)
     with app.connection() as db:
@@ -502,6 +538,9 @@ def execute(app,pid,requirement,spec):
         if op=='receive':db.execute('BEGIN IMMEDIATE')
         state=_load(db,pid)
         tickets=state.setdefault('tickets',{})
+        if local and owned:
+            owner=spec.get('request_id' if op=='receive' else 'ticket')
+            if 'redraw' not in tickets.get(owner,{}):raise ValueError('只允许处理本项目的重绘回执。')
         rev=state['revision']
         attrs.update(revision=rev,current=state['current'])
         versions=state['versions']
@@ -656,6 +695,7 @@ def execute(app,pid,requirement,spec):
                 if not p.resolve().is_relative_to(app.store.directory(pid).resolve()):raise ValueError('原件不属于本项目。')
                 out=load_image(p,src['sha256'])
                 meta=dict(source=name,source_sha256=src['sha256'],parent=None)
+                if name.startswith('output:'):meta['label']='任务原图'
             elif op in ('letter','retype'):
                 before=fetch(base)
                 out,mask,meta=lettering(fetch,versions,base,spec)
@@ -718,9 +758,22 @@ def present(app,project,state):
         work=_load(db,pid) if exists else dict(revision=0,current=None,versions={},choices={})
     sources_here={k:v['sha256'] for k,v in sources(project).items()}
     # 自由项目尚未回图也显示真实状态，只传阶段和计数，不暴露提示和二进制分段。
-    if project.get('api_plugin',{}).get('studio_only'):
+    if project.get('api_plugin',{}).get('studio_only') or managed_image(project):
         pending=[t['status'] for t in work.get('tickets',{}).values() if not t.get('shelved') and t['status']!='captured']
         work['session']=dict(pending=len(pending),receiving=pending.count('receiving'))
+        if managed_image(project):
+            # 轮询只读，用户进入编辑时才创建独立底稿。原文件仍按项目目录及指纹校验。
+            outputs=[]
+            for name,file in output_sources(project).items():
+                try:
+                    path=Path(file['file'])
+                    if not path.is_absolute():path=app.store.file(pid,file['file'])
+                    if not path.is_file() or not path.resolve().is_relative_to(app.store.directory(pid).resolve()):continue
+                    ref=app.register_file(path,expected_sha256=file['sha256'])
+                except (OSError,ValueError):continue
+                outputs.append(dict(source=name,preview=ref,deliverable_id=file.get('deliverable_id'),
+                                    editable=path.suffix.lower()=='.png'))
+            work['session'].update(managed=True,outputs=outputs)
     elif not sources_here and not work['versions'] and not work.get('ideas'):return
     # 不将原始指令、分段及工具参数送入工作台轮询。
     for item in work['versions'].values():

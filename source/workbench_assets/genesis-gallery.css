@@ -419,7 +419,7 @@ body:is(.opening,.studio)>:is(.app-header,.layout),#gy[hidden],#gs-launch{displa
  @keyframes openJournal{from{opacity:0;transform:translateX(85px)}}
  @keyframes wind{to{transform:rotate(360deg)}}
 }
-@media(max-width:1480px){#gy .gy-exit button:not(#gy-close){font-size:0;gap:0;padding:6px}#gy .gy-exit{flex:none}#gy .gy-name span{display:none}}
+@media(max-width:1480px){#gy .gy-exit button:not(#gy-close,#gy-inbox){font-size:0;gap:0;padding:6px}#gy .gy-exit{flex:none}#gy .gy-name span{display:none}}
 @media(max-width:1120px){#gy .gy-head{display:grid;grid-template-columns:1fr auto;padding:7px 12px;gap:6px}#gy .gy-modes{max-width:95vw;grid-column:1/-1;grid-row:2;justify-self:center}#gy .gy-name span{display:block}}
 @media(max-width:760px){#gy .gy-name span{display:none}#gy .gy-modes button{flex-direction:column;font-size:11px;gap:3px;padding:5px 7px}#gy .gy-modes{border-radius:15px}#gy .gy-modes button{border-radius:11px}#gy .gy-modes button img{width:20px;height:20px}#gy .gf-status-icon{width:42px;height:42px;margin-bottom:8px}#gy #gy-flight.gf-empty{background-position:77% center}#studio-editor #gs-body{grid-template-columns:minmax(0,1fr)}#studio-editor .gs-preview{position:relative;top:0;min-height:0}#studio-editor #gs-canvas{max-height:42dvh}.studio-panel{padding-inline:12px}#studio-log{margin:auto}#gy .gf-info{padding:12px 18px}#gy-flight .gf-info h1{font-size:28px;margin:6px 0}}
 @media(max-width:405px){#gy .gy-name b{display:none}#gy .gy-head{padding-inline:5px}#gy .gy-modes button{padding-inline:4px}#gy .gy-modes button img{width:18px;height:18px}#gy .gy-modes{max-width:98vw}}
@@ -525,7 +525,7 @@ body:is(.opening,.studio)>:is(.app-header,.layout),#gy[hidden],#gs-launch{displa
 #studio-editor #genesis #studio-tools button:hover{background:#ffffff18}
 #studio-editor #genesis :is(button:hover,button[aria-pressed=true],#gs-letter,#gs-apply,#gs-export){color:#061321;background:#d8ebfa}
 #studio-editor #genesis .gs-side>label,#log-items small{color:#afbdd0}
-@media(max-width:1480px){#gy .gy-exit button:not(#gy-close){gap:0}}
+@media(max-width:1480px){#gy .gy-exit button:not(#gy-close,#gy-inbox){gap:0}}
 @media(max-width:1260px){#gy .gy-modes{gap:0}#gy .gy-head button{padding-inline:8px}}
 @media(max-width:760px),(max-aspect-ratio:5/6){
  #gy #gy-flight:not(.gf-empty){--rail:86px}
@@ -715,3 +715,36 @@ body.opening #studio-arrival{position:fixed;inset:0;display:block;padding:clamp(
 #studio-arrival button{padding:10px 16px;margin:12px 8px 0 0;background:#1a2b3b;border:1px solid #bddfff47;color:white;border-radius:9px;cursor:pointer}
 #studio-arrival button:hover{background:#32465c}
 #studio-arrival button[hidden]{display:none}
+
+/* 在灵感场直接看任务和原图，不把等待状态画成空画布。 */
+#gy-flight.gf-managed .gf-info{padding-right:2vw;width:100%}
+#gy #gy-flight.gf-managed .gf-info h1{font-size:clamp(28px,3.2vw,64px);line-height:1.3}
+#gy #gy-flight.gf-managed:not(.gf-empty){--rail:0px}
+#gy #gy-flight.gf-managed:not(.gf-empty) .gf-info{pointer-events:auto}
+#gy #gy-flight.gf-managed:not(.gf-open) .gf-view{inset:3% 3% 3% 41%;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:16px;box-sizing:border-box}
+#gy #gy-flight.gf-managed .gf-controls{align-items:center;gap:18px}
+#gy .gy-exit #gy-inbox{font-size:13px;white-space:nowrap;padding-inline:12px}
+#gy .gf-managed .gf-original{min-height:0}
+@media(max-width:940px){
+ #gy #gy-flight.gf-managed:not(.gf-open):not(.gf-empty) .gf-info{align-items:flex-start;inset:53% 0 0;width:100%;height:47%;max-height:47%;translate:none;padding:10px 7% 20px}
+ #gy #gy-flight.gf-managed:not(.gf-open) .gf-view{inset:3% 4% 49%}
+ #gy #gy-flight.gf-managed .gf-info h1{font-size:24px;margin:6px 0}
+}
+.gf-queue{margin-top:clamp(18px,4vh,52px);width:100%}
+.gf-queue>div{display:grid;grid-template-columns:auto 1fr auto;align-items:baseline;gap:12px;padding:15px 0;border-top:1px solid #fff2;color:#fff1df;font-size:15px;overflow-wrap:anywhere}
+.gf-queue span:last-child{font-size:12px;color:#cfc2b8;text-align:right}
+#gy .gf-originals{max-width:100%;display:flex;overflow:auto;gap:8px;scrollbar-width:thin}
+#gy .gf-originals button{flex:none;border-radius:30px}
+#gy .gf-originals button[aria-pressed=true],#gy #gy-inbox{color:#ffc296;background:#f9965420}
+.gf-managed .gf-controls a{font-size:14px;color:#ffe5ce;text-underline-offset:5px}
+@media(max-width:1100px){
+ #gy .gy-exit{gap:2px}
+ #gy .gy-exit button{padding-inline:7px}
+}
+@media(max-width:780px){
+ #gy-flight.gf-managed.gf-empty{grid-template-rows:42% 58%}
+ #gy-flight.gf-managed .gf-info{padding:18px 24px}
+ #gy #gy-flight.gf-managed .gf-info h1{font-size:25px}
+ .gf-queue{margin-top:12px}
+ .gf-queue>div{padding:9px 0}
+}
