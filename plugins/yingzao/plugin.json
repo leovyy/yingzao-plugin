@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "yingzao",
-  "version": "0.8.2",
+  "version": "0.8.3",
   "description": "映造创世纪 · 在 Codex 内探索生图、对照候选、按项目记录视觉取舍。旧审美库按需查阅。",
   "author": {
     "name": "映造"
