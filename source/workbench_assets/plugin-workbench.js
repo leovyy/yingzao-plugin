@@ -552,6 +552,7 @@ const genesisView=(()=>{
   if(writing||!work||pid!==selected)return;
   const original=pid;
   writing=true;updateActions();
+  if(op==='export')status('正在本地无损压缩并逐像素核对…');
   try{
    const data=await api('api/plugin/genesis',{pid,studio:{op,expected_revision:work.revision,request_id:crypto.randomUUID(),...values}});
    if(original!==selected)return;
@@ -560,9 +561,13 @@ const genesisView=(()=>{
     redo.clear();branch=data.version;
    }
    if(op==='export'){
-    const a=el('a');a.href=new URL('api/file/'+encodeURIComponent(data.download),root);a.download='yingzao-'+data.base.slice(0,8)+'.png';a.click();
+    // 保留可再次点击的链接。浏览器不允许异步下载时无需重复编码。
+    const a=el('a');a.href=new URL('api/file/'+encodeURIComponent(data.download),root);
+    const key=data.base?.slice(0,8)||data.versions.length+'-images';
+    a.download='yingzao-'+key+'.'+(data.delivery?.format||'png');
+    data.link={href:a.href,name:a.download};a.click();
    }
-   status(['apply','letter','retype'].includes(op)?'已改 '+data.changed+' 像素，保护区变化 '+data.outside_changed:op==='export'?'已请求下载，未标记为验收通过':'已保存至本项目');
+   status(['apply','letter','retype'].includes(op)?'已改 '+data.changed+' 像素，保护区变化 '+data.outside_changed:op==='export'?'已请求下载 · '+data.link.name+' · 未改变定稿选择':'已保存至本项目');
    return data;
   }catch(e){if(original===selected){status(e.message,true);window.YingzaoGallery.notice(e.message);}}
   finally{
@@ -586,6 +591,7 @@ const genesisView=(()=>{
   $('ed-split').hidden=view!=='before';
   const key=work.current,row=work.versions[key],parent=row?.parent;
   const pending=writing||painted!==key;
+  $('gs-export').disabled=pending;
   $('gs-undo').disabled=pending||(!parent&&!hasBox());
   $('gs-redo').disabled=pending||!redo.has(key)||hasBox();
   $('gs-remove').disabled=pending||(!hasBox()&&!parent);

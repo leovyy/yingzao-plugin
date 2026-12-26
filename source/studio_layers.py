@@ -15,13 +15,14 @@ PARAMS = {
     'stack':'base layers',
     'directions':'base',
     'grade':'base choice',
-    'redraw':'base box value feather subject focal_box regions',
+    'redraw':'base box value feather subject focal_box regions group',
 }
 WRITES={'separate','stack','grade','redraw'}
 HELP=('directions 在本机识别主体并返回三个可预览调色方案，grade 用 choice 应用。'
       'isolate 预览主体，可选 scope=whole 整体或 part 局部，可带 box、前景和排除点 points=[[x,y,1或0]]、修边 strokes；separate 携同样参数和 mask 的 sha256 拆层。可用 target 选择本项目同尺寸补底版本。isolate 和 separate 同传 fine=true 时，指定 target 用同机位干净底片精抠，不传 target 则在轮廓内估算底色分离细丝。matte_floor 取 0 至 96。'
       'stack 用 base 的 layers 列表按底到顶重排，每项 source 为该稿图层 id 或项目版本 id，坐标 x/y 是原像素中心，scale 为百分比。'
       'redraw 在独立项目用 base、box 或 subject 图层 id、value 原意建局部重绘草案。'
+      '按审片建议的原框重绘时，可带 review_move.group。允许改写 value，回图的 review_target 保留核对目标和是否改写。换选区时移除 group。'
       '可传 regions 两张原图矩形联动重绘，此时 box 必须是两框的最小外接框，只发该裁片，回图限制在两框的并集。inspect.redraws 查看待办，'
       '核对意图与参考后 handoff 单次领取，receive、capture 自动生成选区保护的独立候选，不主动派发。')
 
@@ -35,7 +36,7 @@ def fields():
                     properties=props,required=required))
     def points(n):
         return dict(type='array',items=dict(type='array',items=dict(type='integer'),minItems=n,maxItems=n))
-    return dict(regions=dict(points(4),minItems=2,maxItems=2),fine=flag,matte_floor=dict(type='integer',minimum=0,maximum=96),focal_box=dict(type='array',items=dict(type='integer'),minItems=4,maxItems=4),subject=txt,scope=dict(type='string',enum=['whole','part']),points=dict(points(3),maxItems=6),
+    return dict(regions=dict(points(4),minItems=2,description="只读试映每稿一个框，联动重绘恰好两个框。"),fine=flag,matte_floor=dict(type='integer',minimum=0,maximum=96),focal_box=dict(type='array',items=dict(type='integer'),minItems=4,maxItems=4),subject=txt,scope=dict(type='string',enum=['whole','part']),points=dict(points(3),maxItems=6),
                 strokes=objects(dict(path=points(2),radius=num,keep=flag),['path','radius','keep'],96),
                 layers=objects(dict(source=txt,name=txt,x=num,y=num,angle=num,scale=num,
                                     opacity=num,visible=flag,locked=flag,flip=flag,color=txt,tint=num),

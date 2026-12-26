@@ -237,7 +237,10 @@ class Client:
         params={'threadId':tid,'model':model,'input':inputs}
         if effort:params['effort']=effort
         turn=self.rpc('turn/start',params)
-        turn_id=turn['turn']['id'];self.mozhou_turn_id=turn_id;deadline=time.monotonic()+(1800 if self.agent else 300);parts={}
+        # 多图审片要逐稿取证。只延长本次等待，仍短于导演的 900 秒失联窗口，超时不重发。
+        multi=self.reference_analysis and isinstance(image,(list,tuple)) and len(image)>1
+        wait=1800 if self.agent else min(780,300+100*(len(image)-1)) if multi else 300
+        turn_id=turn['turn']['id'];self.mozhou_turn_id=turn_id;deadline=time.monotonic()+wait;parts={}
         while True:
             event=self.deferred.pop(0) if self.deferred else self.receive(deadline);params=event.get('params',{})
             if params.get('threadId')!=tid:continue

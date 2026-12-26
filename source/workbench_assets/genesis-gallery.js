@@ -205,6 +205,58 @@ window.YingzaoGallery=(()=>{
   }
   deck.scrollTop=scroll;
  }
+ const delivery=by('delivery'),grid=by('dl-grid'),retry=by('dl-retry'),dlSave=by('dl-save');
+ let batch=new Set(),packing=false,available=[];
+ function updateDelivery(){
+  const n=batch.size;
+  by('dl-count').textContent='已选 '+n+' / '+available.length+' 幅';
+  by('dl-all').textContent=n===available.length?'清空':'全选';
+  for(const card of grid.children)card.setAttribute('aria-pressed',batch.has(card.dataset.key));
+  for(const el of delivery.querySelectorAll('button:not(#gy-dl-close), input'))el.disabled=packing;
+  dlSave.disabled=packing||!n;dlSave.textContent=packing?'正在压缩并验证…':n>1?'下载 '+n+' 幅 · ZIP':'下载原尺寸作品';
+  retry.hidden=true;
+  by('dl-status').textContent=packing?'逐张核对尺寸、颜色和透明度，请稍候。':'保留原稿。多张按选择顺序打包，仅含已勾选的图片。';
+ }
+ function downloadPanel(id){
+  if(!version(id)?.preview)return;
+  if(packing){if(batch.size&&!delivery.open)delivery.showModal();else notice('正在处理上一次下载，请稍候。');return}
+  // 锁定本次看到的版本列表。等待期间的新回图不能自动加入交付。
+  available=keys.filter(k=>version(k).preview);
+  batch=new Set([id]);grid.replaceChildren();
+  for(const k of available){
+   const card=document.createElement('button'),img=new Image(),caption=document.createElement('span');
+   card.dataset.key=k;img.alt='';img.loading='lazy';img.src=url(k);
+   caption.textContent=number(k)+' · '+label(k);card.title=caption.textContent+'  '+version(k).size.join(' × ');
+   card.onclick=()=>{if(!packing){if(batch.has(k))batch.delete(k);else batch.add(k);updateDelivery()}};
+   card.append(img,caption);grid.append(card);
+  }
+  by('dl-series').hidden=!order.length;
+  updateDelivery();delivery.showModal();
+  grid.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'});
+ }
+ by('get').onclick=()=>downloadPanel(key);
+ by('dl-close').onclick=()=>delivery.close();
+ by('dl-all').onclick=()=>{batch=new Set(batch.size===available.length?[]:available);updateDelivery()};
+ by('dl-series').onclick=()=>{batch=new Set(order.filter(k=>available.includes(k)));updateDelivery()};
+ for(const el of delivery.querySelectorAll('input'))el.onchange=updateDelivery;
+ dlSave.onclick=async()=>{
+  if(packing||!batch.size)return;
+  const project=pid,ids=[...batch],encoding=delivery.querySelector('input:checked').value;
+  packing=true;updateDelivery();
+  let result;
+  try{result=await write('export',{encoding,...(ids.length===1?{base:ids[0]}:{versions:ids})})}
+  catch(error){if(pid===project)notice(error.message)}
+  finally{packing=false}
+  if(pid!==project)return;
+  updateDelivery();
+  const info=result?.delivery,status=by('dl-status');
+  if(!info?.verified||!result.link){status.textContent='未取得下载回执，请核对项目状态。';return}
+  const size=n=>n>=1048576?(n/1048576).toFixed(2)+' MiB':Math.ceil(n/1024)+' KiB';
+  const formats=[...new Set(info.items.map(i=>i.format.toUpperCase()))].join(' / ');
+  status.textContent='已校验 '+info.items.length+' 幅 · '+formats+'　工作稿 '+size(info.original_bytes)+' → '+size(info.bytes)+(info.format==='zip'?'（含 ZIP 封装）':'');
+  retry.href=result.link.href;retry.download=result.link.name;retry.hidden=false;
+  if(!delivery.open)notice(status.textContent);
+ };
  function notice(message){
   if(dialog.hidden)return;
   clearTimeout(timer);by('toast').textContent=message;by('toast').hidden=false;
@@ -451,6 +503,7 @@ window.YingzaoGallery=(()=>{
   fan.prepend(glyph(10));
   if(count>1)controls.append(fan);
   controls.append(btn('gf-detail','精看原图',openDetail));
+  controls.append(btn('gf-detail gf-download','下载素材',()=>downloadPanel(spot)));
   info.append(numberLine,title);
   if(line.textContent){line.title=line.textContent;info.append(line)}
   info.append(controls);
@@ -831,6 +884,8 @@ window.YingzaoGallery=(()=>{
   const changed=pid!==project;
   const hasIdeas=!!Object.keys(data?.ideas||{}).length;
   if(changed||(!data?.current&&!hasIdeas&&!data?.session)){
+   if(delivery.open)delivery.close();
+   grid.replaceChildren();retry.removeAttribute('href');retry.hidden=true;batch.clear();available=[];
    inbox=false;chosenOutput='';spot='';spread=false;lastCount=0;flightStamp='';flight.replaceChildren();
    if(taste.open)taste.close();
    universe.clear();duel=null;eye=true;results=false;motif='';takes.clear();by('exhibit').replaceChildren();

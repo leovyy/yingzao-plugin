@@ -15,7 +15,7 @@ PARAMS={
     'world':'attribute versions',
     'next':'base idea',
     'screening':'',
-    'audition':'versions attribute size',
+    'audition':'versions attribute size regions',
     'shelve':'ticket reason',
     'cut':'base observation composition discovery reason verdict ideas',
     'receive':'request_id offset data sha256 final',
@@ -27,9 +27,9 @@ HELP=('可选宿主联调。open 以 request_id 和外层 requirement 建独立�
       '宿主自行生成后，按 stage 的 request_id 用 receive 传原图，offset 为原始字节偏移，data 为每段独立 Base64，'
       'sha256 是整份原件的哈希，final 标记末段。arrival 查进度。capture 用 ticket 和 sha256 登记为候选。'
       'observe 按 preview 的 base、box、size 和 preview_sha256 记录实际看图后的 finding 和 next_step。stage 在 assist 模式可以指定该 base 与 preview_sha256 借用最新一条对应建议。'
-      'next 查各分支看图、修正及待核对事项。world 按同名 sights 读取本项目视觉记忆。stage 可选 borrow 数组，逐项给 base、observation、name，按序在 references 后借用明确指定的图像区域。'
+      'next 查各分支看图、取舍和待核对事项。director.action 为 rethink 时，按 evidence 换机位或叙事，用 burst 提交独立构思；review_ideas 先看已有方向，check_receipts 只查回执。world 按同名 sights 读取本项目视觉记忆。stage 可选 borrow 数组，逐项给 base、observation、name，按序在 references 后借用明确指定的图像区域。'
       'direct 也可携带 base、observation、preview_sha256 做迭代对账，不拼入任何文字。'
-      '可选导演操作 screening 查看候选和探索线索。audition 按 versions 和单幅 size 并排试映，可用 attribute 复查同名细节。cut 用 base 和 observation 绑定看图证据，写 composition、reason、可选 discovery 和 verdict（keep 推荐、explore 再试、pass_over 暂放），可附 ideas 自由延伸。shelve 用 ticket、reason 搁置未回图的草案，不撤销外部请求。不会替人定稿。')
+      '可选导演操作 screening 查看候选和探索线索。audition 按 versions 和单幅 size 并排试映，可用 attribute 复查同名细节，或对多稿按顺序传 regions 每幅一个原像素矩形，比较不同部位的材质、光线与受力，不保存选区。cut 用 base 和 observation 绑定看图证据，写 composition、reason、可选 discovery 和 verdict（keep 推荐、explore 再试、pass_over 暂放），可附 ideas 自由延伸。shelve 用 ticket、reason 搁置未回图的草案，不撤销外部请求。不会替人定稿。')
 
 
 def sha(data):
@@ -162,6 +162,65 @@ def world(state,spec,string):
     return dict(motifs=motifs,scope='project',human_confirmed=False,automatic_replay=False)
 
 
+def _direct(state,steps,pending):
+    # 技术上无缺陷并不代表值得保留。取舍只作用于对应版本和当时的观察。
+    report=screening(state)
+    evidence=[]
+    for step in steps:
+        key=step['base']
+        cut=report['latest'].get(key)
+        if not cut:continue
+        if key in report['recheck']:
+            step['recheck']=True
+            if step['action']=='consider':step['action']='inspect'
+            continue
+        step['verdict']=cut['verdict']
+        if cut['verdict']=='pass_over':
+            step['action']='pass_over'
+            if cut['whole']:
+                evidence.append({k:cut[k] for k in ('base','observation','composition','reason','discovery') if k in cut})
+        elif step['action']=='consider':
+            step['action']='explore' if cut['verdict']=='explore' else 'keep'
+
+    # 只有全部分支的整稿都被放弃，才整理重构依据；同分支的旧推荐仍然有效。
+    if not evidence or len(evidence)!=len(steps):return None
+    picks=[report['picks'][s['idea']] for s in steps if s['idea'] in report['picks']]
+    bases={item['base'] for item in evidence}
+    # 单查父稿时，子方向的原件和回执可能不在当前过滤范围，不能因此再派一次。
+    children={k for k,v in state.get('ideas',{}).items() if bases.intersection(v.get('parents',[]))}
+    waiting=[k for k,t in state['tickets'].items() if t.get('idea') in children
+             and not t.get('shelved') and t['status']!='captured']
+    if pending or waiting:return dict(action='check_receipts',related_tickets=waiting,evidence=evidence)
+    if picks:return dict(action='review_picks',versions=picks)
+    used={v.get('idea'):k for k,v in state['versions'].items()}
+    arrived=[k for idea,k in used.items() if idea in children and k not in bases
+             and report['latest'].get(k,{}).get('verdict')!='pass_over']
+    if arrived:return dict(action='review_successors',versions=arrived)
+    routes=[k for k in state.get('ideas',{}) if k in children and k not in used]
+    action='review_ideas' if routes else 'rethink'
+    return dict(action=action,evidence=evidence,ideas=routes,
+                brief='保留原题。对照被否决的空间关系，换机位或叙事事件。可借用意外发现，避免仅换色或叠特效。')
+
+
+def blind_comparison(versions,base,origin):
+    # 看新稿时仅预选能证明旧关系的原件，不把上次的评分、诊断、反例说明或提案传入模型。
+    review=origin.get('review',{})
+    probe=review.get('probe')
+    if not probe:return None
+    ids=[]
+    seen={versions[base]['sha256']}
+    for item in probe['samples']:
+        key=item['id']
+        if (key not in origin['parents'] or versions.get(key,{}).get('sha256')!=item['sha256']
+                or item['sha256'] in seen):return None
+        ids.append(key)
+        seen.add(item['sha256'])
+    if len(ids)<2:return None
+    # 同看最多六幅。证据超出时明示待补的版本，绝不声称已对全组复审。
+    return dict(versions=ids[:5]+[base],omitted=ids[5:],intent=review['intent'],
+                rejected=[key for key in ids[:5] if key in review['rejected']])
+
+
 def next_steps(state,spec,string):
     # 只列候选的下一步。未回图的请求只能查回执，不能当成失败再发一次。
     idea=string(spec['idea']) if 'idea' in spec else None
@@ -178,11 +237,28 @@ def next_steps(state,spec,string):
         if base and key!=base or idea and row.get('idea')!=idea:continue
         if not base and not row.get('ticket') and not row.get('idea'):continue
         latest[row.get('idea') or key]=key
+    # 保存的审片随分支回看，不把旧图、反例或推翻理由自动塞给绘图模型。
+    ideas=state.get('ideas',{})
+    drafts=[]
+    if not base:
+        waiting={t['idea'] for t in pending}
+        shelved={t.get('idea') for t in state.get('tickets',{}).values() if t.get('shelved')}
+        for k,v in ideas.items():
+            if not v.get('review') or k in latest or (idea and k!=idea):continue
+            action='check_receipts' if k in waiting else 'shelved' if k in shelved else 'consider'
+            drafts.append(dict(idea=k,title=v['title'],parents=v['parents'],review=v['review'],action=action))
     steps=[]
     for key in latest.values():
         row=versions[key]
         notes=row.get('observations',[])
         step=dict(base=key,idea=row.get('idea'),action='preview',label=row.get('label'))
+        origin=ideas.get(step['idea'],{})
+        if origin.get('review'):
+            # 允许导演改写，但只有逐字一致时才标为原提案的实测。
+            step.update(review=origin['review'],parents=origin['parents'],
+                        prompt_matches_proposal=row.get('prompt_sha256')==sha(origin['direction'].encode()))
+            blind=blind_comparison(versions,key,origin)
+            if blind:step['blind_comparison']=blind
         if notes:
             note=notes[-1]
             issues=[c for c in note.get('checks',[]) if c['status']=='issue']
@@ -196,7 +272,12 @@ def next_steps(state,spec,string):
             step.update(action=action,observation=note['id'],preview_sha256=note['preview_sha256'],
                         issues=issues,unknown=unknown,partial=partial,changes=delta,suggestion=note['next_step'])
         steps.append(step)
-    return dict(steps=steps,pending=pending,automatic_replay=False,human_confirmed=False,dispatched=False)
+    reply=dict(steps=steps,pending=pending,automatic_replay=False,human_confirmed=False,dispatched=False)
+    if drafts:reply['drafts']=drafts
+    if state.get('cuts'):
+        direction=_direct(state,steps,pending)
+        if direction:reply['director']=direction
+    return reply
 
 
 def feedback(spec,state,fetch,string):

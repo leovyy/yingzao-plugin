@@ -73,6 +73,32 @@
 #gy #gy-press:active,#gy #gy-pin,#gy #gy-save{background:#ffbc88;color:#221b14;font-weight:600}
 #gy #gy-use{background:#f3efe9;color:#19191b}
 #gy #gy-use:disabled{background:transparent;color:#efcdb0;opacity:1}
+/* 缩略图等比完整显示。文字、尺寸和选中标记留在原图之外。 */
+#gy #gy-delivery{box-sizing:border-box;width:min(780px,94vw);max-height:94dvh;padding:clamp(16px,3vw,30px);border:1px solid #394857;border-radius:19px;color:#edf1ef;background:#10161c;box-shadow:0 30px 100px #0009}
+#gy-delivery::backdrop{background:#030609c9;backdrop-filter:blur(14px)}
+#gy-delivery header,#gy-delivery .gy-dl-line{display:flex;align-items:center;gap:12px}
+#gy-dl-title{margin:0 auto 0 0;font-size:22px;font-weight:550;letter-spacing:.08em}
+#gy-dl-count{margin-right:auto;color:#bfc9d2;font-size:13px}
+#gy-dl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(190px,100%),1fr));gap:10px;overflow:auto;max-height:43dvh;margin:14px 0 20px;padding:2px;scrollbar-width:thin}
+#gy #gy-dl-grid button{display:grid;gap:8px;padding:6px 6px 9px;min-width:0;height:auto;border:1px solid #303c47;background:#171e26;border-radius:10px;text-align:left}
+#gy #gy-dl-grid img{display:block;width:100%;height:clamp(76px,13dvh,140px);object-fit:contain;background:#080c10;border-radius:6px}
+#gy #gy-dl-grid span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 5px;font-size:13px}
+#gy #gy-dl-grid button[aria-pressed=true]{border-color:#fed7a1;color:#ffe3b6;background:#31291f}
+#gy #gy-dl-grid button[aria-pressed=true] span:before{content:'✓　'}
+#gy-delivery .gy-dl-enc{display:flex;flex-wrap:wrap;gap:10px}
+#gy-delivery .gy-dl-enc label{flex:1 1 230px;cursor:pointer;font-size:15px;padding:10px;background:#1a2229;border-radius:9px}
+#gy #gy-delivery .gy-dl-enc input{accent-color:#f7cb97;min-height:0;width:15px;height:15px;vertical-align:middle;margin:0 5px 2px 0;padding:0}
+#gy #gy-delivery .gy-dl-enc label{border:1px solid transparent}
+#gy #gy-delivery .gy-dl-enc label:has(:checked){border-color:#937651;background:#292520}
+#gy #gy-delivery small{display:block;color:#b6c1c9;font-size:12px;margin:5px 0 0 24px}
+#gy #gy-dl-status{line-height:1.65;font-size:13px;color:#c3cbd3;margin:14px 0}
+#gy #gy-dl-save{width:100%;background:#f2d9b7;color:#201b14;min-height:44px;font-weight:600}
+#gy #gy-dl-save:disabled{opacity:.6}
+#gy #gy-dl-retry:not([hidden]){display:block;color:#f2d9b7;text-align:center;padding-top:14px;font-size:14px}
+@media(prefers-reduced-motion:no-preference){
+ #gy-delivery[open]{animation:gy-deliver .24s ease-out}
+ @keyframes gy-deliver{from{opacity:0;transform:translateY(9px)}}
+}
 #gy #gy-pin{max-width:14vw;display:block;overflow:hidden;text-overflow:ellipsis}
 /* 画面坐标系和底栏分离，拖动与缩放不会改变文字工具的命中范围。 */
 #gy.space :is(#gy-area,#gy-bottom,#gy-edit){display:none}

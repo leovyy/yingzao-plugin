@@ -89,8 +89,19 @@
  <div id="gy-bottom">
   <div class="gy-caption"><span id="gy-n"></span><b id="gy-label"></b><small id="gy-size"></small></div>
   <div class="gy-compare"><select id="gy-other" aria-label="选择对比稿"></select><button id="gy-press">按住看对比稿</button></div>
-  <div class="gy-tools"><button id="gy-mark">标记细节</button><button id="gy-pin">借这处</button><button id="gy-use">选为当前稿</button></div>
+  <div class="gy-tools"><button id="gy-mark">标记细节</button><button id="gy-pin">借这处</button><button id="gy-use">选为当前稿</button><button id="gy-get">下载素材</button></div>
  </div>
+ <!-- 下载只读保存过的作品，参考图、标注与未选稿不会混入交付。 -->
+ <dialog id="gy-delivery" aria-labelledby="gy-dl-title">
+  <header><h2 id="gy-dl-title">下载素材</h2><button id="gy-dl-close" aria-label="关闭下载">×</button></header>
+  <div class="gy-dl-line"><span id="gy-dl-count"></span><button id="gy-dl-series">选取系列</button><button id="gy-dl-all">全选</button></div>
+  <div id="gy-dl-grid" role="group" aria-label="勾选要下载的作品"></div>
+  <div class="gy-dl-enc">
+   <label><input type="radio" name="gy-encoding" value="smallest" checked> 体积优先<small>逐张取较小的无损 WebP 或 PNG</small></label>
+   <label><input type="radio" name="gy-encoding" value="png"> 兼容优先<small>全部使用无损 PNG</small></label>
+  </div>
+  <p id="gy-dl-status" role="status"></p><button id="gy-dl-save"></button><a id="gy-dl-retry" hidden>重新下载已核验的文件</a>
+ </dialog>
  <div id="gy-edit" hidden><input id="gy-field" placeholder="焦点名称，例如光线" maxlength="40" aria-label="焦点名称"><button id="gy-save">保存焦点</button><button id="gy-remove">移除此标记</button><button id="gy-cancel">取消</button></div>
  <div id="gy-toast" role="status" hidden></div>
  <dialog id="gy-story" aria-label="灵感全文"><h2></h2><p></p><button id="gy-story-close">回到画布</button></dialog>
@@ -155,7 +166,7 @@
 <fieldset><legend>只借这个特征</legend><input id="gs-attr" placeholder="特征，例如光向" aria-label="借用特征"><input id="gs-value" placeholder="具体描述，例如从右向左" aria-label="具体描述"><input id="gs-exclude" placeholder="不要带入什么" aria-label="排除内容"><div class="gs-tools"><button id="gs-remember">仅存描述</button><button id="gs-pin">保存选区参考</button></div><p>保存选区不会自动发送，创作时可单独指定用途。</p><div id="gs-pins"></div><div id="gs-choices"></div></fieldset>
 <fieldset><legend>另存 · <span id="gs-size"></span></legend>
 <div class="gs-tools"><input type="number" id="gs-width" min="1" aria-label="导出宽度" placeholder="宽">×<input type="number" id="gs-height" min="1" aria-label="导出高度" placeholder="高"><button id="gs-export">另存 PNG</button></div>
-<p>留空使用原尺寸。填入宽高将缩放到指定尺寸。</p></fieldset>
+<p>默认原尺寸无损压缩。填写宽高会先缩放，再按新尺寸校验。</p></fieldset>
 </div></div></details></dialog>
 <dialog id="atelier" aria-label="映造 · 对象编辑">
 <!-- 沉浸模式只把原图与已保存的观察作镜头展示，不拦截工作台的版本和文件操作。 -->
@@ -282,7 +293,7 @@
   <button id="at-group">多稿试映　↗</button>
   <dialog id="at-room" aria-label="多稿试映">
    <header><strong>多稿试映</strong><span id="at-frame-name"></span><button id="at-spot" hidden>看发现处</button><button id="at-leave-room">返回编辑</button></header>
-   <div class="ac-screen"><div><img id="at-still" alt=""></div><nav id="at-strips" aria-label="候选原图"></nav></div>
+   <div class="ac-screen"><div><img id="at-still" alt=""><div id="at-duo" hidden></div></div><nav id="at-strips" aria-label="候选原图"></nav></div>
    <aside id="at-report">
     <h2 id="at-decision"></h2><p id="at-summary" aria-live="polite"></p>
     <div id="at-prompt-set"><label for="at-goal">这组画想表达什么？</label>
@@ -290,6 +301,7 @@
      <button id="at-veto-set">这组都不要</button> <button id="at-send-set">同看</button><small>仅向 Codex 提供所选的 2–6 张原图和本次意图。不会自动生图或删稿。</small>
     </div>
     <button id="at-reselect" hidden>重新选片</button>
+    <section id="at-pairs" aria-label="跨稿对照" hidden></section>
     <section id="at-critique"></section>
     <h3 id="at-next-title" hidden>换个构图</h3><div id="at-routes"></div>
    </aside>

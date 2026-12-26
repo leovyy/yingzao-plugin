@@ -9,6 +9,8 @@ modules.insert(0,'test_studio_scene')
 # 受管任务首屏与回图导入共用创世纪视图。
 modules.insert(0,'test_unified_studio')
 modules.insert(0,'test_studio_selection')
+# 交付路径与压缩算法分别覆盖，防止只通过编码测试却无法下载原图。
+modules[:0]=['test_studio_lossless','test_studio_delivery']
 # 网络发现采用模拟监听和 TLS 响应，回归无须外部账号。
 modules.insert(0,'test_studio_connection')
 modules.insert(0,'test_studio_color')

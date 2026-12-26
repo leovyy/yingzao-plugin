@@ -18,11 +18,12 @@ PARAMS={
     'inspect':'', 'recall':'', 'lineup':'versions', 'propose':'tool mode choices direction',
     'focus':'base attribute box', 'unfocus':'base attribute',
     'arrange':'positions','burst':'ideas spark','pick':'idea chosen','spark':'parents',
+    'proposals':'base group','adopt':'group proposal',
     'record':'source', 'select':'base', 'compare':'base target', 'preview':'base box size',
-    'apply':'base box mask rgb target protect feather blend strength shape', 'export':'base size', 'remember':'base attribute value exclude box intent', 'taste':'attribute',
+    'apply':'base box mask rgb target protect feather blend strength shape', 'export':'base size versions encoding', 'remember':'base attribute value exclude box intent', 'taste':'attribute',
     'forget':'choice', 'letter':'base box font px value rgb', 'retype':'base value',
 }
-WRITES.update(('cut','shelve'))
+WRITES.update(('cut','shelve','adopt'))
 PARAMS.update(native.PARAMS)
 PARAMS.update(refs.PARAMS)
 PARAMS.update(layers.PARAMS)
@@ -34,10 +35,14 @@ HELP = ('直接生图可用宿主原生工具，不要求计划、联网、精�
         'inspect 查看项目来源和版本。lineup 用 versions 保存有序系列对照，不改变当前稿。写入带 request_id 与 expected_revision。'
         'focus 用 base、attribute 和原像素 box 标记可跨稿对照的同名细节，unfocus 移除该稿标记。仅供看图。recall 查已固定的项目参考。'
         'capture 附回图预览。实际看图后可 observe 附 sights，每项为 name、原图 box、reason。同名自动对照。'
+        'proposals 用 base 回看多图审片，可用 group 指定原记录。adopt 用 group=source 和提案的 proposal 保存新构图与取舍依据。next 可按 idea 查原审片、待办和回图。保存不触发生图，反例只在原组有效。'
+        'next 指定 base 时可返回最近审片 review_move。stop 建议停笔，repair 的 box 和 prompt 仅供局部重绘草拟，rethink 另起构图，inspect 待核实。艺术建议不替代 steps 的看图复核或回执核验。'
         'burst 用 ideas 记录任意创意，每项有 title、direction，可附 parents（版本或已有创意编号）。pick 用 idea 和 chosen 记录意向。stage 在 assist 下采用 idea 方向；direct 只绑定分支与显式 references，逐字传入本次 requirement，不追加旧构思或参考规则。revision_of 表示本次修改所参考的版本。arrange 用 positions 存画布坐标。'
         'inspect 的 spark 是画布选择的发散起点，不授权派发。继续探索时可将其 id 传给 burst 的 spark，未指定 parents 的方向继承起点。'
         'record 以 source 登记项目图片，apply 以 base 和 box 或 mask 局部换色或合成，可用 protect 保护矩形列表及 feather 向内羽化，box 支持 shape=radial 椭圆渐变，rgb 支持 blend=tint 保留明暗，strength 为 1 到 100，'
-        'preview 按 box 选区和 size 上限看图，letter 以 box/font/px/rgb/value 新建单行字层，retype 仅改 value。select 切换版本，compare 比较，remember/recall/forget 管理项目选择，export 另存 PNG。'
+        'preview 按 box 选区和 size 上限看图，letter 以 box/font/px/rgb/value 新建单行字层，retype 仅改 value。select 切换版本，compare 比较，remember/recall/forget 管理项目选择。'
+        'export 用 base 单张无损优化 PNG，或传 versions 将指定原尺寸作品按序打包 ZIP。encoding=smallest 允许逐幅比较无损 WebP 和 PNG。仅单图可选 size，缩放后按新尺寸校验。交付用 path，核对 delivery 中的格式、体积和校验结果。'
+        '审片 patterns 按构图、用光与叙事区分惯性与呼应。有 probe 的提案回图后，next.steps 的 blind_comparison 可供独立同看，readback 仅在复审后对照证据。'
         '不发模型，不自动带入私有素材，不代替受管任务的对账、授权和验收。'+native.HELP+refs.HELP+layers.HELP)
 
 
@@ -47,7 +52,8 @@ def schema():
     for name, n in [('box',4), ('rgb',3), ('size',2)]:
         fields[name]=dict(type='array',items=dict(type='integer'),minItems=n,maxItems=n)
     fields['intent']=dict(type='string',enum=['keep','avoid','explore'])
-    fields.update(versions=dict(type='array',items=text,uniqueItems=True))
+    fields['encoding']=dict(type='string',enum=['png','smallest'])
+    fields.update(versions=dict(type='array',items=text,uniqueItems=True),group=text,proposal=text)
     fields.update(refs.fields())
     fields.update(layers.fields())
     fields.update(verdict=dict(type='string',enum=['keep','explore','pass_over']),
@@ -56,7 +62,7 @@ def schema():
         return dict(type='array',items=dict(type='object',properties=props,required=required,additionalProperties=False))
     fields.update(idea=text,revision_of=text,chosen=dict(type='boolean'),parents=fields['versions'],spark=text,
                   borrow=rows(['base','observation','name'],base=text,observation=text,name=text),
-                  ideas=rows(['title','direction'],title=text,direction=text,parents=fields['versions']),
+                  ideas=rows(['title','direction'],title=text,direction=text,parents=fields['versions'],kind=dict(type='string',enum=['rethink'])),
                   positions=rows(['id','x','y'],id=text,x=dict(type='number'),y=dict(type='number')),
                   sights=rows(['name','box','reason'],name=text,box=fields['box'],reason=text))
     fields.update(protect=dict(type='array',items=fields['box'],maxItems=64),
@@ -223,18 +229,23 @@ def audition(state,spec,fetch):
     if not w or not h or (w+8)*len(keys)>2048:
         raise ValueError('试映预览过宽，请减小单幅宽度或分组查看。')
     attr=string(spec['attribute'],40) if 'attribute' in spec else None
+    # 只读试映每稿一个框，共用上方总宽度限制。写入用的联动重绘仍只接受两个选区。
+    regions=spec.get('regions')
+    if 'regions' in spec and (attr or len(keys)<2 or not isinstance(regions,list) or len(regions)!=len(keys)):
+        raise ValueError('局部对照至少需要两个版本，每幅各一个选区，不能同时指定同名标记。')
     sheet=Image.new('RGBA',((w+8)*len(keys)-8,h),'#171619')
     frames=[]
     for i,k in enumerate(keys):
         row=state['versions'][k]
         im=fetch(k)
-        box=None
+        box=regions[i] if regions else None
         if attr:
             box=row.get('focus',{}).get(attr)
             if not box:
                 note=next((n for n in row.get('observations',[]) if n['id']==row.get('sight_note')),{})
                 box=note.get('sights',{}).get(attr,{}).get('box')
             if not box:raise ValueError('所选稿件缺少同名标记，请先确认该处或查看整图。')
+        if regions or attr:
             im=im.crop(bounds(im,box))
         im.thumbnail((w,h),Image.Resampling.LANCZOS)
         x=i*(w+8)+(w-im.width)//2;y=(h-im.height)//2
@@ -521,12 +532,25 @@ def execute(app,pid,requirement,spec,*,_director=False):
             request=string(spec.get('request_id'))
             payload=dict(spec,requirement=requirement) if op=='stage' else spec
             sig=digest(json.dumps(payload,ensure_ascii=False,sort_keys=True,allow_nan=False).encode())
+            if op=='export' and not db.execute('SELECT 1 FROM genesis_ops WHERE pid=? AND request=?',(pid,request)).fetchone():
+                # 编码时不占用写锁。入账前重新核对请求编号和项目修订，不能把旧画面挂到新版本。
+                from studio_delivery import prepare
+                snapshot=_load(db,pid)
+                if type(spec.get('expected_revision')) is not int or spec['expected_revision']!=snapshot['revision']:
+                    raise ValueError('项目版本已变化，先读取当前分支。')
+                prepared=prepare(app.store,pid,snapshot,spec)
             db.execute('BEGIN IMMEDIATE')
             old=db.execute('SELECT hash,response FROM genesis_ops WHERE pid=? AND request=?',(pid,request)).fetchone()
             if old:
                 if old[0]!=sig:raise ValueError('同一请求编号已绑定其他输入。')
                 response=json.loads(old[1])
-                if response.get('file'):load_image(app.store.file(pid,response['file']),response['sha256'])
+                if op=='export' and response.get('delivery'):
+                    # 交付件可能是 ZIP 或 WebP，按最终文件指纹复核，不能送入底稿 PNG 解码器。
+                    from studio_delivery import fingerprint
+                    path=app.store.file(pid,response['file'])
+                    if not path.is_file() or fingerprint(path)!=response['sha256']:raise ValueError('交付文件指纹变化。')
+                    response['path']=str(path)
+                elif response.get('file'):load_image(app.store.file(pid,response['file']),response['sha256'])
                 if response.get('original'):load_image(app.store.file(pid,response['original']),response['source_sha256'])
                 if op=='handoff':
                     return dict(project_id=pid,ticket=spec['ticket'],idempotent=True,automatic_replay=False)
@@ -571,10 +595,22 @@ def execute(app,pid,requirement,spec,*,_director=False):
             topic=string(spec['attribute']) if 'attribute' in spec else ''
             return dict(attrs,**taste(app.root,pid,choices,topic or requirement or doc['requirement'],topic))
         if op=='recall':return dict(attrs,choices=choices,pins=pins)
+        if op=='proposals':
+            import studio_selection
+            return dict(attrs,**studio_selection.proposals(db,pid,state,spec))
         if op=='screening':return dict(attrs,**native.screening(state))
         if op=='audition':return dict(attrs,**audition(state,spec,fetch))
         if op=='world':return dict(attrs,**native.world(state,spec,string))
-        if op=='next':return dict(attrs,**native.next_steps(state,spec,string))
+        if op=='next':
+            reply=dict(attrs,**native.next_steps(state,spec,string))
+            if 'base' in spec:
+                import studio_selection
+                # 审片动作只回答这一稿如何处理。不能覆盖待核对的原像素问题、回执或作者取舍。
+                move=studio_selection.review_move(db,pid,state,spec['base'],fetch)
+                if move:reply['review_move']=move
+                if versions[spec['base']].get('review_target'):
+                    reply['review_target']=versions[spec['base']]['review_target']
+            return reply
         if op=='detail':
             selected,_=refs.select(state,[spec.get('choice')],fetch,read_card,string)
             card=selected[0]
@@ -606,6 +642,11 @@ def execute(app,pid,requirement,spec,*,_director=False):
                 raise ValueError('仅可搁置尚无回图的草案。')
             row['shelved']=string(spec.get('reason'),1200)
             reply.update(ticket=spec['ticket'],status=row['status'],shelved=row['shelved'],automatic_replay=False)
+        elif op=='adopt':
+            import studio_selection
+            reply.update(studio_selection.adopt(db,pid,state,spec,fetch))
+            # 不同窗口保存同一提案时复用分支，保留请求回执，不制造新修订。
+            if not reply['created']:reply.update(revision=rev,idempotent=True)
         elif op=='cut':
             # 导演记录只表达本轮取舍。需要发散时可以顺手落到画布，不触发生图或改变用户选稿。
             reply['cut']=native.cut(state,spec,fetch,string)
@@ -643,8 +684,14 @@ def execute(app,pid,requirement,spec,*,_director=False):
         elif op=='redraw':
             # 页面只创建本地草案；真正领取仍由宿主核对摘要并且只能执行一次。
             im=fetch(string(base))
+            target=None
+            if 'group' in spec:
+                import studio_selection
+                target=studio_selection.repair_target(db,pid,state,base,spec)
             plan=layers.redraw_plan(im,versions[base],spec,bounds,read_card,string,save_card)
             plan['base']=base
+            # 只把复核目标留在本地票据，绘画仍按用户最终文字和实际选区执行。
+            if target:plan['review_target']=target
             card=refs.pin(state,dict(box=plan['box'],attribute='局部重绘',value='延续边缘和笔触',exclude='选区外像素'),
                           base,key,fetch,bounds,lambda pic:save(app.store,pid,pic),string)
             local=dict(tool='image_gen.imagegen',label='局部重绘',mode='direct',references=[card['id']],revision_of=base)
@@ -686,6 +733,7 @@ def execute(app,pid,requirement,spec,*,_director=False):
                     src=plan['base']
                     out,details=layers.finish_redraw(versions[src],fetch(src),out,plan,read_card,save_card,compare)
                     meta.update(details)
+                    if plan.get('review_target'):meta['review_target']=plan['review_target']
             elif op=='record':
                 name=spec.get('source')
                 if name not in inputs:raise ValueError('只能使用本项目登记的原件。')
@@ -730,15 +778,8 @@ def execute(app,pid,requirement,spec,*,_director=False):
         elif op=='forget':
             if not choices.pop(spec.get('choice'),None):raise ValueError('选择已撤回或不存在。')
         elif op=='export':
-            img=fetch(base)
-            if 'size' in spec:
-                size=vector(spec['size'],2,16000)
-                if not all(size) or math.prod(size)>16000000:raise ValueError('导出尺寸无效。')
-                # 衍生图不沿用母版的精确像素保护结论。
-                img=img.resize(size,Image.Resampling.LANCZOS)
-            file,_=save(app.store,pid,img)
-            reply.update(file,base=base,path=str(app.store.file(pid,file['file'])),status='exported_unreviewed')
-        state.update(revision=rev+1,current=reply['current'])
+            reply.update(prepared)
+        state.update(revision=reply['revision'],current=reply['current'])
         db.execute('INSERT OR REPLACE INTO genesis_work VALUES(?,?)',(pid,json.dumps(state,ensure_ascii=False)))
         reply=json.loads(json.dumps(reply))
         db.execute('INSERT INTO genesis_ops VALUES(?,?,?,?)',(pid,request,sig,json.dumps(reply)))
@@ -791,6 +832,9 @@ def present(app,project,state):
     state['genesis']=dict(work,sources=sources_here)
     layer_refs={}
     for index,(key,row) in enumerate(work['versions'].items(),1):
+        # 浏览器只拿当前稿的对照名单，不开放宿主票据和任务队列接口。
+        blind=native.blind_comparison(work['versions'],key,work.get('ideas',{}).get(row.get('idea'),{}))
+        if blind:row['blind_comparison']=blind
         p=app.store.file(pid,row['file'])
         if not p.is_file():continue
         try:

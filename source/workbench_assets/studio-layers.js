@@ -94,6 +94,7 @@ window.openAtelier=function(bridge){
  let zoneView=null;
  async function prepareDuel(row,turn){
   const parent=versions()[row.parent];
+  $('check').querySelector('.ac-target')?.remove();
   parentImage=comparison=zoneView=zoomHome=null;$('zones').replaceChildren();$('zones').hidden=true;$('check').hidden=true;set('fit-change','放大这一处');
   if(!row.paint_box||!parent?.preview||parent.size.join()!==row.size.join())return;
   try{
@@ -105,6 +106,13 @@ window.openAtelier=function(bridge){
    const facts=row.outside_changed===0?'选区外 0 像素变化':'此版未记录保护区';
    set('impact',impact?.subtle?'变化偏轻，建议放大核对　·　'+facts:facts+'　·　拖动对比');
    $('impact').classList.toggle('subtle',!!impact?.subtle);
+   if(row.review_target){
+    // 保护区零变化只证明选区边界。艺术目标仍要在回图和原稿之间重新检查。
+    const goal=row.review_target,area=textNode('div','','ac-target');
+    area.append(textNode('strong',goal.rewritten?'回图复核 · 已改写描述':'回图复核'),
+     textNode('p',goal.test),textNode('p','保留　'+goal.protect));
+    $('impact').after(area);
+   }
    // 单独查看一端时只切换比对窗口，不改变导演审阅的原始范围或编辑选区。
    if(row.paint_regions?.length===2&&row.region_changes?.length===2){
     const bar=$('zones'),counts=row.region_changes,boxes=[comparison,...row.paint_regions];
@@ -750,11 +758,152 @@ window.openAtelier=function(bridge){
  // 同一组缩略图只负责选择，评审使用后端复核过的完整原件。暂放不会删除版本。
  const room=$('room');
  let beforeVeto=null;
- let viewing=0,interval=0,round=null,selection=new Map(),focus='',frozen=false;
+ let viewing=0,interval=0,round=null,selection=new Map(),focus='',frozen=false,repairDraft=null;
  const textNode=(tag,text,cls='')=>{const n=document.createElement(tag);n.textContent=text;n.className=cls;return n};
  const num=k=>'V'+String(Object.keys(versions()).indexOf(k)+1).padStart(2,'0');
  const frameName=f=>f.rejected?'已否决':({keep:'导演推荐',explore:'继续探索',pass_over:'本轮暂放'})[f.verdict];
+ const moveLabels={stop:'建议停笔',repair:'只修一处',rethink:'换构图',inspect:'待复核'};
+ const movePanel=textNode('section','','ac-move');
+ movePanel.hidden=true;movePanel.setAttribute('aria-live','polite');$('summary').before(movePanel);
+ async function prepareRepair(frame,warning){
+  const draft=$('brief'),id=frame.id,move=frame.move;
+  const group=round.source;
+  // 试映里的选择不一定是编辑器当前稿。先保护未保存的输入和选区，再切换到审片所指的原件。
+  const occupied=()=>!ready()||dirty||marks.length||box||matte||drag||sending||draft.value.trim()||fine;
+  if(occupied()){warning.textContent='请先处理已有草稿或选区，当前内容已保留。';return}
+  if(versions()[id]?.sha256!==frame.sha256||!versions()[id].preview){
+   warning.textContent='审片原图已变化，请重新核对。';return
+  }
+  room.close();
+  const turn=seq+(id===base?0:1);
+  if(id!==base)await load(id,false,null,'director');
+  if(turn!==seq||signal.aborted||!panel.open||room.open)return;
+  if(occupied()||base!==id||scene!==frame.sha256||versions()[id]?.sha256!==frame.sha256){
+   msg('请核对原稿和编辑状态，未带入建议。');return
+  }
+  // 只预填可修改的草案。沿用手动框选的提交、保护区和回图逻辑。
+  resetLook();clearMatte();linked=null;box=move.box.slice();target='box';armed=false;
+  repairDraft={group,box,id};
+  draft.value=move.prompt;borrowedIdea=draft.value;
+  section('paint');render();draft.focus({preventScroll:true});draft.setSelectionRange(0,0);draft.scrollTop=0;
+  msg('已带入 '+num(id)+' 的局部建议，核对选区和文字后再重绘。');
+ }
+ function showMove(frame){
+  movePanel.replaceChildren();movePanel.hidden=true;
+  const move=frame?.move;
+  if(!move||frame.rejected||!moveLabels[move.action])return;
+  movePanel.hidden=false;movePanel.dataset.action=move.action;
+  movePanel.append(textNode('strong',num(frame.id)+'　'+moveLabels[move.action]),textNode('p',move.protect),
+   textNode('small',move.action==='stop'?'停在这里的理由':'复看时留意'),textNode('p',move.test));
+  if(move.action==='repair'){
+   const warning=textNode('span','','ac-warning'),[x,y,r,b]=move.box;
+   movePanel.append(btn('带入局部重绘',()=>prepareRepair(frame,warning),'仅预填选区与描述，不会直接生成'),
+    textNode('span',(r-x)+' × '+(b-y)+' px','ac-extent'),warning);
+  }else if(move.action==='rethink'&&round?.result?.ideas?.length){
+   movePanel.append(btn('看新构图',()=>{
+    const first=$('routes').querySelector('details');
+    if(first){first.open=true;first.querySelector('summary').focus();first.scrollIntoView({block:'nearest'})}
+   }));
+  }
+  if(!reduced.matches)movePanel.animate([{opacity:.4,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:190});
+ }
+ // 只读同看的两张原件。回执过期或缺图时不能用别的版本补位。
+ const validPair=pair=>pair.samples.every(s=>{
+  const v=versions()[s.id];
+  return v?.preview&&v.sha256===s.sha256;
+ });
+ const axes={space:'构图',light:'光影',story:'叙事'};
+ // 整幅并排观察重复与例外。证据图只从核过指纹的项目原件读取。
+ function showPattern(p,button){
+  const all=p.samples.concat(p.exceptions);
+  if(!validPair({samples:all})){showRoom(round);return}
+  showMove(null);
+  const duo=$('duo'),detail=$('critique');
+  $('still').hidden=true;$('spot').hidden=true;duo.hidden=false;duo.replaceChildren();
+  duo.classList.add('ac-grid');duo.style.setProperty('--cols',all.length<=4?2:3);
+  for(const b of $('pairs').querySelectorAll('button'))pressed(b,b===button);
+  set('frame-name',axes[p.axis]+'　·　点击看全幅');
+  detail.replaceChildren(textNode('strong',p.title),textNode('p',p.effect));
+  for(const [i,s] of all.entries()){
+   const alt=i>=p.samples.length;
+   const name=num(s.id)+'　'+(alt?'例外':p.kind==='habit'?'重复':'呼应');
+   const tile=btn('',()=>chooseFrame(s.id),s.detail),im=new Image();
+   im.src=url(versions()[s.id].preview);im.alt=s.detail;
+   if(alt)tile.className='ac-exception';
+   tile.append(im,textNode('span',name));duo.append(tile);
+   detail.append(textNode('small',name),textNode('p',s.detail));
+   if(!reduced.matches)tile.animate([{opacity:.3,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:280,delay:40*i,fill:'backwards'});
+  }
+  for(const card of $('strips').children)pressed(card.firstChild,all.some(s=>s.id===card.dataset.id));
+  detail.append(textNode('small','下一幅怎样验证'),textNode('p',p.test));
+  const route=round.result.ideas.findIndex(i=>i.probe?.title===p.title&&i.probe.axis===p.axis);
+  if(route>=0)detail.prepend(btn('看相关构思 · '+round.result.ideas[route].title,()=>{
+   const block=$('routes').children[route];block.open=true;block.scrollIntoView({block:'nearest'});
+  }));
+  button.scrollIntoView({block:'nearest'});
+ }
+ function pairList(result){
+  const list=$('pairs');list.replaceChildren();
+  const pairs=(result?.pairs||[]).filter(validPair);
+  const patterns=result?.patterns||[];
+  list.hidden=!pairs.length&&!patterns.length&&!round?.readback?.length;
+  for(const read of round?.readback||[]){
+   const title=num(read.id)+' · '+(read.prompt_matches_proposal?'原提案':'改写稿');
+   const info=textNode('div','','ac-readback');
+   info.append(textNode('strong',title+' · 回看旧判断'),textNode('p',read.test));
+   if(!read.matches.length)info.append(textNode('small','本轮没有足够的同维度证据，暂不下结论。'));
+   for(const m of read.matches){
+    const p=patterns[m.index];
+    info.append(textNode('small',(m.role==='exception'?'本轮观察到差异 · ':'本轮仍有共同点 · ')+p.title));
+   }
+   list.append(info);
+  }
+  for(const p of patterns){
+   if(!validPair({samples:p.samples.concat(p.exceptions)}))continue;
+   const b=btn('',()=>showPattern(p,b),p.title);b.className='ac-pattern';
+   b.append(textNode('span',axes[p.axis]+'　·　'+(p.kind==='habit'?'惯性':'呼应')+'　'+p.samples.length+' 幅'+(p.exceptions.length?'　/　例外 '+p.exceptions.length+' 幅':'')),textNode('strong',p.title));list.append(b);
+  }
+  for(const pair of pairs){
+   const button=btn('',()=>showPair(pair,button),pair.title);
+   button.append(textNode('span',(pair.kind==='habit'?'重复惯性':'视觉呼应')+'　'+pair.samples.map(s=>num(s.id)).join(' / ')),
+                 textNode('strong',pair.title));
+   list.append(button);
+  }
+ }
+ function showPair(pair,button){
+  $('duo').classList.remove('ac-grid');
+  if(!validPair(pair)){showRoom(round);return}
+  showMove(null);
+  const duo=$('duo'),detail=$('critique');
+  $('still').hidden=true;$('spot').hidden=true;duo.hidden=false;duo.replaceChildren();
+  for(const b of $('pairs').querySelectorAll('button'))pressed(b,b===button);
+  set('frame-name','局部对照　·　点击画面看全幅');
+  for(const item of pair.samples){
+   const v=versions()[item.id],[w,h]=v.size,[x,y,r,b]=item.box;
+   const tile=btn('',()=>chooseFrame(item.id),'看全幅 '+num(item.id));
+   // 以证据框为视口，原图等比缩放。画幅不同也不拉伸或裁掉框内内容。
+   const viewport=textNode('span','','ac-crop'),clip=textNode('span','','');
+   clip.style.setProperty('--aspect',String((r-x)/(b-y)));
+   // 小证据框最多放大一倍，保留真实精度提示，防止插值模糊被看成画面问题。
+   clip.style.maxWidth=(r-x)*2+'px';
+   const im=new Image();im.alt=item.detail;
+   Object.assign(im.style,{width:100*w/(r-x)+'%',left:-100*x/(r-x)+'%',top:-100*y/(b-y)+'%'});
+   im.onerror=()=>{clip.replaceChildren(textNode('span','原图读取失败'))};
+   im.src=url(v.preview);clip.append(im);viewport.append(clip);
+   const frame=round.result.frames.find(f=>f.id===item.id);
+   tile.append(viewport,textNode('span',num(item.id)+'　·　'+frameName(frame)+'　·　'+(r-x)+' × '+(b-y)+' px'));
+   duo.append(tile);
+  }
+  detail.replaceChildren(textNode('strong',pair.title));
+  for(const sample of pair.samples)detail.append(textNode('small',num(sample.id)),textNode('p',sample.detail));
+  detail.append(textNode('small','对画面的影响'),textNode('p',pair.effect),textNode('small','下一稿验证'),textNode('p',pair.experiment));
+  for(const card of $('strips').children)pressed(card.firstChild,pair.samples.some(s=>s.id===card.dataset.id));
+  if(!reduced.matches)duo.animate([{opacity:.3,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:280});
+ }
  function chooseFrame(id,zoom=false){
+  $('duo').classList.remove('ac-grid');
+  $('duo').hidden=true;$('duo').replaceChildren();$('still').hidden=false;
+  for(const b of $('pairs').querySelectorAll('button'))pressed(b,false);
   focus=id;
   const result=round?.result,frame=result?.frames.find(x=>x.id===id),spot=frame?.discovery;
   const im=$('still'),v=versions()[id];
@@ -778,6 +927,7 @@ window.openAtelier=function(bridge){
    if(spot)detail.append(textNode('small','意外发现'),textNode('p',spot.detail));
    detail.append(textNode('small','画面结构'),textNode('p',frame.composition));
   }else detail.append(textNode('p','选择候选一起看。已否决的画面只作反例，不参与推荐。'));
+  showMove(frame);
   // 只移动胶片条，避免切换到靠后的推荐稿时把整个编辑器滚走。
   revealFrame();
  }
@@ -795,15 +945,18 @@ window.openAtelier=function(bridge){
  function strips(){
   const el=$('strips'),cur=el.scrollLeft;el.replaceChildren();
   const ids=round?round.sources.map(f=>f.id):[base,...Object.keys(versions()).reverse().filter(k=>k!==base&&versions()[k].preview)];
-  for(const id of ids){
+  for(const [index,id] of ids.entries()){
    const entry=textNode('div','');entry.dataset.id=id;
    const image=new Image();image.alt=num(id);image.loading='lazy';image.src=url(versions()[id].preview);
-   const open=btn('',()=>chooseFrame(id),'查看 '+num(id));
-   open.append(image,textNode('span',num(id)));entry.append(open);
+   // 模型看到的是本组序号，编辑器显示项目版本。选片非连续时保留两者，避免把第 2 幅当作 V02。
+   const caption=round?'第 '+(index+1)+' 幅 · '+num(id):num(id);
+   const open=btn('',()=>{chooseFrame(id);if(!movePanel.hidden)$('report').scrollTop=0},'查看 '+caption);
+   open.append(image,textNode('span',caption));entry.append(open);
    const active=selection.get(id);
    if(round){
     const f=round.result?.frames.find(x=>x.id===id);
-    entry.append(textNode('span',f?frameName(f):active==='no'?'已否决':'候选',f?.verdict==='keep'?'ac-pick':''));
+    const label=f&&!f.rejected&&moveLabels[f.move?.action];
+    entry.append(textNode('span',label||(f?frameName(f):active==='no'?'已否决':'候选'),f?.verdict==='keep'?'ac-pick':''));
    }else{
     const state=active==='no'?'已否决':active?'候选':'加入';
     const swap=btn(state,()=>{
@@ -832,20 +985,26 @@ window.openAtelier=function(bridge){
    $('goal').value=row.intent;
   }
   const result=row?.result;
-  set('decision',result?({keep:'值得留下',explore:'还可再试',rethink:'建议推翻重来'})[result.decision]:row?'导演审片':'选择画面');
-  set('summary',result?.comparison||row?.message||(row?'正在一起看原图…':'点击缩略图下的状态切换候选、已否决或移出。当前画面始终参与。'));
+  // 历史回执可能写着完成却没有下一稿，保留可用判断并明确缺项。
+  const missing=result?.decision==='rethink'&&!result.ideas?.length;
+  const picks=result?.frames.filter(f=>f.verdict==='keep').map(f=>num(f.id)).join(' / ');
+  set('decision',missing?'本组暂放 · 缺少新构图':result?({keep:'本组推荐　'+picks,explore:'本组还可再试',rethink:'本组建议重构'})[result.decision]:row?'导演审片':'选择画面');
+  const summary=result?.comparison||row?.message||(row?'正在一起看原图…':'点击缩略图下的状态切换候选、已否决或移出。当前画面始终参与。');
+  set('summary',missing?'已保留取舍和原图。可重新选片，修改创作目标后再同看。'+summary:summary);
   const first=result?.frames.find(f=>f.verdict==='keep')?.id;
-  strips();chooseFrame(first||base);
+  // 从新稿回看旧组时，新稿不在旧组里，不能用它冒充当时参评的原画。
+  pairList(result);strips();chooseFrame(first||(selection.has(base)?base:selection.keys().next().value));
   $('report').scrollTop=0;
   for(const idea of result?.ideas||[]){
-   const parents=row.sources.map(f=>f.id),block=document.createElement('details');
+   const block=document.createElement('details');
    block.append(textNode('summary',idea.title),textNode('p',idea.why),textNode('p',idea.prompt,'ac-prompt'));
-   const saved=Object.values(bridge.snapshot()?.ideas||{}).some(v=>v.kind==='rethink'&&v.direction===idea.prompt&&JSON.stringify(v.parents)===JSON.stringify(parents));
+   if(idea.probe)block.append(textNode('small','复看'+axes[idea.probe.axis]+' · '+idea.probe.test));
+   const saved=idea.proposal&&Object.values(bridge.snapshot()?.ideas||{}).some(v=>v.review?.proposal===idea.proposal);
    const pin=btn(saved?'已存为独立灵感':'存为独立灵感',async()=>{
-    await keepDirection(pin,'burst',{ideas:[{kind:'rethink',title:idea.title,direction:idea.prompt,parents}]},'已存为独立灵感');
-    if(pin.textContent==='已存为独立灵感')set('summary','已保存到项目灵感，原图和手写草稿未变。尚未生图。');
+    await keepDirection(pin,'adopt',{group:row.source,proposal:idea.proposal},'已存为独立灵感');
+    if(round===row&&pin.textContent==='已存为独立灵感')set('summary','新构图已保存，可随时回看原图与取舍。尚未生图。');
    });
-   pin.disabled=saved;block.append(pin);$('routes').append(block);
+   pin.disabled=!!saved||!idea.proposal;block.append(pin);$('routes').append(block);
   }
   $('next-title').hidden=!result?.ideas?.length;
  }
@@ -887,33 +1046,96 @@ window.openAtelier=function(bridge){
   if(!$('goal').value.trim()){set('summary','请写下这组画想表达什么。');$('goal').focus();return}
   screenGroup(true);
  });
- on('reselect',()=>{++viewing;clearTimeout(interval);showRoom(null)});
+ on('reselect',()=>{
+  ++viewing;clearTimeout(interval);
+  // 比较新稿时只带上正在看的那幅旧图，不把旧组的局部否决或全部原件带入下一轮。
+  if(!selection.has(base)){
+   const other=selection.has(focus)?focus:selection.keys().next().value;
+   selection=new Map([[base,'yes'],[other,'yes']]);
+   $('goal').value='';
+  }
+  showRoom(null);
+ });
  on('spot',()=>chooseFrame(focus,$('spot').getAttribute('aria-pressed')!=='true'));
  on('leave-room',()=>room.close());
- bind(window,'resize',()=>{if(room.open)revealFrame()});
+ bind(window,'resize',()=>{if(room.open&&$('duo').hidden)revealFrame()});
  bind(room,'keydown',e=>e.stopPropagation());
  bind(room,'cancel',e=>e.stopPropagation());
- bind(room,'close',()=>{++viewing;clearTimeout(interval)});
- bind(panel,'close',()=>{if(room.open)room.close();clearTimeout(interval)});
+ bind(room,'close',()=>{++viewing;clearTimeout(interval);$('duo').replaceChildren()});
+ bind(panel,'close',()=>{if(room.open)room.close();clearTimeout(interval);movePanel.remove()});
 
+ async function revisit(v){
+  if(!ready()||dirty||sending||marks.length)return msg('请先完成当前编辑');
+  const turn=++viewing;
+  try{
+   const row=await bridge.read({op:'proposals',base:v.parents[0],group:v.review.group});
+   if(signal.aborted||turn!==viewing||!panel.open||!ready()||dirty||marks.length||sending)return;
+   if(!row.result?.ideas?.some(i=>i.proposal===v.review.proposal)||row.sources.some(s=>!versions()[s.id]?.preview||versions()[s.id].sha256!==s.sha256))return msg('原审片不可用，已保留新构图和取舍说明');
+   room.showModal();showRoom(row);
+  }catch(e){if(!signal.aborted&&turn===viewing)tell(e)}
+ }
+ function originCard(card,v,body){
+  const prompt=document.createElement('details'),grid=textNode('div','','at-origins');
+  prompt.append(textNode('summary','查看原提案'),body);
+  const isReturn=!v.parents.includes(base);
+  for(const id of v.parents){
+   const version=versions()[id];
+   if(!version?.preview)continue;
+   const test=btn('',()=>{
+    if(!ready()||dirty||sending||marks.length)return msg('请先完成当前编辑');
+    // 对照只预选这两张。让评审先看像素，不给它原先的结论或提示词。
+    ++viewing;clearTimeout(interval);
+    selection=new Map([[base,'yes'],[id,v.review.rejected.includes(id)?'no':'yes']]);
+    $('goal').value='只看这两幅画。哪个地方让你相信事情真的发生过？哪处仍像刻意摆拍？指出画面里的依据，两张都可以放弃。';
+    room.showModal();showRoom(null);
+   },'与 '+num(id)+' 对照，确认后再同看');
+   const img=new Image();img.alt='';img.src=url(version.preview);
+   const veto=v.review.rejected.includes(id);
+   test.append(img,textNode('span',num(id)+(veto?' · 反例':'')));
+   test.disabled=version.sha256===versions()[base].sha256;
+   grid.append(test);
+  }
+  card.append(textNode('p',v.review.why));
+  if(isReturn&&grid.children.length)card.append(textNode('small','选一张与当前稿对照'),grid);
+  if(isReturn&&v.review.probe&&versions()[base]?.blind_comparison){
+   // 只带入原始创作意图和证据图。初审判断不送给复审者，也不自动发送。
+   const id=base;
+   card.append(textNode('small','复看'+axes[v.review.probe.axis]),textNode('p',v.review.probe.test),
+    btn('与原稿盲比',()=>{
+     if(!ready()||dirty||sending||marks.length||base!==id)return msg('请先确认当前稿和编辑状态');
+      const plan=versions()[id]?.blind_comparison;
+      if(!plan||plan.versions.some(k=>!versions()[k]?.preview))return msg('原件不足，暂不能盲比');
+      ++viewing;clearTimeout(interval);
+      selection=new Map(plan.versions.map(k=>[k,plan.rejected.includes(k)?'no':'yes']));
+      $('goal').value=plan.intent;room.showModal();showRoom(null);
+      set('summary','仅预选原稿与新稿。不会传入先前的判断。'+(plan.omitted.length?'本次未加入 '+plan.omitted.map(num).join('、'):''));
+    }));
+  }
+  card.append(btn('回看原审片',()=>revisit(v)),prompt);
+ }
  function stories(){
   const work=bridge.snapshot();if(!work)return;
   const branch=new Set();let id=base;
   while(id&&!branch.has(id)){branch.add(id);id=work.versions[id]?.parent}
-  const related=Object.values(work.ideas||{}).filter(v=>v.parents?.some(k=>branch.has(k))).slice(-6);
+  // 新构图的回图独立成稿，没有像素父图；优先展示它自己的审片出处。
+  const origin=[...branch].map(k=>work.ideas?.[work.versions[k]?.idea]).find(v=>v?.review);
+  const related=Object.values(work.ideas||{}).filter(v=>v!==origin&&v.parents?.some(k=>branch.has(k))).slice(origin?-5:-6);
+  if(origin)related.unshift(origin);
   $('stories').replaceChildren();
   for(const v of related){
    // 从历史或衍生作品打开全幅方向时，只展开原始构思，保留手写局部草稿。
    if(v.kind==='rethink'){
-    const b=btn('另开构图 · '+v.title,()=>{
+    const b=btn((origin===v?'构图来源 · ':'另开构图 · ')+v.title,()=>{
      if(!ready()||dirty||sending||marks.length)return msg('请先完成当前编辑');
      section('director');
      const area=$('notes'),card=document.createElement('section');
      area.querySelector('[data-saved-branch]')?.remove();
      card.dataset.savedBranch='';card.className='at-transfer';
      const title=document.createElement('strong'),body=document.createElement('p');
-     title.textContent='新构图 · '+v.title;body.textContent=v.direction;
-     card.append(title,body,btn('收起',()=>card.remove()));area.prepend(card);
+     title.textContent=(origin===v?'构图来源 · ':'新构图 · ')+v.title;body.textContent=v.direction;
+     card.append(title);
+     if(v.review)originCard(card,v,body);else card.append(body);
+     card.append(btn('收起',()=>card.remove()));area.prepend(card);
      card.scrollIntoView({block:'nearest'});
     },v.direction);
     b.dataset.full='';$('stories').append(b);continue;
@@ -965,7 +1187,7 @@ window.openAtelier=function(bridge){
    const args=new URLSearchParams(location.hash.slice(1)),pair=args.get('shot')?.split('.');
    if(args.get('edit')===k&&pair?.length===2&&pair.every(id=>/^[\w-]{1,32}$/.test(id)))chart.initial({a:pair[0],b:pair[1]});
   }
-  linked=lastOfferBox=null;notice('正在展开图层…');
+  linked=lastOfferBox=repairDraft=null;notice('正在展开图层…');
   try{
    if(fine)enableFine(false);
    $('plate').value='';proposedPlate='';backdrop=0;$('mask').parentElement.dataset.base='0';set('ground','换底检查');
@@ -1080,7 +1302,7 @@ window.openAtelier=function(bridge){
    if(signal.aborted)return;
    revision=result.revision;
    if(op==='redraw'){
-    $('brief').value='';armed=false;lastJobs='';showJobs();
+    $('brief').value='';armed=false;repairDraft=null;lastJobs='';showJobs();
     msg('草案已保存，正在连接 Codex');
     await checkDirector('paint',{ticket:result.request_id});
    }else{
@@ -1160,6 +1382,8 @@ window.openAtelier=function(bridge){
    if(missed)return continueDraft(...missed);
    smartText=intent;checkDirector('locate',{ticket:crypto.randomUUID(),feather,intent});
   }else commit('redraw',{value:$('brief').value,feather:+$('edge').value,...(target==='obj'?{subject:item().id}:{box}),
+   // 手绘新框、换作品、切到对象或双区后都不借用原框的审片结论。
+   ...(target==='box'&&repairDraft?.id===base&&repairDraft.box===box&&!activePair()?{group:repairDraft.group}:{}),
    ...(activePair()?{regions:activePair()}:{})});
  });
  // 拆层与历史快捷操作独立于重绘目标，切换模式不改变原有事件。

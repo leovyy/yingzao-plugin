@@ -155,6 +155,19 @@
 #atelier #at-notes .at-transfer{padding:13px 14px;background:#93c3f20c;border-left:2px solid #85bde59c;margin:12px 0;line-height:1.75}
 #atelier #at-notes .at-transfer small{display:block;color:#b5c8d6;margin-bottom:8px}
 #atelier #at-notes .at-transfer button{margin-top:6px}
+/* 回图以原审片的真实缩略图为入口，长指令留在折叠区。 */
+#atelier #at-notes [data-saved-branch]{border-color:#dcba7b;background:#d7b27b0b;white-space:normal;overflow-wrap:anywhere}
+#atelier [data-saved-branch] strong{color:#f2d59f;font-size:14px}
+#atelier [data-saved-branch] details{margin-top:9px;padding-top:10px;border-top:1px solid var(--rim);color:#b4c1cf}
+#atelier [data-saved-branch] summary{cursor:pointer}
+#atelier .at-origins{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(92px,100%),1fr));gap:7px}
+#atelier #at-notes .at-origins button{display:grid;gap:3px;overflow:hidden;padding:0 0 3px;border:1px solid var(--rim);background:#121922;margin:0;min-width:0;color:#d3deea;font-size:12px}
+#atelier .at-origins img{width:100%;aspect-ratio:2;object-fit:contain;background:#090c10}
+#atelier #at-notes .at-origins button:is(:focus-visible,:hover){border-color:#e3c590;color:#eac588}
+@media(prefers-reduced-motion:no-preference){
+ #atelier .at-origins img{transition:transform .25s ease}
+ #atelier .at-origins button:is(:hover,:focus-visible) img{transform:translateY(-2px)}
+}
 #atelier #at-cuts .at-shot{min-width:0}
 #atelier .at-shot{position:relative;background:#060e17;padding:0;overflow:hidden;display:block;text-align:left;border:1px solid #baa78742;animation:at-in .4s both}
 #atelier .at-shot:nth-child(2){animation-delay:.055s}
@@ -183,6 +196,9 @@
 #atelier #at-wipe:focus-visible{outline:2px solid #ffeac9;outline-offset:-2px}
 #atelier #at-impact{margin:0;color:#a4bcce;font-size:11px}
 #atelier #at-impact.subtle{color:#f0c489}
+#atelier #at-check .ac-target{margin-top:12px;border-left:2px solid #94d4bc;padding:6px 12px;background:#94d4bc0a;overflow-wrap:anywhere}
+#atelier .ac-target strong{font-size:13px;color:#94d4bc}
+#atelier .ac-target p{font-size:13px;color:#d2dce6;line-height:1.65;margin:6px 0}
 #atelier #at-log{color:#9db5cc;margin-top:18px;padding-top:13px;border-top:1px solid var(--rim)}
 #atelier #at-log summary{cursor:pointer;font-size:12px}
 #atelier .at-receipt{padding:8px 0;font-size:13px}
@@ -298,6 +314,27 @@
 #atelier .ac-screen{display:grid;grid-template-rows:minmax(0,1fr) auto;min-width:0;min-height:0}
 #atelier .ac-screen>div{container-type:size;overflow:hidden;min-height:0;display:grid;place-items:center;background:#06080a}
 #atelier #at-still{display:block;width:min(100cqw,calc(100cqh * var(--still-ratio)));height:auto;aspect-ratio:var(--still-ratio);min-height:0;min-width:0;object-fit:contain}
+/* 双幅证据只占原试映区域，窄屏保留每张图的完整比例。 */
+#atelier #at-still[hidden]{display:none}
+#atelier #at-duo:not([hidden]){width:100%;height:100%;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px}
+#atelier #at-duo button{display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr);min-height:0;min-width:0;gap:10px;padding:8px 0 12px;background:#0b0f13;color:#c2ced9;border:0;border-radius:0;cursor:zoom-in;font-size:12px}
+#atelier #at-duo .ac-crop{display:grid;place-items:center;min-height:0;container-type:size;width:100%;height:100%}
+#atelier .ac-crop>span{width:min(100cqw,calc(100cqh * var(--aspect)));aspect-ratio:var(--aspect);position:relative;overflow:hidden}
+#atelier .ac-crop img{position:absolute;max-width:none;height:auto;max-height:none}
+#atelier #at-pairs button{display:grid;grid-template-columns:minmax(0,1fr);width:100%;gap:4px;text-align:left;white-space:normal;margin:8px 0 0;padding:10px 12px;background:#19212a;border:1px solid #394653}
+#atelier #at-pairs span{color:#b8c8d7;font:12px ui-monospace,monospace}
+#atelier #at-pairs strong{font:500 14px/1.5 system-ui;color:#e7ecf1}
+#atelier #at-pairs button:is(:hover,[aria-pressed=true]){background:#29271f;border-color:#d5b17a}
+#atelier #at-pairs button[aria-pressed=true] span{color:#f1d198}
+/* 原画并看保留完整取景，第三张例外可占整行，不为填满格子裁图。 */
+#atelier #at-duo.ac-grid:not([hidden]){grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:4px}
+#atelier #at-duo.ac-grid button{padding:6px;gap:6px;cursor:pointer}
+#atelier #at-duo.ac-grid button.ac-exception{background:#152724;color:#9fe3cc}
+#atelier #at-duo.ac-grid button:last-child:nth-child(3){grid-column:1/-1}
+#atelier #at-duo.ac-grid img{width:100%;height:100%;min-height:0;object-fit:contain}
+#atelier #at-pairs .ac-readback{margin-top:14px;padding:12px;border-left:2px solid #adc8b0;background:#17252a}
+#atelier #at-pairs .ac-pattern span{color:#dbb884}
+#atelier #at-critique>button{display:block;max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:left;margin-bottom:12px}
 #atelier #at-strips{display:flex;gap:12px;overflow-x:auto;padding:16px;scrollbar-width:thin}
 #atelier #at-strips>div{flex:0 0 clamp(109px,11vw,166px);display:grid;gap:6px;text-align:center;color:#afb9c4;font-size:13px}
 #atelier #at-strips button:first-child{position:relative;border:2px solid transparent;background:#030506;overflow:hidden;padding:0}
@@ -310,6 +347,17 @@
 #atelier #at-report h2{margin:0;font-size:23px;font-weight:550;color:#f6ddab}
 #atelier #at-report p{margin:10px 0 16px;color:#c9d4de;font-size:14px;white-space:pre-wrap;line-height:1.75}
 #atelier #at-report small{display:block;font-size:12px;color:#a6b5c2;margin-top:12px}
+/* 单稿决策和全组结论分开呈现。仅在点击后才带入局部编辑器。 */
+#atelier #at-report .ac-move{--cue:#e3c18c;margin:13px 0 18px;padding:14px;background:#171f26;border-radius:2px 10px 10px 2px;border-inline-start:2px solid var(--cue)}
+#atelier #at-report .ac-move[data-action=stop]{--cue:#94d4bc}
+#atelier #at-report .ac-move[data-action=repair]{--cue:#9bcdf4}
+#atelier .ac-move strong{color:var(--cue);font-size:16px}
+#atelier #at-report .ac-move p{margin:5px 0 8px;line-height:1.65}
+#atelier #at-report .ac-move p:last-child{margin-bottom:0}
+#atelier #at-room .ac-move button{background:var(--cue);border:0;color:#11191e;font-weight:600;margin-top:4px}
+#atelier #at-room .ac-move button:hover{filter:brightness(1.1)}
+#atelier .ac-extent{display:inline-block;padding-left:8px;font:12px ui-monospace,monospace;color:#b6c4d0}
+#atelier .ac-warning:not(:empty){display:block;color:#ffc59e;margin-top:8px}
 #atelier #at-report #at-critique,#atelier #at-report details{border-top:1px solid #35404b;margin-top:16px;padding-top:16px}
 #atelier #at-report summary{cursor:pointer;font-size:15px;color:#ebce94}
 #atelier #at-report textarea{background:#080d13;border:1px solid #435260;color:white;border-radius:10px;resize:vertical;width:100%;margin:8px 0;min-height:100px;box-sizing:border-box;padding:12px;font:inherit;font-size:14px;line-height:1.6}

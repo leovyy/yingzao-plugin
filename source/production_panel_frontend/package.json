@@ -10,7 +10,7 @@
     "zod": "4.2.0"
   },
   "name": "yingzao-production-panel",
-  "version": "0.8.2",
+  "version": "0.8.3",
   "private": true,
   "type": "module",
   "scripts": {

@@ -64,21 +64,21 @@ codex plugin add yingzao@yingzao-plugin
 
 ## 开发
 
-当前分发入口和 Windows 运行时为 0.8.3。下方源码构建说明对应仓库中保留的 0.8.2 源码。
+0.8.3 对应的[源码标签](https://github.com/leovyy/yingzao-plugin/tree/plugin-v0.8.3-source)和[源码 ZIP](https://github.com/leovyy/yingzao-plugin/releases/download/plugin-v0.8.3/yingzao-plugin-0.8.3-source.zip)已单独提供。原发行标签的 GitHub 自动归档保留发布当时的旧源码。
 
 源码位于 [source](source)，市场入口位于 [plugins/yingzao](plugins/yingzao)。使用 Windows x64、Python 3.12 和 Node.js 22 以上。完整的宿主测试还需要 Codex CLI。
 
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-build.lock.txt
-.\.venv\Scripts\python.exe -B -X utf8 tools/check.py
-node --test source/production_panel_frontend/*.test.mjs
 ```
 
 官方 Windows 包内含已核对指纹的 EfficientSAM 和 U²-Net 模型。社区构建前，先在仓库根目录用以下命令从本版官方 ZIP 提取所需的三个模型。脚本只读取列出的模型文件，按仓库内记录逐个核对 SHA-256，不下载任何内容。
 
 ```powershell
-.\.venv\Scripts\python.exe tools/import_object_models.py .\yingzao-plugin-0.8.2-windows-x64.zip
+.\.venv\Scripts\python.exe tools/import_object_models.py .\yingzao-plugin-0.8.3-windows-x64.zip
+.\.venv\Scripts\python.exe -B -X utf8 tools/check.py
+node --test source/production_panel_frontend/*.test.mjs
 ```
 
 构建还需 MSVC C++ 工具和 Blender 5.3 自带的 Python 3.13。使用全新的输出目录。

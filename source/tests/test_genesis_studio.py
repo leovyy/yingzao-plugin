@@ -37,6 +37,21 @@ class Studio(unittest.TestCase):
     def base(self):
         return self.add(Image.new('RGBA',(10,10),(12,22,33,0)),0)
 
+    def test_readonly_pair_audition_in_original_coordinates(self):
+        # 不同尺寸、不同位置的细节按传入顺序展示，不在项目里新增标记。
+        self.native()
+        a=self.add(Image.new('RGB',(120,200),'red'),0)
+        b=self.add(Image.new('RGB',(300,140),'blue'),1)
+        before=self.go('inspect')
+        args=dict(versions=[b,a],regions=[[150,40,300,140],[15,80,75,200]],size=[60,60])
+        shot=self.go('audition',**args)
+        self.assertEqual([f['box'] for f in shot['frames']],args['regions'])
+        self.assertEqual([f['display'] for f in shot['frames']],[[0,10,60,50],[83,0,113,60]])
+        for bad in (dict(versions=[a,b]),dict(versions=[a]),dict(attribute='受力'),
+                    dict(regions=[args['regions'][0]]),dict(regions=[None,None])):
+            with self.assertRaises(ValueError):self.go('audition',**dict(args,**bad))
+        self.assertEqual(self.go('inspect'),before)
+
     def test_codex_studio_workbench(self):
         self.bridge.client_info={'name':'codex-desktop'}
         with patch('plugin_runtime.launch_browser',side_effect=AssertionError('不能弹系统浏览器')):
@@ -655,6 +670,10 @@ class Studio(unittest.TestCase):
             self.write('cut',i+3,**item)
         # 暂放的新稿不覆盖已有推荐。试映按显式顺序，不能替代单张的看图依据。
         self.assertEqual(self.go('screening')['picks'],{idea:keys[0]})
+        # 最新一张已暂放，同一路线的旧推荐仍有价值。
+        plan=self.go('next')
+        self.assertEqual(plan['steps'][0]['action'],'pass_over')
+        self.assertEqual(plan['director'],dict(action='review_picks',versions=[keys[0]]))
         scene=self.go('audition',versions=keys[::-1],attribute='翼根',size=[30,40])
         self.assertEqual(scene['size'],[68,40])
         self.assertEqual(scene['frames'][0]['base'],keys[1])
@@ -663,6 +682,43 @@ class Studio(unittest.TestCase):
         self.write('observe',9,base=keys[0],preview_sha256=note['preview_sha256'],finding='重看',next_step='观察')
         self.assertEqual(self.go('screening')['recheck'],[keys[0]])
         self.assertFalse(self.go('screening')['picks'])
+        self.assertEqual(self.go('next',base=keys[0])['steps'][0]['action'],'inspect')
+        self.assertEqual(self.go('next')['director']['action'],'review_ideas')
+
+    def test_rethink_whole_candidates_only_and_wait_for_receipts(self):
+        self.native()
+        ids=self.write('burst',0,ideas=[dict(title=s,direction=s) for s in ('剑','城门')])['created']
+        keys=[]
+        for i,idea in zip((1,5),ids):
+            self.incoming(i,mode='assist',idea=idea)
+            packet=self.packet(i)
+            self.go('receive',**packet)
+            shot=self.write('capture',i+1,ticket=packet['request_id'],sha256=packet['sha256'])
+            base=shot['version'];keys.append(base)
+            note=self.write('observe',i+2,base=base,preview_sha256=shot['look']['preview_sha256'],
+                            finding='近看才可读',next_step='换景')['observation']
+            if i==5:self.assertNotIn('director',self.go('next'))
+            self.write('cut',i+3,base=base,observation=note['id'],composition='远景',
+                       reason='缩图失去主体',verdict='pass_over',discovery='暖光引路')
+        plan=self.go('next')
+        self.assertEqual([s['action'] for s in plan['steps']],['pass_over']*2)
+        self.assertEqual(plan['director']['action'],'rethink')
+        self.assertEqual([e['base'] for e in plan['director']['evidence']],keys)
+        self.assertEqual(plan['director']['evidence'][1]['discovery'],'暖光引路')
+        self.assertFalse(plan['dispatched'])
+        self.assertFalse(plan['human_confirmed'])
+        route=self.write('burst',9,ideas=[dict(title='月',direction='弯月中的城',parents=keys)])['created'][0]
+        self.assertEqual(self.go('next')['director']['ideas'],[route])
+        self.incoming(10,mode='assist',idea=route)
+        self.assertEqual(self.go('next')['director']['action'],'check_receipts')
+        self.assertFalse(self.go('next')['automatic_replay'])
+        packet=self.packet(10)
+        self.assertEqual(self.go('next',base=keys[0])['director']['related_tickets'],[packet['request_id']])
+        self.go('receive',**packet)
+        new=self.write('capture',11,ticket=packet['request_id'],sha256=packet['sha256'])
+        self.assertEqual(self.go('next',base=keys[0])['director'],
+                         dict(action='review_successors',versions=[new['version']]))
+        self.assertNotIn('director',self.go('next'))
 
     def test_shelved_request_accepts_late_arrival_without_replay(self):
         self.native()
